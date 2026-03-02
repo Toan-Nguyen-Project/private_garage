@@ -1,6 +1,5 @@
 <template>
-    <h1>💖 Hello World!</h1>
-    <p>Welcome to your Electron application.</p>
+    <router-view />
 </template>
 
 <script setup>
