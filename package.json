@@ -12,7 +12,11 @@
     "publish": "electron-forge publish",
     "lint": "echo \"No linting configured\"",
     "rebuild": "electron-rebuild -f -w better-sqlite3",
-    "postinstall": "electron-rebuild"
+    "postinstall": "electron-rebuild",
+    "drizzle:generate": "electron ./node_modules/drizzle-kit/bin.cjs generate",
+    "drizzle:push": "electron ./node_modules/drizzle-kit/bin.cjs push",
+    "drizzle:studio": "electron ./node_modules/drizzle-kit/bin.cjs studio",
+    "seed": "cross-env ELECTRON_RUN_AS_NODE=1 electron ./seedAdmin.js"
   },
   "keywords": [],
   "author": {
@@ -40,6 +44,7 @@
   "dependencies": {
     "ant-design-vue": "^4.2.6",
     "better-sqlite3": "^12.6.2",
+    "crypto": "^1.0.1",
     "drizzle-kit": "^0.31.9",
     "drizzle-orm": "^0.45.1",
     "electron-squirrel-startup": "^1.0.1",

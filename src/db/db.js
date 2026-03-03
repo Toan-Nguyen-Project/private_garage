@@ -19,4 +19,6 @@ const dbPath = path.join(dbFolder, "app.db");
 const sqlite = new Database(dbPath);
 
 // tạo instance Drizzle ORM
-export const db = drizzle(sqlite, { schema });
+const db = drizzle(sqlite, { schema });
+
+export default db;

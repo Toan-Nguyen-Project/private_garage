@@ -1,9 +1,7 @@
 import { createRouter, createWebHashHistory } from "vue-router";
-import { useAuthStore } from "../stores/auth";
 
 import Login from "../pages/Login.vue";
 import Dashboard from "../pages/Dashboard.vue";
-// import Vehicles from "../pages/Vehicles.vue";
 
 const routes = [
   {
@@ -26,12 +24,29 @@ const router = createRouter({
   routes,
 });
 
-router.beforeEach((to) => {
-  const auth = useAuthStore();
+router.beforeEach(async (to) => {
+  const userId = localStorage.getItem("userId");
 
-  if (to.meta.requiresAuth && !auth.isLoggedIn) {
-    return "/login";
+  // Route cần đăng nhập
+  if (to.meta.requiresAuth) {
+    if (!userId) {
+      return { path: "/login" };
+    }
+
+    const user = await window.api.getUserById(userId);
+
+    if (!user) {
+      localStorage.removeItem("userId");
+      return { path: "/login" };
+    }
   }
+
+  // Nếu đã login mà vào login page
+  if (to.path === "/login" && userId) {
+    return { path: "/dashboard" };
+  }
+
+  return true;
 });
 
 export default router;

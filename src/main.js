@@ -1,9 +1,7 @@
 import { app, BrowserWindow, ipcMain } from "electron";
 import path from "node:path";
 import started from "electron-squirrel-startup";
-import { db } from "./db/db";
-import { users } from "./db/schema";
-import { eq } from "drizzle-orm";
+import { login, getUserById } from "./services/auth";
 
 // Handle creating/removing shortcuts on Windows when installing/uninstalling.
 if (started) {
@@ -61,18 +59,19 @@ app.on("window-all-closed", () => {
 
 // In this file you can include the rest of your app's specific main process
 // code. You can also put them in separate files and import them here.
-ipcMain.handle("login", async (_, payload) => {
-  const user = db
-    .select()
-    .from(users)
-    .where(eq(users.username, payload.username))
-    .get();
-
-  if (!user) return { success: false };
-
-  if (user.password !== payload.password) {
-    return { success: false };
+ipcMain.handle("auth:login", async (_, data) => {
+  try {
+    const user = await login(data.username, data.password);
+    return { ok: true, user };
+  } catch (err) {
+    return { ok: false, error: err.message };
   }
+});
 
-  return { success: true, user };
+ipcMain.handle("auth:getUserById", async (_, userId) => {
+  try {
+    return await getUserById(userId);
+  } catch (err) {
+    return null;
+  }
 });
