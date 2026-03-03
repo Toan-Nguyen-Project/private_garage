@@ -1,14 +1,36 @@
+<script setup>
+import { message } from 'ant-design-vue';
+import { reactive } from "vue";
+
+const formState = reactive({
+    email: "",
+    password: "",
+});
+
+const onFinish = () => {
+    console.log('ád')
+};
+</script>
+
 <template>
-    <div class="login-wrapper">
-        <a-card title="Garage Login" style="width: 350px">
-            <a-form :model="form" :rules="rules" layout="vertical" @finish="onLogin">
-                <a-form-item label="Username" name="username">
-                    <a-input v-model:value="form.username" placeholder="Username" />
+    <div class="login-container">
+        <a-card style="width: 400px">
+            <h2 class="mb-6 text-center text-xl font-bold">Admin Login</h2>
+
+            <a-form :model="formState" layout="vertical" autocomplete="off" @finish="onFinish">
+                <a-form-item name="email" :rules="[{ required: true, message: 'Please input email!' }]">
+                    <a-input v-model:value="formState.email" placeholder="Email" />
                 </a-form-item>
 
-                <a-form-item label="Password" name="password">
-                    <a-input-password v-model:value="form.password" placeholder="Password" />
+                <a-form-item name="password" :rules="[{ required: true, message: 'Please input password!' }]">
+                    <a-input-password v-model:value="formState.password" placeholder="Password" />
                 </a-form-item>
+
+                <!-- <a-form-item name="remember">
+                    <a-checkbox v-model:checked="form.remember">
+                        Remember me
+                    </a-checkbox>
+                </a-form-item> -->
 
                 <a-button type="primary" html-type="submit" block>
                     Login
@@ -18,40 +40,12 @@
     </div>
 </template>
 
-<script setup>
-import { reactive } from "vue";
-import { useRouter } from "vue-router";
-import { useAuthStore } from "../stores/auth";
-
-const router = useRouter();
-const auth = useAuthStore();
-
-const form = reactive({
-    username: "",
-    password: "",
-});
-
-const rules = {
-    username: [
-        { required: true, message: "Vui lòng nhập username" },
-        { min: 3, message: "Username ít nhất 3 ký tự" },
-    ],
-    password: [
-        { required: true, message: "Vui lòng nhập mật khẩu" },
-        { min: 3, message: "Mật khẩu ít nhất 3 ký tự" },
-    ],
-};
-
-const onLogin = async () => {
-    console.log("Login form submitted", form);
-
-    const res = await window.api.login({ ...form });
-
-    if (res?.success) {
-        auth.login(res.user);
-        router.push("/dashboard");
-    } else {
-        alert("Sai tài khoản");
-    }
-};
-</script>
+<style scoped>
+.login-container {
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #f0f2f5;
+}
+</style>
