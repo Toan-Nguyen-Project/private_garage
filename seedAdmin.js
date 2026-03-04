@@ -19,7 +19,7 @@ async function seedAdmin() {
   await db.insert(users).values({
     username,
     password: hashPassword(password),
-    fullName: "Administrator",
+    fullName: "Quản trị viên",
     role: "admin",
   });
 

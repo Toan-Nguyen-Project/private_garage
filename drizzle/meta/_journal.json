@@ -15,6 +15,13 @@
       "when": 1772465016905,
       "tag": "0001_hot_spiral",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1772590133068,
+      "tag": "0002_secret_gideon",
+      "breakpoints": true
     }
   ]
 }

@@ -17,6 +17,20 @@ const routes = [
     component: Dashboard,
     meta: { requiresAuth: true },
   },
+  {
+    path: "/materials",
+    meta: { requiresAuth: true },
+    children: [
+      {
+        path: "",
+        component: () => import("../pages/Material/Material.vue"),
+      },
+      {
+        path: "create",
+        component: () => import("../pages/Material/MaterialCreate.vue"),
+      },
+    ],
+  },
 ];
 
 const router = createRouter({
@@ -27,7 +41,6 @@ const router = createRouter({
 router.beforeEach(async (to) => {
   const userId = localStorage.getItem("userId");
 
-  // Route cần đăng nhập
   if (to.meta.requiresAuth) {
     if (!userId) {
       return { path: "/login" };
@@ -41,7 +54,6 @@ router.beforeEach(async (to) => {
     }
   }
 
-  // Nếu đã login mà vào login page
   if (to.path === "/login" && userId) {
     return { path: "/dashboard" };
   }

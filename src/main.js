@@ -2,6 +2,7 @@ import { app, BrowserWindow, ipcMain } from "electron";
 import path from "node:path";
 import started from "electron-squirrel-startup";
 import { login, getUserById } from "./services/auth";
+import { createMaterial, listMaterials } from "./services/material";
 
 // Handle creating/removing shortcuts on Windows when installing/uninstalling.
 if (started) {
@@ -73,5 +74,22 @@ ipcMain.handle("auth:getUserById", async (_, userId) => {
     return await getUserById(userId);
   } catch (err) {
     return null;
+  }
+});
+
+ipcMain.handle("material:create", async (_, data) => {
+  try {
+    return { ok: true, data: await createMaterial(data) };
+  } catch (err) {
+    return { ok: false, error: err.message };
+  }
+});
+
+ipcMain.handle("material:list", async (_, params) => {
+  try {
+    const result = await listMaterials(params);
+    return { ok: true, data: result };
+  } catch (err) {
+    return { ok: false, error: err.message };
   }
 });
