@@ -22,7 +22,6 @@ const onFinish = async () => {
     }
 
     message.success("Login success!");
-    console.log(res.user);
     localStorage.setItem("userId", res.user.id);
 
     router.push("/dashboard");

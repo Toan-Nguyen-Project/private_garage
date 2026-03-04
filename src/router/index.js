@@ -1,7 +1,11 @@
 import { createRouter, createWebHashHistory } from "vue-router";
+import NProgress from "nprogress";
+import "nprogress/nprogress.css";
 
 import Login from "../pages/Login.vue";
 import Dashboard from "../pages/Dashboard.vue";
+
+NProgress.configure({ showSpinner: false });
 
 const routes = [
   {
@@ -32,7 +36,6 @@ const routes = [
       {
         path: ":id/edit",
         component: () => import("../pages/Material/MaterialEdit.vue"),
-        meta: { requiresAuth: true },
       },
     ],
   },
@@ -50,6 +53,24 @@ const routes = [
       },
     ],
   },
+  {
+    path: "/vehicles",
+    meta: { requiresAuth: true },
+    children: [
+      {
+        path: "",
+        component: () => import("../pages/Vehicle/Vehicle.vue"),
+      },
+      {
+        path: "create",
+        component: () => import("../pages/Vehicle/VehicleCreate.vue"),
+      },
+      {
+        path: ":id/edit",
+        component: () => import("../pages/Vehicle/VehicleEdit.vue"),
+      },
+    ],
+  },
 ];
 
 const router = createRouter({
@@ -57,11 +78,15 @@ const router = createRouter({
   routes,
 });
 
+// ⚡ BẮT ĐẦU LOADING
 router.beforeEach(async (to) => {
+  NProgress.start();
+
   const userId = localStorage.getItem("userId");
 
   if (to.meta.requiresAuth) {
     if (!userId) {
+      NProgress.done();
       return { path: "/login" };
     }
 
@@ -69,15 +94,22 @@ router.beforeEach(async (to) => {
 
     if (!user) {
       localStorage.removeItem("userId");
+      NProgress.done();
       return { path: "/login" };
     }
   }
 
   if (to.path === "/login" && userId) {
+    NProgress.done();
     return { path: "/dashboard" };
   }
 
   return true;
+});
+
+// ✅ KẾT THÚC LOADING
+router.afterEach(() => {
+  NProgress.done();
 });
 
 export default router;

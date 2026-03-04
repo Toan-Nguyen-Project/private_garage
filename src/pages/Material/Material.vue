@@ -77,7 +77,6 @@ const sorter = ref({
 });
 
 const goEdit = (id) => {
-    console.log('id', id);
     router.push(`/materials/${id}/edit`);
 };
 

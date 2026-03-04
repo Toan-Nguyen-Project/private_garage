@@ -53,8 +53,6 @@ export async function getUserById(userId) {
     .from(users)
     .where(eq(users.id, Number(userId)));
 
-  console.log("User from DB:", user);
-
   if (!user) {
     return null;
   }

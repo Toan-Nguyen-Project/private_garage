@@ -25,7 +25,7 @@ const id = route.params.id;
  */
 const loadData = async () => {
     loading.value = true;
-    console.log('id page', id);
+
     try {
         const res = await window.api.material.getById(Number(id));
 

@@ -16,8 +16,22 @@
 
                 <a-menu-item key="/materials">
                     <router-link to="/materials" class="menu-link">
-                        <SettingOutlined />
+                        <MinusSquareOutlined />
                         <span>Vật tư</span>
+                    </router-link>
+                </a-menu-item>
+
+                <a-menu-item key="/vehicles">
+                    <router-link to="/vehicles" class="menu-link">
+                        <CarOutlined />
+                        <span>Xe</span>
+                    </router-link>
+                </a-menu-item>
+
+                <a-menu-item key="/entry">
+                    <router-link to="/entry" class="menu-link">
+                        <SettingOutlined />
+                        <span>Tiếp nhận</span>
                     </router-link>
                 </a-menu-item>
             </a-menu>
@@ -25,7 +39,7 @@
 
         <!-- MAIN -->
         <a-layout>
-            <a-layout-header class="header">
+            <a-layout-header style="background: #fff;" class="header-top">
                 Admin Panel
             </a-layout-header>
 
@@ -40,8 +54,10 @@
 import { ref, computed, watch } from "vue";
 import { useRoute } from "vue-router";
 import {
+    CarOutlined,
     DashboardOutlined,
-    SettingOutlined
+    SettingOutlined,
+    MinusSquareOutlined
 } from "@ant-design/icons-vue";
 
 const route = useRoute();
@@ -62,7 +78,7 @@ const selectedKeys = computed(() => {
 });
 </script>
 
-<style scoped>
+<style>
 .logo {
     height: 64px;
     display: flex;
@@ -79,16 +95,28 @@ const selectedKeys = computed(() => {
     gap: 10px;
 }
 
-.header {
-    background: #fff;
-    padding: 0 20px;
+.header-top {
+    padding: 0 3rem;
     display: flex;
     align-items: center;
     font-weight: 500;
 }
 
 .content {
-    margin: 24px;
-    padding: 24px;
+    padding: 3rem;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+}
+
+.section-card {
+    margin-bottom: 1rem;
+}
+
+.action-bar {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-end;
+    gap: 1rem;
 }
 </style>

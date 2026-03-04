@@ -10,6 +10,17 @@ import {
   deleteMaterial,
 } from "./services/material";
 
+import {
+  createVehicle,
+  listVehicles,
+  getVehicleById,
+  updateVehicle,
+  deleteVehicle,
+} from "./services/vehicle";
+
+import db from "./db/db";
+import { vehicles } from "./db/schema.js";
+
 // Handle creating/removing shortcuts on Windows when installing/uninstalling.
 if (started) {
   app.quit();
@@ -122,5 +133,58 @@ ipcMain.handle("material:delete", async (_, id) => {
     return { ok: true, data: await deleteMaterial(id) };
   } catch (err) {
     return { ok: false, error: err.message };
+  }
+});
+
+ipcMain.handle("vehicle:create", async (_, payload) => {
+  try {
+    const result = await createVehicle(payload);
+    return { ok: true, data: result };
+  } catch (e) {
+    if (e.message.includes("UNIQUE")) {
+      return { ok: false, error: "Biển số đã tồn tại" };
+    }
+
+    return { ok: false, error: e.message };
+  }
+});
+
+ipcMain.handle("vehicle:list", async (_, params) => {
+  try {
+    const result = await listVehicles(params);
+    return { ok: true, data: result };
+  } catch (e) {
+    return { ok: false, error: e.message };
+  }
+});
+
+ipcMain.handle("vehicle:getById", async (_, id) => {
+  try {
+    const result = await getVehicleById(id);
+    return { ok: true, data: result };
+  } catch (e) {
+    return { ok: false, error: e.message };
+  }
+});
+
+ipcMain.handle("vehicle:update", async (_, id, payload) => {
+  try {
+    const result = await updateVehicle(id, payload);
+    return { ok: true, data: result };
+  } catch (e) {
+    if (e.message.includes("UNIQUE")) {
+      return { ok: false, error: "Biển số đã tồn tại" };
+    }
+
+    return { ok: false, error: e.message };
+  }
+});
+
+ipcMain.handle("vehicle:delete", async (_, id) => {
+  try {
+    const result = await deleteVehicle(id);
+    return { ok: true, data: result };
+  } catch (e) {
+    return { ok: false, error: e.message };
   }
 });

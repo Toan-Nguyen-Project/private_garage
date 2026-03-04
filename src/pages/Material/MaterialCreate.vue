@@ -32,62 +32,57 @@ const submit = async () => {
 
 <template>
     <AdminLayout>
-        <div class="container">
-            <a-card title="Thêm vật tư">
+        <h2 class="page-title">
+            THÊM VẬT TƯ VÀO XƯỞNG
+        </h2>
+        <a-form :model="formState" layout="vertical" class="form" @finish="submit">
+            <a-card title="Thêm vật tư" class="section-card">
 
-                <a-form ref="formRef" :model="formState" layout="vertical">
+                <a-form-item label="Tên vật tư" name="name"
+                    :rules="[{ required: true, message: 'Vui lòng nhập tên vật tư' }]">
+                    <a-input v-model:value="formState.name" />
+                </a-form-item>
 
-                    <a-form-item label="Tên vật tư" name="name"
-                        :rules="[{ required: true, message: 'Vui lòng nhập tên vật tư' }]">
-                        <a-input v-model:value="formState.name" />
-                    </a-form-item>
+                <a-form-item label="Đơn vị" name="unit" :rules="[{ required: true, message: 'Vui lòng nhập đơn vị' }]">
+                    <a-input v-model:value="formState.unit" />
+                </a-form-item>
 
-                    <a-form-item label="Đơn vị" name="unit"
-                        :rules="[{ required: true, message: 'Vui lòng nhập đơn vị' }]">
-                        <a-input v-model:value="formState.unit" />
-                    </a-form-item>
+                <a-form-item label="Số lượng" name="quantity" :rules="[
+                    { required: true, message: 'Vui lòng nhập số lượng' },
+                    { type: 'number', min: 0, message: 'Số lượng phải >= 0' }
+                ]">
+                    <a-input-number v-model:value="formState.quantity" style="width: 100%" :min="0" />
+                </a-form-item>
 
-                    <a-form-item label="Số lượng" name="quantity" :rules="[
-                        { required: true, message: 'Vui lòng nhập số lượng' },
-                        { type: 'number', min: 0, message: 'Số lượng phải >= 0' }
-                    ]">
-                        <a-input-number v-model:value="formState.quantity" style="width: 100%" :min="0" />
-                    </a-form-item>
+                <a-form-item label="Giá" name="price" :rules="[
+                    { required: true, message: 'Vui lòng nhập giá' },
+                    { type: 'number', min: 0, message: 'Giá phải >= 0' }
+                ]">
+                    <a-input-number v-model:value="formState.price" style="width: 100%" :min="0" :step="1000"
+                        :formatter="value => `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')"
+                        :parser="value => value.replace(/,/g, '')" />
+                </a-form-item>
 
-                    <a-form-item label="Giá" name="price" :rules="[
-                        { required: true, message: 'Vui lòng nhập giá' },
-                        { type: 'number', min: 0, message: 'Giá phải >= 0' }
-                    ]">
-                        <a-input-number v-model:value="formState.price" style="width: 100%" :min="0" :step="1000"
-                            :formatter="value => `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')"
-                            :parser="value => value.replace(/,/g, '')" />
-                    </a-form-item>
-
-                    <a-form-item label="Nguồn cung" name="source"
-                        :rules="[{ required: true, message: 'Vui lòng nhập nguồn cung' }]">
-                        <a-input v-model:value="formState.source" />
-                    </a-form-item>
-
-                    <a-form-item>
-                        <div class="actions">
-                            <a-button type="primary" :loading="loading" @click="submit">
-                                Lưu
-                            </a-button>
-
-                            <a-button @click="$router.back()">
-                                Hủy
-                            </a-button>
-                        </div>
-                    </a-form-item>
-
-                </a-form>
+                <a-form-item label="Nguồn cung" name="source"
+                    :rules="[{ required: true, message: 'Vui lòng nhập nguồn cung' }]">
+                    <a-input v-model:value="formState.source" />
+                </a-form-item>
 
             </a-card>
-        </div>
+
+            <div class="action-bar">
+                <a-button @click="$router.back()">
+                    HUỶ
+                </a-button>
+
+                <a-button type="primary" html-type="submit" :loading="loading">
+                    LƯU VẬT TƯ
+                </a-button>
+            </div>
+        </a-form>
+
     </AdminLayout>
 
 </template>
 
-<style scoped>
-
-</style>
+<style scoped></style>
