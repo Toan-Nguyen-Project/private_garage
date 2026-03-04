@@ -1,8 +1,11 @@
 <script setup>
-import { reactive } from "vue";
+import { reactive, ref } from "vue";
 import { message } from "ant-design-vue";
+import AdminLayout from "../../layouts/AdminLayout.vue";
+import { useRouter } from "vue-router";
 
-const formRef = ref();
+const router = useRouter();
+const loading = ref(false);
 
 const formState = reactive({
     licensePlate: "",
@@ -19,16 +22,17 @@ const formState = reactive({
 });
 
 const onSubmit = async () => {
-    try {
-        await formRef.value.validate();
+    loading.value = true;
 
-        await window.api.createVehicleIntake(formState);
+    const payload = { ...formState };
 
-        message.success("Tiếp nhận xe thành công");
-        formRef.value.resetFields();
-    } catch (err) {
-        console.log(err);
-    }
+    const res = await window.api.createVehicleIntake(payload);
+    if (!res.ok) throw new Error(res.error);
+
+    message.success("Tiếp nhận xe thành công");
+
+    router.push("/entry");
+    loading.value = false;
 };
 
 const onCancel = () => {
@@ -37,12 +41,12 @@ const onCancel = () => {
 </script>
 
 <template>
-    <div class="container">
+    <AdminLayout>
         <h2 class="page-title">
             PHIẾU TIẾP NHẬN XE VÀO XƯỞNG
         </h2>
 
-        <a-form ref="formRef" :model="formState" layout="vertical">
+        <a-form :model="formState" layout="vertical" class="form" @finish="onSubmit">
             <!-- I. THÔNG TIN XE -->
             <a-card class="section-card" title="I. THÔNG TIN XE & ĐƠN VỊ">
                 <a-row :gutter="16">
@@ -86,10 +90,6 @@ const onCancel = () => {
                             :rules="[{ required: true, message: 'Nhập người giao xe' }]">
                             <a-input v-model:value="formState.senderName" />
                         </a-form-item>
-
-                        <a-form-item label="Cấp bậc" name="senderRank">
-                            <a-input v-model:value="formState.senderRank" />
-                        </a-form-item>
                     </a-col>
 
                     <a-col :span="12">
@@ -115,22 +115,22 @@ const onCancel = () => {
                 </a-form-item>
 
                 <a-form-item label="Tình trạng kỹ thuật ban đầu" name="initialCondition">
-                    <a-textarea v-model:value="formState.initialCondition" rows="4" />
+                    <a-textarea v-model:value="formState.initialCondition" :rows="4" />
                 </a-form-item>
             </a-card>
 
             <!-- ACTION -->
             <div class="action-bar">
-                <a-button @click="onCancel">
+                <a-button @click="$router.back()">
                     HỦY PHIẾU
                 </a-button>
 
-                <a-button type="primary" @click="onSubmit">
+                <a-button type="primary" :loading="loading" html-type="submit">
                     LƯU & TIẾP NHẬN
                 </a-button>
             </div>
         </a-form>
-    </div>
+    </AdminLayout>
 </template>
 
 <style scoped></style>
