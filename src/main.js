@@ -2,7 +2,13 @@ import { app, BrowserWindow, ipcMain } from "electron";
 import path from "node:path";
 import started from "electron-squirrel-startup";
 import { login, getUserById } from "./services/auth";
-import { createMaterial, listMaterials } from "./services/material";
+import {
+  createMaterial,
+  listMaterials,
+  getMaterialById,
+  updateMaterial,
+  deleteMaterial,
+} from "./services/material";
 
 // Handle creating/removing shortcuts on Windows when installing/uninstalling.
 if (started) {
@@ -89,6 +95,31 @@ ipcMain.handle("material:list", async (_, params) => {
   try {
     const result = await listMaterials(params);
     return { ok: true, data: result };
+  } catch (err) {
+    return { ok: false, error: err.message };
+  }
+});
+
+ipcMain.handle("material:getById", async (_, id) => {
+  try {
+    const data = await getMaterialById(id);
+    return { ok: true, data };
+  } catch (err) {
+    return { ok: false, error: err.message };
+  }
+});
+
+ipcMain.handle("material:update", async (_, { id, data }) => {
+  try {
+    return { ok: true, data: await updateMaterial(id, data) };
+  } catch (err) {
+    return { ok: false, error: err.message };
+  }
+});
+
+ipcMain.handle("material:delete", async (_, id) => {
+  try {
+    return { ok: true, data: await deleteMaterial(id) };
   } catch (err) {
     return { ok: false, error: err.message };
   }

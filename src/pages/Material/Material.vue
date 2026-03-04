@@ -30,7 +30,24 @@
                 current: pagination.current,
                 pageSize: pagination.pageSize,
                 showSizeChanger: true,
-            }" :loading="loading" rowKey="id" bordered @change="handleChange" :scroll="{ x: 900 }" />
+            }" :loading="loading" rowKey="id" bordered @change="handleChange" :scroll="{ x: 900 }">
+                <template #bodyCell="{ column, record }">
+                    <template v-if="column.key === 'action'">
+                        <div class="action-wrapper">
+                            <a-button type="primary" size="small" @click="goEdit(record.id)">
+                                Sửa
+                            </a-button>
+
+                            <a-popconfirm title="Bạn chắc chắn muốn xoá?" ok-text="Xoá" cancel-text="Huỷ"
+                                ok-type="danger" @confirm="handleDelete(record.id)">
+                                <a-button danger size="small">
+                                    Xoá
+                                </a-button>
+                            </a-popconfirm>
+                        </div>
+                    </template>
+                </template>
+            </a-table>
 
         </div>
     </AdminLayout>
@@ -38,13 +55,16 @@
 
 <script setup>
 import AdminLayout from "../../layouts/AdminLayout.vue";
-import { ref, onMounted } from "vue";
+import { ref, onMounted, h } from "vue";
 import { message } from "ant-design-vue";
+import { useRouter } from "vue-router";
 
 const loading = ref(false);
 const tableData = ref([]);
 const total = ref(0);
 const keyword = ref("");
+
+const router = useRouter();
 
 const pagination = ref({
     current: 1,
@@ -55,6 +75,11 @@ const sorter = ref({
     field: "createdAt",
     order: "desc",
 });
+
+const goEdit = (id) => {
+    console.log('id', id);
+    router.push(`/materials/${id}/edit`);
+};
 
 /**
  * Columns đúng theo schema materials
@@ -94,7 +119,25 @@ const columns = [
         customRender: ({ text }) =>
             new Date(text).toLocaleDateString("vi-VN"),
     },
+    {
+        title: "Hành động",
+        key: "action",
+        width: 180,
+    },
 ];
+
+const handleDelete = async (id) => {
+    try {
+        const res = await window.api.material.delete(id);
+
+        if (!res.ok) throw new Error(res.error);
+
+        message.success("Đã xoá thành công");
+        fetchData();
+    } catch (err) {
+        message.error(err.message || "Xoá thất bại");
+    }
+};
 
 /**
  * Fetch data từ IPC
@@ -142,25 +185,4 @@ const handleChange = (pag, filters, sort) => {
 onMounted(fetchData);
 </script>
 
-<style scoped>
-.top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 16px;
-}
-
-.title {
-    font-size: 22px;
-    font-weight: 600;
-}
-
-.subtitle {
-    color: #888;
-    margin-top: 4px;
-}
-
-.mb-16 {
-    margin-bottom: 16px;
-}
-</style>
+<style scoped></style>

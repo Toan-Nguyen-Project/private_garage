@@ -5,22 +5,8 @@
     {
       "idx": 0,
       "version": "6",
-      "when": 1772462229705,
-      "tag": "0000_organic_mongoose",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "6",
-      "when": 1772465016905,
-      "tag": "0001_hot_spiral",
-      "breakpoints": true
-    },
-    {
-      "idx": 2,
-      "version": "6",
-      "when": 1772590133068,
-      "tag": "0002_secret_gideon",
+      "when": 1772594402320,
+      "tag": "0000_bumpy_spitfire",
       "breakpoints": true
     }
   ]

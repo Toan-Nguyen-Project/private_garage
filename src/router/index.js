@@ -29,6 +29,25 @@ const routes = [
         path: "create",
         component: () => import("../pages/Material/MaterialCreate.vue"),
       },
+      {
+        path: ":id/edit",
+        component: () => import("../pages/Material/MaterialEdit.vue"),
+        meta: { requiresAuth: true },
+      },
+    ],
+  },
+  {
+    path: "/entry",
+    meta: { requiresAuth: true },
+    children: [
+      {
+        path: "",
+        component: () => import("../pages/Entry/Entry.vue"),
+      },
+      {
+        path: "create",
+        component: () => import("../pages/Entry/EntryCreate.vue"),
+      },
     ],
   },
 ];

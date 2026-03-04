@@ -1,6 +1,6 @@
 import db from "../db/db.js";
 import { materials } from "../db/schema.js";
-import { asc, desc, like, sql } from "drizzle-orm";
+import { asc, desc, like, sql, eq } from "drizzle-orm";
 
 export async function createMaterial(data) {
   const [result] = await db.insert(materials).values(data).returning();
@@ -54,4 +54,30 @@ export async function listMaterials({
     page,
     pageSize,
   };
+}
+
+export async function getMaterialById(id) {
+  const [result] = await db
+    .select()
+    .from(materials)
+    .where(eq(materials.id, id));
+
+  return result;
+}
+
+export async function updateMaterial(id, data) {
+  const [result] = await db
+    .update(materials)
+    .set(data)
+    .where(eq(materials.id, id))
+    .returning();
+  return result;
+}
+
+export async function deleteMaterial(id) {
+  const [result] = await db
+    .delete(materials)
+    .where(eq(materials.id, id))
+    .returning();
+  return result;
 }

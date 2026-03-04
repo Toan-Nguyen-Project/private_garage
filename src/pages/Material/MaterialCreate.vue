@@ -89,8 +89,5 @@ const submit = async () => {
 </template>
 
 <style scoped>
-.actions {
-    display: flex;
-    gap: 10px;
-}
+
 </style>

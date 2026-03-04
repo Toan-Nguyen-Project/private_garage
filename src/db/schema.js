@@ -10,8 +10,12 @@ export const users = sqliteTable("users", {
   fullName: text("full_name").notNull(),
   role: text("role", { enum: USER_ROLES }).notNull(),
   createdAt: int("created_at", { mode: "timestamp" })
-    .default(sql`CURRENT_TIMESTAMP`)
-    .notNull(),
+    .notNull()
+    .$defaultFn(() => new Date()),
+
+  updatedAt: int("updated_at", { mode: "timestamp" })
+    .notNull()
+    .$defaultFn(() => new Date()),
 });
 
 export const materials = sqliteTable("materials", {
@@ -22,8 +26,12 @@ export const materials = sqliteTable("materials", {
   price: real("price").notNull(),
   source: text("source").notNull(),
   createdAt: int("created_at", { mode: "timestamp" })
-    .default(sql`CURRENT_TIMESTAMP`)
-    .notNull(),
+    .notNull()
+    .$defaultFn(() => new Date()),
+
+  updatedAt: int("updated_at", { mode: "timestamp" })
+    .notNull()
+    .$defaultFn(() => new Date()),
 });
 
 export const vehicles = sqliteTable("vehicles", {
@@ -32,6 +40,10 @@ export const vehicles = sqliteTable("vehicles", {
   vehicleType: text("vehicle_type").notNull(),
   unitName: text("unit_name").notNull(),
   createdAt: int("created_at", { mode: "timestamp" })
-    .default(sql`CURRENT_TIMESTAMP`)
-    .notNull(),
+    .notNull()
+    .$defaultFn(() => new Date()),
+
+  updatedAt: int("updated_at", { mode: "timestamp" })
+    .notNull()
+    .$defaultFn(() => new Date()),
 });
