@@ -11,7 +11,7 @@
                     </p>
                 </div>
 
-                <router-link to="/entry/create">
+                <router-link to="/repairs/create">
                     <a-button type="primary">
                         + Tiếp nhận xe
                     </a-button>
@@ -46,6 +46,12 @@
                         {{ formatDate(record.entryTime) }}
                     </template>
 
+                    <template v-if="column.dataIndex === 'reason'">
+                        <a-tag :color="reasonMap[record.reason]?.color || 'default'">
+                            {{ reasonMap[record.reason]?.text || record.reason }}
+                        </a-tag>
+                    </template>
+
                     <!-- ACTION -->
                     <template v-if="column.key === 'action'">
                         <div class="action-wrapper">
@@ -74,6 +80,7 @@ import AdminLayout from "../../layouts/AdminLayout.vue";
 import { ref, onMounted } from "vue";
 import { message } from "ant-design-vue";
 import { useRouter } from "vue-router";
+import { reasonMap } from "../../constant/enum";
 
 const router = useRouter();
 

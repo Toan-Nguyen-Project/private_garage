@@ -22,7 +22,6 @@ const formState = reactive({
 
 onMounted(async () => {
     const res = await window.api.vehicle.getVehicles();
-    console.log(res)
     vehicles.value = res.data || [];
 });
 
@@ -40,9 +39,6 @@ const onSubmit = async () => {
     try {
         loading.value = true;
 
-        console.log(formState.entryTime)
-        console.log(typeof formState.entryTime)
-
         const payload = {
             ...formState,
             entryTime: formState.entryTime?.format("YYYY-MM-DD HH:mm:ss")
@@ -54,7 +50,7 @@ const onSubmit = async () => {
 
         message.success("Tiếp nhận xe thành công");
 
-        router.push("/entry");
+        router.push("/repairs");
     } catch (err) {
         message.error(err.message || "Có lỗi xảy ra");
     } finally {

@@ -28,8 +28,8 @@
                     </router-link>
                 </a-menu-item>
 
-                <a-menu-item key="/entry">
-                    <router-link to="/entry" class="menu-link">
+                <a-menu-item key="/repairs">
+                    <router-link to="/repairs" class="menu-link">
                         <SettingOutlined />
                         <span>Tiếp nhận</span>
                     </router-link>
@@ -73,6 +73,12 @@ const selectedKeys = computed(() => {
     }
     if (route.path.startsWith("/dashboard")) {
         return ["/dashboard"];
+    }
+    if (route.path.startsWith("/vehicles")) {
+        return ["/vehicles"];
+    }
+    if (route.path.startsWith("/repairs")) {
+        return ["/repairs"];
     }
     return [];
 });

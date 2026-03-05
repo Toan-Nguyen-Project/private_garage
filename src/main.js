@@ -200,7 +200,6 @@ ipcMain.handle("vehicle:getVehicles", async (_) => {
 
 ipcMain.handle("repair:createVehicleIntake", async (_, payload) => {
   try {
-    console.log("payload 22", payload);
     const result = await createVehicleIntake(payload);
     return { ok: true, data: result };
   } catch (e) {

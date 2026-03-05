@@ -162,7 +162,7 @@ export const repairOrdersRelations = relations(
   }),
 );
 
-export const repairTasksRelations = relations(repairTasks, ({ one }) => ({
+export const repairTasksRelations = relations(repairTasks, ({ one, many }) => ({
   order: one(repairOrders, {
     fields: [repairTasks.repairOrderId],
     references: [repairOrders.id],
@@ -172,6 +172,8 @@ export const repairTasksRelations = relations(repairTasks, ({ one }) => ({
     fields: [repairTasks.teamId],
     references: [repairTeams.id],
   }),
+
+  materials: many(repairTaskMaterials),
 }));
 
 export const repairTeamsRelations = relations(repairTeams, ({ many }) => ({
@@ -184,4 +186,43 @@ export const teamMembersRelations = relations(teamMembers, ({ one }) => ({
     fields: [teamMembers.teamId],
     references: [repairTeams.id],
   }),
+}));
+
+export const repairTaskMaterials = sqliteTable("repair_task_materials", {
+  id: int("id").primaryKey({ autoIncrement: true }),
+
+  repairTaskId: int("repair_task_id")
+    .references(() => repairTasks.id)
+    .notNull(),
+
+  materialId: int("material_id")
+    .references(() => materials.id)
+    .notNull(),
+
+  quantity: int("quantity").notNull(),
+
+  price: real("price"),
+
+  createdAt: int("created_at", { mode: "timestamp" })
+    .default(sql`CURRENT_TIMESTAMP`)
+    .notNull(),
+});
+
+export const repairTaskMaterialsRelations = relations(
+  repairTaskMaterials,
+  ({ one }) => ({
+    task: one(repairTasks, {
+      fields: [repairTaskMaterials.repairTaskId],
+      references: [repairTasks.id],
+    }),
+
+    material: one(materials, {
+      fields: [repairTaskMaterials.materialId],
+      references: [materials.id],
+    }),
+  }),
+);
+
+export const materialsRelations = relations(materials, ({ many }) => ({
+  tasks: many(repairTaskMaterials),
 }));

@@ -25,7 +25,6 @@ const submit = async () => {
         router.push("/vehicles");
 
     } catch (err) {
-        console.error(err);
         message.error(err.message || "Có lỗi xảy ra");
     } finally {
         loading.value = false;

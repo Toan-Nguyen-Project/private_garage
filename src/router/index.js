@@ -40,16 +40,16 @@ const routes = [
     ],
   },
   {
-    path: "/entry",
+    path: "/repairs",
     meta: { requiresAuth: true },
     children: [
       {
         path: "",
-        component: () => import("../pages/Entry/Entry.vue"),
+        component: () => import("../pages/Repair/Repair.vue"),
       },
       {
         path: "create",
-        component: () => import("../pages/Entry/EntryCreate.vue"),
+        component: () => import("../pages/Repair/RepairCreate.vue"),
       },
     ],
   },
