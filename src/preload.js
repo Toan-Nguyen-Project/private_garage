@@ -26,5 +26,6 @@ contextBridge.exposeInMainWorld("api", {
     createVehicleIntake: (payload) =>
       ipcRenderer.invoke("repair:createVehicleIntake", payload),
     list: (params) => ipcRenderer.invoke("repair:list", params),
+    getRepairDetail: (id) => ipcRenderer.invoke("repair:getRepairDetail", id),
   },
 });

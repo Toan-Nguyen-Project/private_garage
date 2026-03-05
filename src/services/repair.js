@@ -1,5 +1,12 @@
 import db from "../db/db.js";
-import { repairOrders, vehicles } from "../db/schema.js";
+import {
+  repairOrders,
+  vehicles,
+  repairTasks,
+  repairTeams,
+  repairTaskMaterials,
+  materials,
+} from "../db/schema.js";
 import { asc, desc, like, eq, sql } from "drizzle-orm";
 
 export async function createVehicleIntake(data) {
@@ -12,7 +19,7 @@ export async function createVehicleIntake(data) {
 
       entryTime: entryTime,
 
-      status: "pending_intake",
+      status: "pending",
 
       reason: data.reason,
 
@@ -91,5 +98,80 @@ export async function listRepairOrders({
     total: Number(totalResult[0].count),
     page,
     pageSize,
+  };
+}
+
+export async function getRepairDetail(id) {
+  // ===== repair order + vehicle =====
+  const [repair] = await db
+    .select({
+      id: repairOrders.id,
+
+      entryTime: repairOrders.entryTime,
+      exitTime: repairOrders.exitTime,
+
+      status: repairOrders.status,
+      reason: repairOrders.reason,
+
+      initialCondition: repairOrders.initialCondition,
+      finalCondition: repairOrders.finalCondition,
+
+      entryCommander: repairOrders.entryCommander,
+      entryDeliverer: repairOrders.entryDeliverer,
+
+      exitCommander: repairOrders.exitCommander,
+      exitReceiver: repairOrders.exitReceiver,
+
+      vehicle: {
+        id: vehicles.id,
+        licensePlate: vehicles.licensePlate,
+        vehicleType: vehicles.vehicleType,
+        unitName: vehicles.unitName,
+      },
+    })
+    .from(repairOrders)
+    .leftJoin(vehicles, eq(repairOrders.vehicleId, vehicles.id))
+    .where(eq(repairOrders.id, id));
+
+  if (!repair) {
+    throw new Error("Repair order not found");
+  }
+
+  // ===== tasks =====
+  const tasks = await db
+    .select({
+      id: repairTasks.id,
+      title: repairTasks.title,
+      description: repairTasks.description,
+      status: repairTasks.status,
+
+      teamId: repairTeams.id,
+      teamName: repairTeams.name,
+    })
+    .from(repairTasks)
+    .leftJoin(repairTeams, eq(repairTasks.teamId, repairTeams.id))
+    .where(eq(repairTasks.repairOrderId, id));
+
+  // ===== materials =====
+  const materialsUsed = await db
+    .select({
+      id: repairTaskMaterials.id,
+
+      taskId: repairTaskMaterials.repairTaskId,
+
+      name: materials.name,
+
+      quantity: repairTaskMaterials.quantity,
+      price: repairTaskMaterials.price,
+    })
+    .from(repairTaskMaterials)
+    .leftJoin(materials, eq(repairTaskMaterials.materialId, materials.id))
+    .leftJoin(repairTasks, eq(repairTaskMaterials.repairTaskId, repairTasks.id))
+    .where(eq(repairTasks.repairOrderId, id));
+
+  return {
+    ...repair,
+    tasks,
+    materials: materialsUsed,
   };
 }

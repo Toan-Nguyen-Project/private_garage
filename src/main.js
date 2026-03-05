@@ -19,7 +19,11 @@ import {
   getVehicles,
 } from "./services/vehicle";
 
-import { createVehicleIntake, listRepairOrders } from "./services/entry";
+import {
+  createVehicleIntake,
+  listRepairOrders,
+  getRepairDetail,
+} from "./services/repair";
 
 // Handle creating/removing shortcuts on Windows when installing/uninstalling.
 if (started) {
@@ -220,5 +224,14 @@ ipcMain.handle("repair:list", async (_, params) => {
       ok: false,
       error: e.message,
     };
+  }
+});
+
+ipcMain.handle("repair:getRepairDetail", async (_, id) => {
+  try {
+    const result = await getRepairDetail(id);
+    return { ok: true, data: result };
+  } catch (e) {
+    return { ok: false, error: e.message };
   }
 });

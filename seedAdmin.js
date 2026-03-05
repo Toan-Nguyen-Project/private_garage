@@ -5,6 +5,8 @@ import { hashPassword } from "./src/services/auth.js";
 async function seedAdmin() {
   const username = "admin";
   const password = "123456";
+  const fullName = "Quản trị viên";
+  const role = "admin";
 
   const existing = await db
     .select()
@@ -19,8 +21,8 @@ async function seedAdmin() {
   await db.insert(users).values({
     username,
     password: hashPassword(password),
-    fullName: "Quản trị viên",
-    role: "admin",
+    fullName,
+    role,
   });
 
   console.log("Tạo admin thành công!");

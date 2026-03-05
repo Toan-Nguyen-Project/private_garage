@@ -1,68 +1,152 @@
 import { int, real, sqliteTable, text } from "drizzle-orm/sqlite-core";
 import { relations, sql } from "drizzle-orm";
 
-export const USER_ROLES = ["admin", "employee"];
+/*
+|--------------------------------------------------------------------------
+| ENUMS
+|--------------------------------------------------------------------------
+*/
+
+export const USER_ROLES = ["admin", "leader", "technician"];
 
 export const REPAIR_STATUSES = [
-  "pending_intake",
-  "intaking",
-  "repairing",
-  "waiting_parts",
-  "completed",
-  "released",
-  "cancelled",
+  "pending", // mới tiếp nhận
+  "assigned", // đã phân công
+  "repairing", // đang sửa
+  "waiting_parts", // chờ phụ tùng
+  "completed", // sửa xong
+  "returned", // trả xe
 ];
 
-export const REPAIR_REASONS = ["repair", "scheduled_maintenance", "emergency"];
+export const REPAIR_REASONS = [
+  "repair", // sửa chữa
+  "maintenance", // bảo dưỡng định kỳ
+  "emergency", // đột xuất
+];
+
+export const TASK_STATUSES = ["pending", "doing", "done"];
+
+/*
+|--------------------------------------------------------------------------
+| USERS
+|--------------------------------------------------------------------------
+*/
 
 export const users = sqliteTable("users", {
   id: int("id").primaryKey({ autoIncrement: true }),
+
   username: text("username").notNull().unique(),
   password: text("password").notNull(),
+
   fullName: text("full_name").notNull(),
+  rank: text("rank"),
+
   role: text("role", { enum: USER_ROLES }).notNull(),
+
   createdAt: int("created_at", { mode: "timestamp" })
-    .notNull()
-    .$defaultFn(() => new Date()),
+    .default(sql`CURRENT_TIMESTAMP`)
+    .notNull(),
 
   updatedAt: int("updated_at", { mode: "timestamp" })
-    .notNull()
-    .$defaultFn(() => new Date()),
+    .default(sql`CURRENT_TIMESTAMP`)
+    .notNull(),
 });
 
-export const materials = sqliteTable("materials", {
-  id: int("id").primaryKey({ autoIncrement: true }),
-  name: text("name").notNull().unique(),
-  unit: text("unit").notNull(),
-  quantity: int("quantity").notNull().default(0),
-  price: real("price").notNull(),
-  source: text("source").notNull(),
-  createdAt: int("created_at", { mode: "timestamp" })
-    .notNull()
-    .$defaultFn(() => new Date()),
-
-  updatedAt: int("updated_at", { mode: "timestamp" })
-    .notNull()
-    .$defaultFn(() => new Date()),
-});
+/*
+|--------------------------------------------------------------------------
+| VEHICLES
+|--------------------------------------------------------------------------
+*/
 
 export const vehicles = sqliteTable("vehicles", {
   id: int("id").primaryKey({ autoIncrement: true }),
+
   licensePlate: text("license_plate").notNull().unique(),
+
   vehicleType: text("vehicle_type").notNull(),
+
   unitName: text("unit_name").notNull(),
+
   createdAt: int("created_at", { mode: "timestamp" })
-    .notNull()
-    .$defaultFn(() => new Date()),
+    .default(sql`CURRENT_TIMESTAMP`)
+    .notNull(),
 
   updatedAt: int("updated_at", { mode: "timestamp" })
-    .notNull()
-    .$defaultFn(() => new Date()),
+    .default(sql`CURRENT_TIMESTAMP`)
+    .notNull(),
 });
 
-export const vehiclesRelations = relations(vehicles, ({ many }) => ({
-  repairOrders: many(repairOrders),
-}));
+/*
+|--------------------------------------------------------------------------
+| REPAIR TEAMS
+|--------------------------------------------------------------------------
+*/
+
+export const repairTeams = sqliteTable("repair_teams", {
+  id: int("id").primaryKey({ autoIncrement: true }),
+
+  name: text("name").notNull(),
+
+  leaderId: int("leader_id").references(() => users.id),
+
+  description: text("description"),
+
+  createdAt: int("created_at", { mode: "timestamp" })
+    .default(sql`CURRENT_TIMESTAMP`)
+    .notNull(),
+});
+
+/*
+|--------------------------------------------------------------------------
+| TEAM MEMBERS
+|--------------------------------------------------------------------------
+*/
+
+export const teamMembers = sqliteTable("team_members", {
+  id: int("id").primaryKey({ autoIncrement: true }),
+
+  teamId: int("team_id")
+    .references(() => repairTeams.id)
+    .notNull(),
+
+  userId: int("user_id")
+    .references(() => users.id)
+    .notNull(),
+});
+
+/*
+|--------------------------------------------------------------------------
+| MATERIALS
+|--------------------------------------------------------------------------
+*/
+
+export const materials = sqliteTable("materials", {
+  id: int("id").primaryKey({ autoIncrement: true }),
+
+  name: text("name").notNull().unique(),
+
+  unit: text("unit").notNull(),
+
+  quantity: int("quantity").notNull().default(0),
+
+  price: real("price").notNull(),
+
+  source: text("source").notNull(),
+
+  createdAt: int("created_at", { mode: "timestamp" })
+    .default(sql`CURRENT_TIMESTAMP`)
+    .notNull(),
+
+  updatedAt: int("updated_at", { mode: "timestamp" })
+    .default(sql`CURRENT_TIMESTAMP`)
+    .notNull(),
+});
+
+/*
+|--------------------------------------------------------------------------
+| REPAIR ORDERS
+|--------------------------------------------------------------------------
+*/
 
 export const repairOrders = sqliteTable("repair_orders", {
   id: int("id").primaryKey({ autoIncrement: true }),
@@ -77,56 +161,38 @@ export const repairOrders = sqliteTable("repair_orders", {
 
   exitTime: int("exit_time", { mode: "timestamp" }),
 
-  status: text("status", { enum: REPAIR_STATUSES }).notNull(),
-  reason: text("reason", { enum: REPAIR_REASONS }).notNull(),
+  status: text("status", { enum: REPAIR_STATUSES })
+    .default("pending")
+    .notNull(),
+
+  reason: text("reason", { enum: REPAIR_REASONS }).default("repair").notNull(),
 
   initialCondition: text("initial_condition").notNull(),
+
   finalCondition: text("final_condition"),
 
-  // ===== ENTRY (khi xe vào xưởng) =====
-  entryCommander: text("entry_commander").notNull(), // Chỉ huy nhận xe
-  entryDeliverer: text("entry_deliverer").notNull(), // Người giao xe
+  entryCommander: text("entry_commander").notNull(),
 
-  // ===== EXIT (khi xe ra xưởng) =====
-  exitCommander: text("exit_commander"), // Chỉ huy giao xe
-  exitReceiver: text("exit_receiver"), // Người nhận xe
+  entryDeliverer: text("entry_deliverer").notNull(),
+
+  exitCommander: text("exit_commander"),
+
+  exitReceiver: text("exit_receiver"),
 
   createdAt: int("created_at", { mode: "timestamp" })
     .default(sql`CURRENT_TIMESTAMP`)
     .notNull(),
 
   updatedAt: int("updated_at", { mode: "timestamp" })
-    .notNull()
-    .$defaultFn(() => new Date()),
-});
-
-export const repairTeams = sqliteTable("repair_teams", {
-  id: int("id").primaryKey({ autoIncrement: true }),
-
-  name: text("name").notNull(), // Tổ động cơ, tổ điện...
-
-  leaderId: int("leader_id"), // người phụ trách
-
-  description: text("description"),
-
-  createdAt: int("created_at", { mode: "timestamp" })
     .default(sql`CURRENT_TIMESTAMP`)
     .notNull(),
 });
 
-export const teamMembers = sqliteTable("team_members", {
-  id: int("id").primaryKey({ autoIncrement: true }),
-
-  teamId: int("team_id")
-    .references(() => repairTeams.id)
-    .notNull(),
-
-  name: text("name").notNull(),
-
-  rank: text("rank"), // cấp bậc nếu là quân đội
-
-  role: text("role"), // thợ chính / thợ phụ
-});
+/*
+|--------------------------------------------------------------------------
+| REPAIR TASKS
+|--------------------------------------------------------------------------
+*/
 
 export const repairTasks = sqliteTable("repair_tasks", {
   id: int("id").primaryKey({ autoIncrement: true }),
@@ -135,20 +201,56 @@ export const repairTasks = sqliteTable("repair_tasks", {
     .references(() => repairOrders.id)
     .notNull(),
 
-  teamId: int("team_id").references(() => repairTeams.id),
-
   title: text("title").notNull(),
 
   description: text("description"),
 
-  status: text("status", {
-    enum: ["pending", "doing", "done"],
-  }).notNull(),
+  teamId: int("team_id").references(() => repairTeams.id),
+
+  leaderId: int("leader_id").references(() => users.id),
+
+  status: text("status", { enum: TASK_STATUSES }).default("pending").notNull(),
 
   startedAt: int("started_at", { mode: "timestamp" }),
 
   finishedAt: int("finished_at", { mode: "timestamp" }),
 });
+
+/*
+|--------------------------------------------------------------------------
+| TASK MATERIALS
+|--------------------------------------------------------------------------
+*/
+
+export const repairTaskMaterials = sqliteTable("repair_task_materials", {
+  id: int("id").primaryKey({ autoIncrement: true }),
+
+  repairTaskId: int("repair_task_id")
+    .references(() => repairTasks.id)
+    .notNull(),
+
+  materialId: int("material_id")
+    .references(() => materials.id)
+    .notNull(),
+
+  quantity: int("quantity").notNull(),
+
+  price: real("price"),
+
+  createdAt: int("created_at", { mode: "timestamp" })
+    .default(sql`CURRENT_TIMESTAMP`)
+    .notNull(),
+});
+
+/*
+|--------------------------------------------------------------------------
+| RELATIONS
+|--------------------------------------------------------------------------
+*/
+
+export const vehiclesRelations = relations(vehicles, ({ many }) => ({
+  repairOrders: many(repairOrders),
+}));
 
 export const repairOrdersRelations = relations(
   repairOrders,
@@ -173,40 +275,13 @@ export const repairTasksRelations = relations(repairTasks, ({ one, many }) => ({
     references: [repairTeams.id],
   }),
 
+  leader: one(users, {
+    fields: [repairTasks.leaderId],
+    references: [users.id],
+  }),
+
   materials: many(repairTaskMaterials),
 }));
-
-export const repairTeamsRelations = relations(repairTeams, ({ many }) => ({
-  members: many(teamMembers),
-  tasks: many(repairTasks),
-}));
-
-export const teamMembersRelations = relations(teamMembers, ({ one }) => ({
-  team: one(repairTeams, {
-    fields: [teamMembers.teamId],
-    references: [repairTeams.id],
-  }),
-}));
-
-export const repairTaskMaterials = sqliteTable("repair_task_materials", {
-  id: int("id").primaryKey({ autoIncrement: true }),
-
-  repairTaskId: int("repair_task_id")
-    .references(() => repairTasks.id)
-    .notNull(),
-
-  materialId: int("material_id")
-    .references(() => materials.id)
-    .notNull(),
-
-  quantity: int("quantity").notNull(),
-
-  price: real("price"),
-
-  createdAt: int("created_at", { mode: "timestamp" })
-    .default(sql`CURRENT_TIMESTAMP`)
-    .notNull(),
-});
 
 export const repairTaskMaterialsRelations = relations(
   repairTaskMaterials,
@@ -222,6 +297,29 @@ export const repairTaskMaterialsRelations = relations(
     }),
   }),
 );
+
+export const repairTeamsRelations = relations(repairTeams, ({ one, many }) => ({
+  leader: one(users, {
+    fields: [repairTeams.leaderId],
+    references: [users.id],
+  }),
+
+  members: many(teamMembers),
+
+  tasks: many(repairTasks),
+}));
+
+export const teamMembersRelations = relations(teamMembers, ({ one }) => ({
+  team: one(repairTeams, {
+    fields: [teamMembers.teamId],
+    references: [repairTeams.id],
+  }),
+
+  user: one(users, {
+    fields: [teamMembers.userId],
+    references: [users.id],
+  }),
+}));
 
 export const materialsRelations = relations(materials, ({ many }) => ({
   tasks: many(repairTaskMaterials),

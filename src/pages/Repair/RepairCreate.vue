@@ -156,7 +156,7 @@ const onSubmit = async () => {
                             Bảo dưỡng định kỳ
                         </a-radio>
 
-                        <a-radio value="other">
+                        <a-radio value="emergency">
                             Đột xuất
                         </a-radio>
 

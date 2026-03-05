@@ -80,7 +80,7 @@ import AdminLayout from "../../layouts/AdminLayout.vue";
 import { ref, onMounted } from "vue";
 import { message } from "ant-design-vue";
 import { useRouter } from "vue-router";
-import { reasonMap } from "../../constant/enum";
+import { reasonMap, REPAIR_STATUS_LABELS } from "../../constant/enum";
 
 const router = useRouter();
 
@@ -138,12 +138,7 @@ const columns = [
 ];
 
 const statusLabel = (status) => {
-    const map = {
-        pending_intake: "Chờ tiếp nhận",
-        repairing: "Đang sửa",
-        waiting_parts: "Chờ vật tư",
-        completed: "Hoàn thành",
-    };
+    const map = REPAIR_STATUS_LABELS
 
     return map[status] || status;
 };
@@ -151,9 +146,12 @@ const statusLabel = (status) => {
 const statusColor = (status) => {
     const map = {
         pending_intake: "orange",
-        repairing: "blue",
+        pending: "blue",
+        assigned: "green",
+        repairing: "yellow",
         waiting_parts: "purple",
-        completed: "green",
+        completed: "success",
+        returned: "default",
     };
 
     return map[status] || "default";
@@ -164,7 +162,7 @@ const formatDate = (date) => {
 };
 
 const goDetail = (id) => {
-    router.push(`/repairs/${id}`);
+    router.push(`/repairs/${id}/detail`);
 };
 
 const goEdit = (id) => {
