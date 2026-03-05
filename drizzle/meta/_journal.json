@@ -8,6 +8,13 @@
       "when": 1772594402320,
       "tag": "0000_bumpy_spitfire",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1772700431266,
+      "tag": "0001_curved_lady_deathstrike",
+      "breakpoints": true
     }
   ]
 }
