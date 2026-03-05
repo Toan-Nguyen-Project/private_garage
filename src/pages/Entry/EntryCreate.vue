@@ -1,5 +1,5 @@
 <script setup>
-import { reactive, ref } from "vue";
+import { reactive, ref, onMounted } from "vue";
 import { message } from "ant-design-vue";
 import AdminLayout from "../../layouts/AdminLayout.vue";
 import { useRouter } from "vue-router";
@@ -7,130 +7,190 @@ import { useRouter } from "vue-router";
 const router = useRouter();
 const loading = ref(false);
 
-const formState = reactive({
-    licensePlate: "",
-    vehicleType: "",
-    unitName: "",
-    intakeTime: null,
+const vehicles = ref([]);
 
-    senderName: "",
-    senderRank: "",
-    receiver: "",
+const formState = reactive({
+    vehicleId: null,
+
+    entryTime: null,
+    entryDeliverer: "",
+    entryCommander: "",
 
     reason: "",
     initialCondition: "",
 });
 
-const onSubmit = async () => {
-    loading.value = true;
+onMounted(async () => {
+    const res = await window.api.vehicle.getVehicles();
+    console.log(res)
+    vehicles.value = res.data || [];
+});
 
-    const payload = { ...formState };
+const onVehicleChange = (vehicleId) => {
+    const vehicle = vehicles.value.find(v => v.id === vehicleId);
 
-    const res = await window.api.createVehicleIntake(payload);
-    if (!res.ok) throw new Error(res.error);
+    if (!vehicle) return;
 
-    message.success("Tiếp nhận xe thành công");
-
-    router.push("/entry");
-    loading.value = false;
+    formState.licensePlate = vehicle.licensePlate;
+    formState.vehicleType = vehicle.vehicleType;
+    formState.unitName = vehicle.unitName;
 };
 
-const onCancel = () => {
-    formRef.value.resetFields();
+const onSubmit = async () => {
+    try {
+        loading.value = true;
+
+        console.log(formState.entryTime)
+        console.log(typeof formState.entryTime)
+
+        const payload = {
+            ...formState,
+            entryTime: formState.entryTime?.format("YYYY-MM-DD HH:mm:ss")
+        };
+
+        const res = await window.api.repair.createVehicleIntake(payload);
+
+        if (!res.ok) throw new Error(res.error);
+
+        message.success("Tiếp nhận xe thành công");
+
+        router.push("/entry");
+    } catch (err) {
+        message.error(err.message || "Có lỗi xảy ra");
+    } finally {
+        loading.value = false;
+    }
 };
 </script>
 
 <template>
     <AdminLayout>
+
         <h2 class="page-title">
             PHIẾU TIẾP NHẬN XE VÀO XƯỞNG
         </h2>
 
         <a-form :model="formState" layout="vertical" class="form" @finish="onSubmit">
+
             <!-- I. THÔNG TIN XE -->
-            <a-card class="section-card" title="I. THÔNG TIN XE & ĐƠN VỊ">
+            <a-card title="I. THÔNG TIN XE & ĐƠN VỊ" class="section-card">
+
                 <a-row :gutter="16">
+
                     <a-col :span="12">
-                        <a-form-item label="Biển số xe" name="licensePlate"
-                            :rules="[{ required: true, message: 'Nhập biển số xe' }]">
-                            <a-input v-model:value="formState.licensePlate" />
+                        <a-form-item label="Biển số xe" name="vehicleId"
+                            :rules="[{ required: true, message: 'Chọn xe' }]">
+
+                            <a-select v-model:value="formState.vehicleId" placeholder="Chọn xe"
+                                @change="onVehicleChange">
+
+                                <a-select-option v-for="v in vehicles" :key="v.id" :value="v.id">
+                                    {{ v.licensePlate }}
+                                </a-select-option>
+
+                            </a-select>
+
                         </a-form-item>
                     </a-col>
 
                     <a-col :span="12">
-                        <a-form-item label="Loại xe" name="vehicleType"
-                            :rules="[{ required: true, message: 'Nhập loại xe' }]">
-                            <a-input v-model:value="formState.vehicleType" />
+                        <a-form-item label="Loại xe">
+                            <a-input v-model:value="formState.vehicleType" disabled />
                         </a-form-item>
                     </a-col>
+
                 </a-row>
 
                 <a-row :gutter="16">
+
                     <a-col :span="12">
-                        <a-form-item label="Đơn vị" name="unitName"
-                            :rules="[{ required: true, message: 'Nhập đơn vị' }]">
-                            <a-input v-model:value="formState.unitName" />
+                        <a-form-item label="Đơn vị">
+                            <a-input v-model:value="formState.unitName" disabled />
                         </a-form-item>
                     </a-col>
 
                     <a-col :span="12">
-                        <a-form-item label="Thời gian vào xưởng" name="intakeTime"
+                        <a-form-item label="Thời gian vào xưởng" name="entryTime"
                             :rules="[{ required: true, message: 'Chọn thời gian' }]">
-                            <a-date-picker v-model:value="formState.intakeTime" show-time style="width: 100%" />
+
+                            <a-date-picker v-model:value="formState.entryTime" show-time style="width:100%" />
+
                         </a-form-item>
                     </a-col>
+
                 </a-row>
+
             </a-card>
 
             <!-- II. NHÂN SỰ -->
-            <a-card class="section-card" title="II. NHÂN SỰ">
+            <a-card title="II. NHÂN SỰ" class="section-card">
+
                 <a-row :gutter="16">
+
                     <a-col :span="12">
-                        <a-form-item label="Họ tên người giao" name="senderName"
-                            :rules="[{ required: true, message: 'Nhập người giao xe' }]">
-                            <a-input v-model:value="formState.senderName" />
+                        <a-form-item label="Người giao xe" name="entryDeliverer"
+                            :rules="[{ required: true, message: 'Nhập người giao' }]">
+                            <a-input v-model:value="formState.entryDeliverer" />
                         </a-form-item>
                     </a-col>
 
                     <a-col :span="12">
-                        <a-form-item label="Người chỉ huy nhận xe" name="receiver"
-                            :rules="[{ required: true, message: 'Chọn người nhận' }]">
-                            <a-select v-model:value="formState.receiver" placeholder="Chọn cán bộ trực ban">
-                                <a-select-option value="1">Cán bộ A</a-select-option>
-                                <a-select-option value="2">Cán bộ B</a-select-option>
-                            </a-select>
+                        <a-form-item label="Người chỉ huy nhận xe" name="entryCommander"
+                            :rules="[{ required: true, message: 'Nhập người nhận' }]">
+                            <a-input v-model:value="formState.entryCommander" />
                         </a-form-item>
                     </a-col>
+
                 </a-row>
+
             </a-card>
 
             <!-- III. TÌNH TRẠNG -->
-            <a-card class="section-card" title="III. TÌNH TRẠNG & LÝ DO">
+            <a-card title="III. TÌNH TRẠNG & LÝ DO" class="section-card">
+
                 <a-form-item label="Lý do vào xưởng" name="reason" :rules="[{ required: true, message: 'Chọn lý do' }]">
+
                     <a-radio-group v-model:value="formState.reason">
-                        <a-radio value="repair">Sửa chữa</a-radio>
-                        <a-radio value="maintenance">Bảo dưỡng định kỳ</a-radio>
-                        <a-radio value="other">Đột xuất</a-radio>
+
+                        <a-radio value="repair">
+                            Sửa chữa
+                        </a-radio>
+
+                        <a-radio value="maintenance">
+                            Bảo dưỡng định kỳ
+                        </a-radio>
+
+                        <a-radio value="other">
+                            Đột xuất
+                        </a-radio>
+
                     </a-radio-group>
+
                 </a-form-item>
 
-                <a-form-item label="Tình trạng kỹ thuật ban đầu" name="initialCondition">
+                <a-form-item label="Tình trạng kỹ thuật ban đầu">
+
                     <a-textarea v-model:value="formState.initialCondition" :rows="4" />
+
                 </a-form-item>
+
             </a-card>
 
-            <!-- ACTION -->
             <div class="action-bar">
+
                 <a-button @click="$router.back()">
                     HỦY PHIẾU
                 </a-button>
 
-                <a-button type="primary" :loading="loading" html-type="submit">
+                <a-button type="primary" html-type="submit" :loading="loading">
+
                     LƯU & TIẾP NHẬN
+
                 </a-button>
+
             </div>
+
         </a-form>
+
     </AdminLayout>
 </template>
-
-<style scoped></style>

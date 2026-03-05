@@ -19,5 +19,11 @@ contextBridge.exposeInMainWorld("api", {
     getById: (id) => ipcRenderer.invoke("vehicle:getById", id),
     update: (id, payload) => ipcRenderer.invoke("vehicle:update", id, payload),
     delete: (id) => ipcRenderer.invoke("vehicle:delete", id),
+    getVehicles: () => ipcRenderer.invoke("vehicle:getVehicles"),
+  },
+
+  repair: {
+    createVehicleIntake: (payload) =>
+      ipcRenderer.invoke("repair:createVehicleIntake", payload),
   },
 });

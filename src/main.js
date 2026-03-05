@@ -16,10 +16,10 @@ import {
   getVehicleById,
   updateVehicle,
   deleteVehicle,
+  getVehicles,
 } from "./services/vehicle";
 
-import db from "./db/db";
-import { vehicles } from "./db/schema.js";
+import { createVehicleIntake } from "./services/entry";
 
 // Handle creating/removing shortcuts on Windows when installing/uninstalling.
 if (started) {
@@ -183,6 +183,25 @@ ipcMain.handle("vehicle:update", async (_, id, payload) => {
 ipcMain.handle("vehicle:delete", async (_, id) => {
   try {
     const result = await deleteVehicle(id);
+    return { ok: true, data: result };
+  } catch (e) {
+    return { ok: false, error: e.message };
+  }
+});
+
+ipcMain.handle("vehicle:getVehicles", async (_) => {
+  try {
+    const result = await getVehicles();
+    return { ok: true, data: result };
+  } catch (e) {
+    return { ok: false, error: e.message };
+  }
+});
+
+ipcMain.handle("repair:createVehicleIntake", async (_, payload) => {
+  try {
+    console.log("payload 22", payload);
+    const result = await createVehicleIntake(payload);
     return { ok: true, data: result };
   } catch (e) {
     return { ok: false, error: e.message };

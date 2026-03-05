@@ -110,3 +110,7 @@ export async function deleteVehicle(id) {
 
   return result;
 }
+
+export async function getVehicles() {
+  return await db.select().from(vehicles).orderBy(vehicles.licensePlate);
+}
