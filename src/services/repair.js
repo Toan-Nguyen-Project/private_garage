@@ -169,3 +169,21 @@ export async function getRepairDetail(id) {
     materials: materialsUsed,
   };
 }
+
+export async function completeRepair(id, payload) {
+  const [result] = await db
+    .update(repairOrders)
+    .set({
+      status: "completed",
+
+      exitTime: payload.exitTime ? new Date(payload.exitTime) : undefined,
+
+      finalCondition: payload.finalCondition,
+      exitCommander: payload.exitCommander,
+      exitReceiver: payload.exitReceiver,
+    })
+    .where(eq(repairOrders.id, id))
+    .returning();
+
+  return result;
+}

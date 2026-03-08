@@ -23,6 +23,7 @@ import {
   createVehicleIntake,
   listRepairOrders,
   getRepairDetail,
+  completeRepair,
 } from "./services/repair";
 
 import {
@@ -59,6 +60,7 @@ import {
   addRepairTaskMaterial,
   removeRepairTaskMaterial,
   listRepairTaskMaterial,
+  listRepairTaskMaterialsByRepair,
 } from "./services/repairTaskMaterial";
 
 // Handle creating/removing shortcuts on Windows when installing/uninstalling.
@@ -475,6 +477,51 @@ ipcMain.handle("repairTaskMaterial:remove", async (_, id) => {
 ipcMain.handle("repairTaskMaterial:list", async (_, params) => {
   try {
     const data = await listRepairTaskMaterial(params);
+
+    return {
+      ok: true,
+      data,
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      error: err.message,
+    };
+  }
+});
+
+ipcMain.handle(
+  "repairTaskMaterial:listByRepair",
+  async (_, { repairOrderId }) => {
+    try {
+      const data = await listRepairTaskMaterialsByRepair(repairOrderId);
+
+      return {
+        ok: true,
+        data,
+      };
+    } catch (err) {
+      return {
+        ok: false,
+        error: err.message,
+      };
+    }
+  },
+);
+
+ipcMain.handle("repairTask:updateStatus", async (_, { id, status }) => {
+  try {
+    const data = await updateRepairTask(id, { status });
+
+    return { ok: true, data };
+  } catch (err) {
+    return { ok: false, error: err.message };
+  }
+});
+
+ipcMain.handle("repair:completeRepair", async (_, id, payload) => {
+  try {
+    const data = await completeRepair(id, payload);
 
     return {
       ok: true,

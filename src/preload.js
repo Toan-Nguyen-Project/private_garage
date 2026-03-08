@@ -27,6 +27,8 @@ contextBridge.exposeInMainWorld("api", {
       ipcRenderer.invoke("repair:createVehicleIntake", payload),
     list: (params) => ipcRenderer.invoke("repair:list", params),
     getRepairDetail: (id) => ipcRenderer.invoke("repair:getRepairDetail", id),
+    completeRepair: (id, payload) =>
+      ipcRenderer.invoke("repair:completeRepair", id, payload),
   },
 
   user: {
@@ -62,15 +64,23 @@ contextBridge.exposeInMainWorld("api", {
 
   repairTask: {
     create: (payload) => ipcRenderer.invoke("repairTask:create", payload),
+
     update: (id, payload) =>
       ipcRenderer.invoke("repairTask:update", id, payload),
+
     delete: (id) => ipcRenderer.invoke("repairTask:delete", id),
-    list: (id) => ipcRenderer.invoke("repairTask:list", id),
+
+    list: (params) => ipcRenderer.invoke("repairTask:list", params),
   },
 
   repairTaskMaterial: {
     add: (data) => ipcRenderer.invoke("repairTaskMaterial:add", data),
+
     remove: (id) => ipcRenderer.invoke("repairTaskMaterial:remove", id),
+
     list: (params) => ipcRenderer.invoke("repairTaskMaterial:list", params),
+
+    listByRepair: (params) =>
+      ipcRenderer.invoke("repairTaskMaterial:listByRepair", params),
   },
 });

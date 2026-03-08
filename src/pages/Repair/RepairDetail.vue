@@ -1,12 +1,13 @@
 <script setup>
 import { ref, reactive, onMounted, computed, toRaw } from "vue"
-import { useRoute } from "vue-router"
+import { useRoute, useRouter } from "vue-router"
 import { message } from "ant-design-vue"
 import AdminLayout from "../../layouts/AdminLayout.vue"
 import { REPAIR_REASON_LABELS, REPAIR_STATUS_LABELS } from "../../constant/enum"
 import { formatDate } from "../../helpers/format"
 
 const route = useRoute()
+const router = useRouter();
 const repairId = Number(route.params.id)
 
 /* ---------------- STATE ---------------- */
@@ -119,6 +120,12 @@ const loadTaskMaterials = async () => {
     }
 
 }
+
+const currentStep = computed(() => {
+    const map =
+        { pending: 0, assigned: 1, repairing: 2, waiting_parts: 3, completed: 4, returned: 5 };
+    return map[repair.value?.status] ?? 0
+})
 
 /* ---------------- TASK CRUD ---------------- */
 
@@ -286,14 +293,18 @@ const completeRepair = async () => {
 
     try {
 
-        const res = await window.api.repair.completeRepair(repairId, {
+        const payload = {
             ...finishForm,
             exitTime: finishForm.exitTime?.format("YYYY-MM-DD HH:mm:ss")
-        })
+        };
+
+        const res = await window.api.repair.completeRepair(repairId, payload)
 
         if (!res.ok) throw new Error(res.error)
 
         message.success("Hoàn tất sửa chữa")
+
+        router.push("/repairs");
 
     } catch (err) {
 
@@ -367,9 +378,15 @@ onMounted(() => {
 
             </a-card>
 
+            <!-- TIMELINE -->
+            <a-card title="II. TIẾN TRÌNH SỬA CHỮA" class="section-card"> <a-steps :current="currentStep">
+                    <a-step title="Tiếp nhận xe" /> <a-step title="Phân công" /> <a-step title="Đang sửa" /> <a-step
+                        title="Chờ phụ tùng" /> <a-step title="Hoàn tất" /> <a-step title="Đã trả xe" /> </a-steps>
+            </a-card>
+
             <!-- TASKS -->
 
-            <a-card title="IV. CÔNG VIỆC SỬA CHỮA" class="section-card">
+            <a-card title="III. CÔNG VIỆC SỬA CHỮA" class="section-card">
 
                 <a-progress :percent="taskProgress" style="margin-bottom:20px" />
 
@@ -404,7 +421,7 @@ onMounted(() => {
                         <template #default="{ record }">
 
                             <a-button type="link" @click="openMaterials(record)">
-                                {{ record.materials?.length || 0 }} phụ tùng
+                                {{ record.materialCount }}
                             </a-button>
 
                         </template>
@@ -441,7 +458,7 @@ onMounted(() => {
 
             <!-- FINISH -->
 
-            <a-card title="VI. HOÀN TẤT SỬA CHỮA" class="section-card">
+            <a-card title="IV. HOÀN TẤT SỬA CHỮA" class="section-card">
 
                 <a-form :model="finishForm" layout="vertical" @finish="completeRepair">
 

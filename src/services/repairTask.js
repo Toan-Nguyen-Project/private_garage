@@ -1,7 +1,10 @@
 import db from "../db/db.js";
 import { repairTasks, repairTeams } from "../db/schema.js";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 
+/* ===============================
+CREATE
+================================ */
 export async function createRepairTask(data) {
   const [result] = await db
     .insert(repairTasks)
@@ -21,6 +24,9 @@ export async function createRepairTask(data) {
   return result;
 }
 
+/* ===============================
+UPDATE
+================================ */
 export async function updateRepairTask(id, data) {
   const [result] = await db
     .update(repairTasks)
@@ -41,6 +47,9 @@ export async function updateRepairTask(id, data) {
   return result;
 }
 
+/* ===============================
+DELETE
+================================ */
 export async function deleteRepairTask(id) {
   const [result] = await db
     .delete(repairTasks)
@@ -51,20 +60,32 @@ export async function deleteRepairTask(id) {
 }
 
 /* ===============================
-   LIST TASKS BY REPAIR
+LIST TASKS BY REPAIR
 ================================ */
+
 export async function listRepairTasks(repairOrderId) {
   const tasks = await db
     .select({
       id: repairTasks.id,
+
       title: repairTasks.title,
+
       description: repairTasks.description,
+
       status: repairTasks.status,
+
+      createdAt: repairTasks.createdAt,
 
       team: {
         id: repairTeams.id,
         name: repairTeams.name,
       },
+
+      materialCount: sql`(
+        SELECT COUNT(*)
+        FROM repair_task_materials m
+        WHERE m.repair_task_id = ${repairTasks.id}
+      )`.as("materialCount"),
     })
     .from(repairTasks)
     .leftJoin(repairTeams, eq(repairTasks.teamId, repairTeams.id))
