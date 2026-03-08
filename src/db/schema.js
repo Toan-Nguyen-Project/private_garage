@@ -219,13 +219,11 @@ export const repairTasks = sqliteTable("repair_tasks", {
 
   teamId: int("team_id").references(() => repairTeams.id),
 
-  leaderId: int("leader_id").references(() => users.id),
-
   status: text("status", { enum: TASK_STATUSES }).default("pending").notNull(),
 
-  startedAt: int("started_at", { mode: "timestamp_ms" }),
+  // startedAt: int("started_at", { mode: "timestamp_ms" }),
 
-  finishedAt: int("finished_at", { mode: "timestamp_ms" }),
+  // finishedAt: int("finished_at", { mode: "timestamp_ms" }),
 
   createdAt: int("created_at", { mode: "timestamp_ms" })
     .$defaultFn(() => new Date())
@@ -297,11 +295,6 @@ export const repairTasksRelations = relations(repairTasks, ({ one, many }) => ({
   team: one(repairTeams, {
     fields: [repairTasks.teamId],
     references: [repairTeams.id],
-  }),
-
-  leader: one(users, {
-    fields: [repairTasks.leaderId],
-    references: [users.id],
   }),
 
   materials: many(repairTaskMaterials),

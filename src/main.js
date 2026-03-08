@@ -48,6 +48,19 @@ import {
   removeTeamMember,
 } from "./services/team";
 
+import {
+  createRepairTask,
+  updateRepairTask,
+  deleteRepairTask,
+  listRepairTasks,
+} from "./services/repairTask";
+
+import {
+  addRepairTaskMaterial,
+  removeRepairTaskMaterial,
+  listRepairTaskMaterial,
+} from "./services/repairTaskMaterial";
+
 // Handle creating/removing shortcuts on Windows when installing/uninstalling.
 if (started) {
   app.quit();
@@ -131,8 +144,8 @@ ipcMain.handle("material:create", async (_, data) => {
 
 ipcMain.handle("material:list", async (_, params) => {
   try {
-    const result = await listMaterials(params);
-    return { ok: true, data: result };
+    const data = await listMaterials(params);
+    return { ok: true, data: data };
   } catch (err) {
     return { ok: false, error: err.message };
   }
@@ -392,5 +405,85 @@ ipcMain.handle("teamMember:remove", async (_, payload) => {
     return { ok: true, data };
   } catch (err) {
     return { ok: false, error: err.message };
+  }
+});
+
+/* ===============================
+   REPAIR TASK
+================================ */
+
+ipcMain.handle("repairTask:create", async (_, payload) => {
+  try {
+    const data = await createRepairTask(payload);
+
+    return { ok: true, data };
+  } catch (err) {
+    return { ok: false, error: err.message };
+  }
+});
+
+ipcMain.handle("repairTask:update", async (_, id, payload) => {
+  try {
+    const data = await updateRepairTask(id, payload);
+
+    return { ok: true, data };
+  } catch (err) {
+    return { ok: false, error: err.message };
+  }
+});
+
+ipcMain.handle("repairTask:delete", async (_, id) => {
+  try {
+    const data = await deleteRepairTask(id);
+
+    return { ok: true, data };
+  } catch (err) {
+    return { ok: false, error: err.message };
+  }
+});
+
+ipcMain.handle("repairTask:list", async (_, { repairOrderId }) => {
+  try {
+    const data = await listRepairTasks(repairOrderId);
+
+    return { ok: true, data };
+  } catch (err) {
+    return { ok: false, error: err.message };
+  }
+});
+
+ipcMain.handle("repairTaskMaterial:add", async (_, payload) => {
+  try {
+    const data = await addRepairTaskMaterial(payload);
+
+    return { ok: true, data };
+  } catch (err) {
+    return { ok: false, error: err.message };
+  }
+});
+
+ipcMain.handle("repairTaskMaterial:remove", async (_, id) => {
+  try {
+    await removeRepairTaskMaterial(id);
+
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: err.message };
+  }
+});
+
+ipcMain.handle("repairTaskMaterial:list", async (_, params) => {
+  try {
+    const data = await listRepairTaskMaterial(params);
+
+    return {
+      ok: true,
+      data,
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      error: err.message,
+    };
   }
 });

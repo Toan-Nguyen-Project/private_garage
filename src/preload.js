@@ -59,4 +59,18 @@ contextBridge.exposeInMainWorld("api", {
 
     remove: (payload) => ipcRenderer.invoke("teamMember:remove", payload),
   },
+
+  repairTask: {
+    create: (payload) => ipcRenderer.invoke("repairTask:create", payload),
+    update: (id, payload) =>
+      ipcRenderer.invoke("repairTask:update", id, payload),
+    delete: (id) => ipcRenderer.invoke("repairTask:delete", id),
+    list: (id) => ipcRenderer.invoke("repairTask:list", id),
+  },
+
+  repairTaskMaterial: {
+    add: (data) => ipcRenderer.invoke("repairTaskMaterial:add", data),
+    remove: (id) => ipcRenderer.invoke("repairTaskMaterial:remove", id),
+    list: (params) => ipcRenderer.invoke("repairTaskMaterial:list", params),
+  },
 });

@@ -1,100 +1,320 @@
 <script setup>
-import { ref, reactive, onMounted } from "vue";
-import { useRoute } from "vue-router";
-import { message } from "ant-design-vue";
-import AdminLayout from "../../layouts/AdminLayout.vue";
-import { REPAIR_REASON_LABELS, REPAIR_STATUS_LABELS } from "../../constant/enum";
-import { formatDate } from "../../helpers/format";
+import { ref, reactive, onMounted, computed, toRaw } from "vue"
+import { useRoute } from "vue-router"
+import { message } from "ant-design-vue"
+import AdminLayout from "../../layouts/AdminLayout.vue"
+import { REPAIR_REASON_LABELS, REPAIR_STATUS_LABELS } from "../../constant/enum"
+import { formatDate } from "../../helpers/format"
 
-const route = useRoute();
+const route = useRoute()
+const repairId = Number(route.params.id)
 
-const loading = ref(false);
-const repair = ref(null);
+/* ---------------- STATE ---------------- */
 
-const tasks = ref([]);
-const materials = ref([]);
+const loading = ref(false)
 
-const formFinish = reactive({
+const repair = ref(null)
+const tasks = ref([])
+
+const teams = ref([])
+const materials = ref([])
+
+const taskMaterials = ref([]) // ⭐ materials của task
+
+/* modal */
+
+const taskModal = ref(false)
+const materialModal = ref(false)
+
+const editingTask = ref(null)
+const selectedTask = ref(null)
+
+/* forms */
+
+const taskForm = reactive({
+    title: "",
+    description: "",
+    teamId: null,
+    status: "pending"
+})
+
+const materialForm = reactive({
+    materialId: null,
+    quantity: 1
+})
+
+const finishForm = reactive({
     finalCondition: "",
     exitCommander: "",
     exitReceiver: "",
     exitTime: null
-});
+})
 
-const taskColumns = [
-    {
-        title: "Công việc",
-        dataIndex: "title"
-    },
-    {
-        title: "Tổ sửa",
-        dataIndex: "teamName"
-    },
-    {
-        title: "Trạng thái",
-        dataIndex: "status"
-    }
-];
-
-const materialColumns = [
-    {
-        title: "Phụ tùng",
-        dataIndex: "name"
-    },
-    {
-        title: "Số lượng",
-        dataIndex: "quantity"
-    },
-    {
-        title: "Giá",
-        dataIndex: "price"
-    }
-];
+/* ---------------- LOAD DATA ---------------- */
 
 const loadRepair = async () => {
+
+    loading.value = true
+
     try {
-        loading.value = true;
 
-        const res = await window.api.repair.getRepairDetail(route.params.id);
+        const res = await window.api.repair.getRepairDetail(repairId)
 
-        if (!res.ok) throw new Error(res.error);
+        if (!res.ok) throw new Error(res.error)
 
-        repair.value = res.data;
-        tasks.value = res.data.tasks || [];
-        materials.value = res.data.materials || [];
+        repair.value = res.data
 
     } catch (err) {
-        message.error(err.message);
+
+        message.error(err.message)
+
     } finally {
-        loading.value = false;
+
+        loading.value = false
+
     }
-};
 
-onMounted(loadRepair);
+}
 
-const completeRepair = async () => {
+const loadTasks = async () => {
+
+    const res = await window.api.repairTask.list({
+        repairOrderId: repairId
+    })
+
+    console.log(res, 'task')
+
+    if (res.ok) tasks.value = res.data
+
+}
+
+const loadTeams = async () => {
+
+    const res = await window.api.team.list({ page: 1, pageSize: 100 })
+
+    if (res.ok) teams.value = res.data.data
+
+}
+
+const loadMaterials = async () => {
+
+    const res = await window.api.material.list()
+
+    if (res.ok) materials.value = res.data.data
+
+}
+
+/* ---------------- TASK MATERIAL ---------------- */
+
+const loadTaskMaterials = async () => {
+
+    if (!selectedTask.value) return
+
+    const res = await window.api.repairTaskMaterial.list({
+        repairTaskId: selectedTask.value.id
+    })
+
+    if (res.ok) {
+        taskMaterials.value = res.data
+    }
+
+}
+
+/* ---------------- TASK CRUD ---------------- */
+
+const openCreateTask = () => {
+
+    editingTask.value = null
+
+    Object.assign(taskForm, {
+        title: "",
+        description: "",
+        teamId: null,
+        status: "pending"
+    })
+
+    taskModal.value = true
+
+}
+
+const editTask = (task) => {
+
+    editingTask.value = task
+
+    Object.assign(taskForm, {
+        title: task.title,
+        description: task.description,
+        status: task.status,
+        teamId: task.team?.id || null
+    })
+
+    taskModal.value = true
+
+}
+
+const saveTask = async () => {
+
     try {
+
+        let res
 
         const payload = {
-            ...formFinish,
-            exitTime: formFinish.exitTime?.format("YYYY-MM-DD HH:mm:ss")
-        };
+            ...toRaw(taskForm),
+            repairOrderId: repairId
+        }
 
-        const res = await window.api.repair.completeRepair(route.params.id, payload);
+        if (editingTask.value) {
 
-        if (!res.ok) throw new Error(res.error);
+            res = await window.api.repairTask.update(editingTask.value.id, payload)
 
-        message.success("Hoàn tất sửa chữa");
+        } else {
 
-        loadRepair();
+            res = await window.api.repairTask.create(payload)
+
+        }
+
+        if (!res.ok) throw new Error(res.error)
+
+        message.success("Lưu công việc thành công")
+
+        taskModal.value = false
+
+        loadTasks()
 
     } catch (err) {
-        message.error(err.message);
+
+        message.error(err.message)
+
     }
-};
+
+}
+
+const deleteTask = async (id) => {
+
+    try {
+
+        const res = await window.api.repairTask.delete(id)
+
+        if (!res.ok) throw new Error(res.error)
+
+        message.success("Đã xoá")
+
+        loadTasks()
+
+    } catch (err) {
+
+        message.error(err.message)
+
+    }
+
+}
+
+/* ---------------- MATERIAL ---------------- */
+
+const openMaterials = async (task) => {
+
+    selectedTask.value = task
+
+    await loadTaskMaterials()
+
+    materialModal.value = true
+
+}
+
+const addMaterial = async () => {
+
+    try {
+
+        const res = await window.api.repairTaskMaterial.add({
+            repairTaskId: selectedTask.value.id,
+            ...materialForm
+        })
+
+        if (!res.ok) throw new Error(res.error)
+
+        message.success("Đã thêm phụ tùng")
+
+        materialForm.materialId = null
+        materialForm.quantity = 1
+
+        await loadTaskMaterials()
+
+        loadTasks()
+
+    } catch (err) {
+
+        message.error(err.message)
+
+    }
+
+}
+
+const removeMaterial = async (id) => {
+
+    const res = await window.api.repairTaskMaterial.remove(id)
+
+    if (res.ok) {
+
+        await loadTaskMaterials()
+
+        loadTasks()
+
+    }
+
+}
+
+/* ---------------- PROGRESS ---------------- */
+
+const taskProgress = computed(() => {
+
+    if (!tasks.value.length) return 0
+
+    const done = tasks.value.filter(t => t.status === "done").length
+
+    return Math.round(done / tasks.value.length * 100)
+
+})
+
+/* ---------------- COMPLETE ---------------- */
+
+const completeRepair = async () => {
+
+    if (tasks.value.some(t => t.status !== "done")) {
+        message.warning("Còn công việc chưa hoàn thành")
+        return
+    }
+
+    try {
+
+        const res = await window.api.repair.completeRepair(repairId, {
+            ...finishForm,
+            exitTime: finishForm.exitTime?.format("YYYY-MM-DD HH:mm:ss")
+        })
+
+        if (!res.ok) throw new Error(res.error)
+
+        message.success("Hoàn tất sửa chữa")
+
+    } catch (err) {
+
+        message.error(err.message)
+
+    }
+
+}
+
+onMounted(() => {
+
+    loadRepair()
+    loadTasks()
+    loadTeams()
+    loadMaterials()
+
+})
 </script>
 
 <template>
+
     <AdminLayout>
 
         <h2 class="page-title">
@@ -103,23 +323,24 @@ const completeRepair = async () => {
 
         <a-spin :spinning="loading">
 
-            <!-- I. THÔNG TIN XE -->
-            <a-card title="I. THÔNG TIN XE & ĐƠN VỊ" class="section-card">
+            <!-- VEHICLE INFO -->
+
+            <a-card title="I. THÔNG TIN XE" class="section-card">
 
                 <a-row :gutter="16">
 
                     <a-col :span="8">
-                        <strong>Biển số:</strong>
+                        <strong>Biển số</strong>
                         <div>{{ repair?.vehicle?.licensePlate }}</div>
                     </a-col>
 
                     <a-col :span="8">
-                        <strong>Loại xe:</strong>
+                        <strong>Loại xe</strong>
                         <div>{{ repair?.vehicle?.vehicleType }}</div>
                     </a-col>
 
                     <a-col :span="8">
-                        <strong>Đơn vị:</strong>
+                        <strong>Đơn vị</strong>
                         <div>{{ repair?.vehicle?.unitName }}</div>
                     </a-col>
 
@@ -128,110 +349,114 @@ const completeRepair = async () => {
                 <a-row :gutter="16" style="margin-top:16px">
 
                     <a-col :span="8">
-                        <strong>Thời gian vào xưởng:</strong>
+                        <strong>Thời gian vào</strong>
                         <div>{{ formatDate(repair?.entryTime) }}</div>
                     </a-col>
 
                     <a-col :span="8">
-                        <strong>Lý do:</strong>
+                        <strong>Lý do</strong>
                         <a-tag>{{ REPAIR_REASON_LABELS[repair?.reason] }}</a-tag>
                     </a-col>
 
                     <a-col :span="8">
-                        <strong>Trạng thái:</strong>
-                        <a-tag>
-                            {{ REPAIR_STATUS_LABELS[repair?.status] }}
-                        </a-tag>
+                        <strong>Trạng thái</strong>
+                        <a-tag>{{ REPAIR_STATUS_LABELS[repair?.status] }}</a-tag>
                     </a-col>
 
                 </a-row>
 
             </a-card>
 
-            <!-- II. NHÂN SỰ -->
-            <a-card title="II. NHÂN SỰ TIẾP NHẬN" class="section-card">
+            <!-- TASKS -->
 
-                <a-row :gutter="16">
-
-                    <a-col :span="12">
-
-                        <strong>Người giao xe</strong>
-
-                        <div>{{ repair?.entryDeliverer }}</div>
-
-                    </a-col>
-
-                    <a-col :span="12">
-
-                        <strong>Chỉ huy nhận xe</strong>
-
-                        <div>{{ repair?.entryCommander }}</div>
-
-                    </a-col>
-
-                </a-row>
-
-            </a-card>
-
-            <!-- III. TÌNH TRẠNG BAN ĐẦU -->
-            <a-card title="III. TÌNH TRẠNG BAN ĐẦU" class="section-card">
-
-                <div style="white-space: pre-line">
-                    {{ repair?.initialCondition }}
-                </div>
-
-            </a-card>
-
-            <!-- IV. CÔNG VIỆC SỬA CHỮA -->
             <a-card title="IV. CÔNG VIỆC SỬA CHỮA" class="section-card">
 
-                <a-table :dataSource="tasks" :columns="taskColumns" rowKey="id" :pagination="false" />
+                <a-progress :percent="taskProgress" style="margin-bottom:20px" />
 
-                <div style="margin-top:16px">
+                <a-button type="dashed" @click="openCreateTask" style="margin-bottom:20px">
+                    + Thêm công việc
+                </a-button>
 
-                    <a-button type="dashed">
-                        + Thêm công việc sửa
-                    </a-button>
+                <a-table :dataSource="tasks" rowKey="id" :pagination="false">
 
-                </div>
+                    <a-table-column title="Công việc" dataIndex="title" />
+
+                    <a-table-column title="Tổ sửa">
+                        <template #default="{ record }">
+                            {{ record.team?.name }}
+                        </template>
+                    </a-table-column>
+
+                    <a-table-column title="Trạng thái">
+
+                        <template #default="{ record }">
+
+                            <a-tag v-if="record.status === 'pending'">Chưa làm</a-tag>
+                            <a-tag color="blue" v-else-if="record.status === 'doing'">Đang làm</a-tag>
+                            <a-tag color="green" v-else>Hoàn thành</a-tag>
+
+                        </template>
+
+                    </a-table-column>
+
+                    <a-table-column title="Phụ tùng">
+
+                        <template #default="{ record }">
+
+                            <a-button type="link" @click="openMaterials(record)">
+                                {{ record.materials?.length || 0 }} phụ tùng
+                            </a-button>
+
+                        </template>
+
+                    </a-table-column>
+
+                    <a-table-column title="">
+
+                        <template #default="{ record }">
+
+                            <a-space>
+
+                                <a-button size="small" @click="editTask(record)">
+                                    Sửa
+                                </a-button>
+
+                                <a-popconfirm title="Xoá công việc?" @confirm="deleteTask(record.id)">
+
+                                    <a-button danger size="small">
+                                        Xoá
+                                    </a-button>
+
+                                </a-popconfirm>
+
+                            </a-space>
+
+                        </template>
+
+                    </a-table-column>
+
+                </a-table>
 
             </a-card>
 
-            <!-- V. PHỤ TÙNG SỬ DỤNG -->
-            <a-card title="V. PHỤ TÙNG SỬ DỤNG" class="section-card">
-
-                <a-table :dataSource="materials" :columns="materialColumns" rowKey="id" :pagination="false" />
-
-            </a-card>
-
-            <!-- VI. HOÀN TẤT SỬA CHỮA -->
+            <!-- FINISH -->
 
             <a-card title="VI. HOÀN TẤT SỬA CHỮA" class="section-card">
 
-                <a-form :model="formFinish" layout="vertical" @finish="completeRepair">
+                <a-form :model="finishForm" layout="vertical" @finish="completeRepair">
 
-                    <a-row :gutter="16">
+                    <a-form-item label="Tình trạng sau sửa">
 
-                        <a-col :span="24">
+                        <a-textarea v-model:value="finishForm.finalCondition" />
 
-                            <a-form-item label="Tình trạng sau sửa">
-
-                                <a-textarea v-model:value="formFinish.finalCondition" :rows="3" />
-
-                            </a-form-item>
-
-                        </a-col>
-
-                    </a-row>
+                    </a-form-item>
 
                     <a-row :gutter="16">
 
                         <a-col :span="8">
 
                             <a-form-item label="Chỉ huy giao xe">
-
-                                <a-input v-model:value="formFinish.exitCommander" />
-
+                                <a-input v-model:value="finishForm.exitCommander" />
                             </a-form-item>
 
                         </a-col>
@@ -239,9 +464,7 @@ const completeRepair = async () => {
                         <a-col :span="8">
 
                             <a-form-item label="Người nhận xe">
-
-                                <a-input v-model:value="formFinish.exitReceiver" />
-
+                                <a-input v-model:value="finishForm.exitReceiver" />
                             </a-form-item>
 
                         </a-col>
@@ -250,7 +473,7 @@ const completeRepair = async () => {
 
                             <a-form-item label="Thời gian ra xưởng">
 
-                                <a-date-picker v-model:value="formFinish.exitTime" show-time style="width:100%" />
+                                <a-date-picker show-time style="width:100%" v-model:value="finishForm.exitTime" />
 
                             </a-form-item>
 
@@ -261,9 +484,7 @@ const completeRepair = async () => {
                     <div class="action-bar">
 
                         <a-button type="primary" html-type="submit">
-
                             HOÀN TẤT SỬA CHỮA
-
                         </a-button>
 
                     </div>
@@ -275,6 +496,108 @@ const completeRepair = async () => {
         </a-spin>
 
     </AdminLayout>
+
+    <a-modal v-model:open="taskModal" title="Công việc sửa chữa" @ok="saveTask" ok-text="Lưu" cancel-text="Huỷ">
+
+        <a-form layout="vertical">
+
+            <a-form-item label="Tên công việc">
+
+                <a-input v-model:value="taskForm.title" />
+
+            </a-form-item>
+
+            <a-form-item label="Mô tả">
+
+                <a-textarea v-model:value="taskForm.description" />
+
+            </a-form-item>
+
+            <a-form-item label="Tổ sửa">
+
+                <a-select v-model:value="taskForm.teamId" allow-clear>
+
+                    <a-select-option v-for="t in teams" :key="t.id" :value="t.id">
+                        {{ t.name }}
+                    </a-select-option>
+
+                </a-select>
+
+            </a-form-item>
+
+            <a-form-item label="Trạng thái">
+
+                <a-select v-model:value="taskForm.status">
+
+                    <a-select-option value="pending">
+                        Chưa làm
+                    </a-select-option>
+
+                    <a-select-option value="doing">
+                        Đang làm
+                    </a-select-option>
+
+                    <a-select-option value="done">
+                        Hoàn thành
+                    </a-select-option>
+
+                </a-select>
+
+            </a-form-item>
+
+        </a-form>
+
+    </a-modal>
+
+    <a-modal v-model:open="materialModal" title="Phụ tùng sử dụng" :footer="null">
+
+        <a-space style="margin-bottom:16px">
+
+            <a-select v-model:value="materialForm.materialId" style="width:200px" placeholder="Chọn phụ tùng" :options="materials.map(m => ({
+                value: m.id,
+                label: `${m.name} (${m.quantity} ${m.unit})`
+            }))" />
+
+            <a-input-number v-model:value="materialForm.quantity" :min="1" />
+
+            <a-button type="primary" @click="addMaterial">
+                Thêm
+            </a-button>
+
+        </a-space>
+
+        <a-table :dataSource="taskMaterials" rowKey="id" :pagination="false">
+
+            <a-table-column title="Tên">
+
+                <template #default="{ record }">
+                    {{ record.material?.name }}
+                </template>
+
+            </a-table-column>
+
+            <a-table-column title="Số lượng" dataIndex="quantity" />
+
+            <a-table-column>
+
+                <template #default="{ record }">
+
+                    <a-popconfirm title="Xoá?" @confirm="removeMaterial(record.id)">
+
+                        <a-button danger size="small">
+                            Xoá
+                        </a-button>
+
+                    </a-popconfirm>
+
+                </template>
+
+            </a-table-column>
+
+        </a-table>
+
+    </a-modal>
+
 </template>
 
 <style scoped>
