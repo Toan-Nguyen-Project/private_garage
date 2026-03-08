@@ -44,11 +44,11 @@ export const users = sqliteTable("users", {
   role: text("role", { enum: USER_ROLES }).notNull(),
 
   createdAt: int("created_at", { mode: "timestamp_ms" })
-    .$defaultFn(() => Date.now())
+    .$defaultFn(() => new Date())
     .notNull(),
 
   updatedAt: int("updated_at", { mode: "timestamp_ms" })
-    .$defaultFn(() => Date.now())
+    .$defaultFn(() => new Date())
     .notNull(),
 });
 
@@ -68,11 +68,11 @@ export const vehicles = sqliteTable("vehicles", {
   unitName: text("unit_name").notNull(),
 
   createdAt: int("created_at", { mode: "timestamp_ms" })
-    .$defaultFn(() => Date.now())
+    .$defaultFn(() => new Date())
     .notNull(),
 
   updatedAt: int("updated_at", { mode: "timestamp_ms" })
-    .$defaultFn(() => Date.now())
+    .$defaultFn(() => new Date())
     .notNull(),
 });
 
@@ -92,11 +92,11 @@ export const repairTeams = sqliteTable("repair_teams", {
   description: text("description"),
 
   createdAt: int("created_at", { mode: "timestamp_ms" })
-    .$defaultFn(() => Date.now())
+    .$defaultFn(() => new Date())
     .notNull(),
 
   updatedAt: int("updated_at", { mode: "timestamp_ms" })
-    .$defaultFn(() => Date.now())
+    .$defaultFn(() => new Date())
     .notNull(),
 });
 
@@ -118,11 +118,11 @@ export const teamMembers = sqliteTable("team_members", {
     .notNull(),
 
   createdAt: int("created_at", { mode: "timestamp_ms" })
-    .$defaultFn(() => Date.now())
+    .$defaultFn(() => new Date())
     .notNull(),
 
   updatedAt: int("updated_at", { mode: "timestamp_ms" })
-    .$defaultFn(() => Date.now())
+    .$defaultFn(() => new Date())
     .notNull(),
 });
 
@@ -146,11 +146,11 @@ export const materials = sqliteTable("materials", {
   source: text("source").notNull(),
 
   createdAt: int("created_at", { mode: "timestamp_ms" })
-    .$defaultFn(() => Date.now())
+    .$defaultFn(() => new Date())
     .notNull(),
 
   updatedAt: int("updated_at", { mode: "timestamp_ms" })
-    .$defaultFn(() => Date.now())
+    .$defaultFn(() => new Date())
     .notNull(),
 });
 
@@ -168,7 +168,7 @@ export const repairOrders = sqliteTable("repair_orders", {
     .notNull(),
 
   entryTime: int("entry_time", { mode: "timestamp_ms" })
-    .$defaultFn(() => Date.now())
+    .$defaultFn(() => new Date())
     .notNull(),
 
   exitTime: int("exit_time", { mode: "timestamp_ms" }),
@@ -192,11 +192,11 @@ export const repairOrders = sqliteTable("repair_orders", {
   exitReceiver: text("exit_receiver"),
 
   createdAt: int("created_at", { mode: "timestamp_ms" })
-    .$defaultFn(() => Date.now())
+    .$defaultFn(() => new Date())
     .notNull(),
 
   updatedAt: int("updated_at", { mode: "timestamp_ms" })
-    .$defaultFn(() => Date.now())
+    .$defaultFn(() => new Date())
     .notNull(),
 });
 
@@ -228,11 +228,11 @@ export const repairTasks = sqliteTable("repair_tasks", {
   finishedAt: int("finished_at", { mode: "timestamp_ms" }),
 
   createdAt: int("created_at", { mode: "timestamp_ms" })
-    .$defaultFn(() => Date.now())
+    .$defaultFn(() => new Date())
     .notNull(),
 
   updatedAt: int("updated_at", { mode: "timestamp_ms" })
-    .$defaultFn(() => Date.now())
+    .$defaultFn(() => new Date())
     .notNull(),
 });
 
@@ -258,11 +258,11 @@ export const repairTaskMaterials = sqliteTable("repair_task_materials", {
   price: real("price"),
 
   createdAt: int("created_at", { mode: "timestamp_ms" })
-    .$defaultFn(() => Date.now())
+    .$defaultFn(() => new Date())
     .notNull(),
 
   updatedAt: int("updated_at", { mode: "timestamp_ms" })
-    .$defaultFn(() => Date.now())
+    .$defaultFn(() => new Date())
     .notNull(),
 });
 
