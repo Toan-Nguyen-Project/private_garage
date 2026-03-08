@@ -43,12 +43,12 @@ export const users = sqliteTable("users", {
 
   role: text("role", { enum: USER_ROLES }).notNull(),
 
-  createdAt: int("created_at", { mode: "timestamp" })
-    .default(sql`CURRENT_TIMESTAMP`)
+  createdAt: int("created_at", { mode: "timestamp_ms" })
+    .$defaultFn(() => Date.now())
     .notNull(),
 
-  updatedAt: int("updated_at", { mode: "timestamp" })
-    .default(sql`CURRENT_TIMESTAMP`)
+  updatedAt: int("updated_at", { mode: "timestamp_ms" })
+    .$defaultFn(() => Date.now())
     .notNull(),
 });
 
@@ -67,12 +67,12 @@ export const vehicles = sqliteTable("vehicles", {
 
   unitName: text("unit_name").notNull(),
 
-  createdAt: int("created_at", { mode: "timestamp" })
-    .default(sql`CURRENT_TIMESTAMP`)
+  createdAt: int("created_at", { mode: "timestamp_ms" })
+    .$defaultFn(() => Date.now())
     .notNull(),
 
-  updatedAt: int("updated_at", { mode: "timestamp" })
-    .default(sql`CURRENT_TIMESTAMP`)
+  updatedAt: int("updated_at", { mode: "timestamp_ms" })
+    .$defaultFn(() => Date.now())
     .notNull(),
 });
 
@@ -91,8 +91,12 @@ export const repairTeams = sqliteTable("repair_teams", {
 
   description: text("description"),
 
-  createdAt: int("created_at", { mode: "timestamp" })
-    .default(sql`CURRENT_TIMESTAMP`)
+  createdAt: int("created_at", { mode: "timestamp_ms" })
+    .$defaultFn(() => Date.now())
+    .notNull(),
+
+  updatedAt: int("updated_at", { mode: "timestamp_ms" })
+    .$defaultFn(() => Date.now())
     .notNull(),
 });
 
@@ -111,6 +115,14 @@ export const teamMembers = sqliteTable("team_members", {
 
   userId: int("user_id")
     .references(() => users.id)
+    .notNull(),
+
+  createdAt: int("created_at", { mode: "timestamp_ms" })
+    .$defaultFn(() => Date.now())
+    .notNull(),
+
+  updatedAt: int("updated_at", { mode: "timestamp_ms" })
+    .$defaultFn(() => Date.now())
     .notNull(),
 });
 
@@ -133,12 +145,12 @@ export const materials = sqliteTable("materials", {
 
   source: text("source").notNull(),
 
-  createdAt: int("created_at", { mode: "timestamp" })
-    .default(sql`CURRENT_TIMESTAMP`)
+  createdAt: int("created_at", { mode: "timestamp_ms" })
+    .$defaultFn(() => Date.now())
     .notNull(),
 
-  updatedAt: int("updated_at", { mode: "timestamp" })
-    .default(sql`CURRENT_TIMESTAMP`)
+  updatedAt: int("updated_at", { mode: "timestamp_ms" })
+    .$defaultFn(() => Date.now())
     .notNull(),
 });
 
@@ -155,8 +167,8 @@ export const repairOrders = sqliteTable("repair_orders", {
     .references(() => vehicles.id)
     .notNull(),
 
-  entryTime: int("entry_time", { mode: "timestamp" })
-    .default(sql`CURRENT_TIMESTAMP`)
+  entryTime: int("entry_time", { mode: "timestamp_ms" })
+    .$defaultFn(() => Date.now())
     .notNull(),
 
   exitTime: int("exit_time", { mode: "timestamp" }),
@@ -179,12 +191,12 @@ export const repairOrders = sqliteTable("repair_orders", {
 
   exitReceiver: text("exit_receiver"),
 
-  createdAt: int("created_at", { mode: "timestamp" })
-    .default(sql`CURRENT_TIMESTAMP`)
+  createdAt: int("created_at", { mode: "timestamp_ms" })
+    .$defaultFn(() => Date.now())
     .notNull(),
 
-  updatedAt: int("updated_at", { mode: "timestamp" })
-    .default(sql`CURRENT_TIMESTAMP`)
+  updatedAt: int("updated_at", { mode: "timestamp_ms" })
+    .$defaultFn(() => Date.now())
     .notNull(),
 });
 
@@ -214,6 +226,14 @@ export const repairTasks = sqliteTable("repair_tasks", {
   startedAt: int("started_at", { mode: "timestamp" }),
 
   finishedAt: int("finished_at", { mode: "timestamp" }),
+
+  createdAt: int("created_at", { mode: "timestamp_ms" })
+    .$defaultFn(() => Date.now())
+    .notNull(),
+
+  updatedAt: int("updated_at", { mode: "timestamp_ms" })
+    .$defaultFn(() => Date.now())
+    .notNull(),
 });
 
 /*
@@ -237,8 +257,12 @@ export const repairTaskMaterials = sqliteTable("repair_task_materials", {
 
   price: real("price"),
 
-  createdAt: int("created_at", { mode: "timestamp" })
-    .default(sql`CURRENT_TIMESTAMP`)
+  createdAt: int("created_at", { mode: "timestamp_ms" })
+    .$defaultFn(() => Date.now())
+    .notNull(),
+
+  updatedAt: int("updated_at", { mode: "timestamp_ms" })
+    .$defaultFn(() => Date.now())
     .notNull(),
 });
 

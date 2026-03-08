@@ -119,6 +119,7 @@ const columns = [
     {
         title: "Ngày tạo",
         dataIndex: "createdAt",
+        key: "createdAt",
         sorter: true,
         responsive: ["lg"],
     },
