@@ -29,6 +29,13 @@
       "when": 1772946593761,
       "tag": "0003_nappy_captain_stacy",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1772948390342,
+      "tag": "0004_tired_vector",
+      "breakpoints": true
     }
   ]
 }
