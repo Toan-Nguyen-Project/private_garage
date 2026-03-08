@@ -25,6 +25,29 @@ import {
   getRepairDetail,
 } from "./services/repair";
 
+import {
+  createUser,
+  listUsers,
+  getUserDetail,
+  updateUser,
+  deleteUser,
+  changePassword,
+} from "./services/user";
+
+import {
+  createTeam,
+  listTeams,
+  getTeamById,
+  updateTeam,
+  deleteTeam,
+} from "./services/team";
+
+import {
+  listTeamMembers,
+  addTeamMember,
+  removeTeamMember,
+} from "./services/team";
+
 // Handle creating/removing shortcuts on Windows when installing/uninstalling.
 if (started) {
   app.quit();
@@ -233,5 +256,141 @@ ipcMain.handle("repair:getRepairDetail", async (_, id) => {
     return { ok: true, data: result };
   } catch (e) {
     return { ok: false, error: e.message };
+  }
+});
+
+ipcMain.handle("user:list", async (_, params) => {
+  try {
+    const result = await listUsers(params);
+    return { ok: true, data: result };
+  } catch (e) {
+    return { ok: false, error: e.message };
+  }
+});
+
+ipcMain.handle("user:create", async (_, data) => {
+  try {
+    const result = await createUser(data);
+    return { ok: true, data: result };
+  } catch (e) {
+    return { ok: false, error: e.message };
+  }
+});
+
+ipcMain.handle("user:getDetail", async (_, id) => {
+  try {
+    const result = await getUserDetail(id);
+    return { ok: true, data: result };
+  } catch (e) {
+    return { ok: false, error: e.message };
+  }
+});
+
+ipcMain.handle("user:update", async (_, id, data) => {
+  try {
+    const result = await updateUser(id, data);
+    return { ok: true, data: result };
+  } catch (e) {
+    return { ok: false, error: e.message };
+  }
+});
+
+ipcMain.handle("user:delete", async (_, id) => {
+  try {
+    const result = await deleteUser(id);
+    return { ok: true, data: result };
+  } catch (e) {
+    return { ok: false, error: e.message };
+  }
+});
+
+ipcMain.handle(
+  "user:changePassword",
+  async (_, id, oldPassword, newPassword) => {
+    try {
+      const result = await changePassword(id, oldPassword, newPassword);
+
+      return {
+        ok: true,
+        data: result,
+      };
+    } catch (e) {
+      return {
+        ok: false,
+        error: e.message,
+      };
+    }
+  },
+);
+
+ipcMain.handle("team:create", async (_, payload) => {
+  try {
+    const data = await createTeam(payload);
+    return { ok: true, data };
+  } catch (err) {
+    return { ok: false, error: err.message };
+  }
+});
+
+ipcMain.handle("team:list", async (_, params) => {
+  try {
+    const data = await listTeams(params);
+    return { ok: true, data };
+  } catch (err) {
+    return { ok: false, error: err.message };
+  }
+});
+
+ipcMain.handle("team:getById", async (_, id) => {
+  try {
+    const data = await getTeamById(id);
+    return { ok: true, data };
+  } catch (err) {
+    return { ok: false, error: err.message };
+  }
+});
+
+ipcMain.handle("team:update", async (_, id, payload) => {
+  try {
+    const data = await updateTeam(id, payload);
+    return { ok: true, data };
+  } catch (err) {
+    return { ok: false, error: err.message };
+  }
+});
+
+ipcMain.handle("team:delete", async (_, id) => {
+  try {
+    const data = await deleteTeam(id);
+    return { ok: true, data };
+  } catch (err) {
+    return { ok: false, error: err.message };
+  }
+});
+
+ipcMain.handle("teamMember:list", async (_, teamId) => {
+  try {
+    const data = await listTeamMembers(teamId);
+    return { ok: true, data };
+  } catch (err) {
+    return { ok: false, error: err.message };
+  }
+});
+
+ipcMain.handle("teamMember:add", async (_, payload) => {
+  try {
+    const data = await addTeamMember(payload);
+    return { ok: true, data };
+  } catch (err) {
+    return { ok: false, error: err.message };
+  }
+});
+
+ipcMain.handle("teamMember:remove", async (_, payload) => {
+  try {
+    const data = await removeTeamMember(payload);
+    return { ok: true, data };
+  } catch (err) {
+    return { ok: false, error: err.message };
   }
 });

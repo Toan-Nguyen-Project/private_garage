@@ -4,6 +4,7 @@ import "nprogress/nprogress.css";
 
 import Login from "../pages/Login.vue";
 import Dashboard from "../pages/Dashboard.vue";
+// import User from "../pages/User/User.vue";
 
 NProgress.configure({ showSpinner: false });
 
@@ -51,7 +52,7 @@ const routes = [
         path: "create",
         component: () => import("../pages/Repair/RepairCreate.vue"),
       },
-        {
+      {
         path: ":id/detail",
         component: () => import("../pages/Repair/RepairDetail.vue"),
       },
@@ -72,6 +73,42 @@ const routes = [
       {
         path: ":id/edit",
         component: () => import("../pages/Vehicle/VehicleEdit.vue"),
+      },
+    ],
+  },
+  {
+    path: "/users",
+    meta: { requiresAuth: true },
+    children: [
+      {
+        path: "",
+        component: () => import("../pages/User/User.vue"),
+      },
+      {
+        path: "create",
+        component: () => import("../pages/User/UserCreate.vue"),
+      },
+      // {
+      //   path: ":id/edit",
+      //   component: () => import("../pages/User/VehicleEdit.vue"),
+      // },
+    ],
+  },
+  {
+    path: "/teams",
+    meta: { requiresAuth: true },
+    children: [
+      {
+        path: "",
+        component: () => import("../pages/Team/Team.vue"),
+      },
+      {
+        path: "create",
+        component: () => import("../pages/Team/TeamCreate.vue"),
+      },
+      {
+        path: ":id/edit",
+        component: () => import("../pages/Team/TeamEdit.vue"),
       },
     ],
   },

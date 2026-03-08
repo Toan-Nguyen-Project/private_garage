@@ -8,17 +8,14 @@ import {
   materials,
 } from "../db/schema.js";
 import { asc, desc, like, eq, sql } from "drizzle-orm";
-export async function createVehicleIntake(data) {
-  const entryTime = data.entryTime
-    ? new Date(data.entryTime).getTime()
-    : Date.now();
 
+export async function createVehicleIntake(data) {
   const [result] = await db
     .insert(repairOrders)
     .values({
       vehicleId: data.vehicleId,
 
-      entryTime: entryTime,
+      entryTime: data.entryTime ? new Date(data.entryTime) : undefined,
 
       status: "pending",
 
@@ -31,9 +28,7 @@ export async function createVehicleIntake(data) {
     })
     .returning();
 
-  return {
-    id: result.id,
-  };
+  return { id: result.id };
 }
 
 export async function listRepairOrders({

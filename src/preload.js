@@ -28,4 +28,35 @@ contextBridge.exposeInMainWorld("api", {
     list: (params) => ipcRenderer.invoke("repair:list", params),
     getRepairDetail: (id) => ipcRenderer.invoke("repair:getRepairDetail", id),
   },
+
+  user: {
+    list: (params) => ipcRenderer.invoke("user:list", params),
+    create: (data) => ipcRenderer.invoke("user:create", data),
+    detail: (id) => ipcRenderer.invoke("user:detail", id),
+    update: (id, data) => ipcRenderer.invoke("user:update", id, data),
+    delete: (id) => ipcRenderer.invoke("user:delete", id),
+
+    changePassword: (id, oldPassword, newPassword) =>
+      ipcRenderer.invoke("user:changePassword", id, oldPassword, newPassword),
+  },
+
+  team: {
+    create: (payload) => ipcRenderer.invoke("team:create", payload),
+
+    list: (params) => ipcRenderer.invoke("team:list", params),
+
+    getById: (id) => ipcRenderer.invoke("team:getById", id),
+
+    update: (id, payload) => ipcRenderer.invoke("team:update", id, payload),
+
+    delete: (id) => ipcRenderer.invoke("team:delete", id),
+  },
+
+  teamMember: {
+    list: (teamId) => ipcRenderer.invoke("teamMember:list", teamId),
+
+    add: (payload) => ipcRenderer.invoke("teamMember:add", payload),
+
+    remove: (payload) => ipcRenderer.invoke("teamMember:remove", payload),
+  },
 });

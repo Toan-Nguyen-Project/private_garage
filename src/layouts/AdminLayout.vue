@@ -100,6 +100,12 @@ const selectedKeys = computed(() => {
     if (route.path.startsWith("/repairs")) {
         return ["/repairs"];
     }
+    if (route.path.startsWith("/users")) {
+        return ["/users"];
+    }
+    if (route.path.startsWith("/teams")) {
+        return ["/teams"];
+    }
     return [];
 });
 </script>

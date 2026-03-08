@@ -46,7 +46,7 @@
                         {{ formatDate(record.entryTime) }}
                     </template>
 
-                    <template v-if="column.dataIndex === 'reason'">
+                    <template v-if="column.key === 'reason'">
                         <a-tag :color="reasonMap[record.reason]?.color || 'default'">
                             {{ reasonMap[record.reason]?.text || record.reason }}
                         </a-tag>
@@ -129,6 +129,7 @@ const columns = [
     {
         title: "Lý do",
         dataIndex: "reason",
+        key: "reason",
         responsive: ["lg"],
     },
     {

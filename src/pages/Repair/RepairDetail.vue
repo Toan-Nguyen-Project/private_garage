@@ -4,6 +4,7 @@ import { useRoute } from "vue-router";
 import { message } from "ant-design-vue";
 import AdminLayout from "../../layouts/AdminLayout.vue";
 import { REPAIR_REASON_LABELS, REPAIR_STATUS_LABELS } from "../../constant/enum";
+import { formatDate } from "../../helpers/format";
 
 const route = useRoute();
 
@@ -128,17 +129,17 @@ const completeRepair = async () => {
 
                     <a-col :span="8">
                         <strong>Thời gian vào xưởng:</strong>
-                        <div>{{ repair?.entryTime }}</div>
+                        <div>{{ formatDate(repair?.entryTime) }}</div>
                     </a-col>
 
                     <a-col :span="8">
                         <strong>Lý do:</strong>
-                        <div>{{ REPAIR_REASON_LABELS[repair?.reason] }}</div>
+                        <a-tag>{{ REPAIR_REASON_LABELS[repair?.reason] }}</a-tag>
                     </a-col>
 
                     <a-col :span="8">
                         <strong>Trạng thái:</strong>
-                        <a-tag color="blue">
+                        <a-tag>
                             {{ REPAIR_STATUS_LABELS[repair?.status] }}
                         </a-tag>
                     </a-col>

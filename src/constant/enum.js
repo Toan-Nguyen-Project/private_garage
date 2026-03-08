@@ -22,16 +22,8 @@ export const reasonMap = {
     text: "Bảo dưỡng",
     color: "blue",
   },
-  inspection: {
-    text: "Kiểm tra",
-    color: "green",
-  },
-  accident: {
-    text: "Tai nạn",
-    color: "volcano",
-  },
-  other: {
-    text: "Khác",
-    color: "default",
+  emergency: {
+    text: "Đột xuất",
+    color: "yellow",
   },
 };
