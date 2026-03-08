@@ -171,7 +171,7 @@ export const repairOrders = sqliteTable("repair_orders", {
     .$defaultFn(() => Date.now())
     .notNull(),
 
-  exitTime: int("exit_time", { mode: "timestamp" }),
+  exitTime: int("exit_time", { mode: "timestamp_ms" }),
 
   status: text("status", { enum: REPAIR_STATUSES })
     .default("pending")
@@ -223,9 +223,9 @@ export const repairTasks = sqliteTable("repair_tasks", {
 
   status: text("status", { enum: TASK_STATUSES }).default("pending").notNull(),
 
-  startedAt: int("started_at", { mode: "timestamp" }),
+  startedAt: int("started_at", { mode: "timestamp_ms" }),
 
-  finishedAt: int("finished_at", { mode: "timestamp" }),
+  finishedAt: int("finished_at", { mode: "timestamp_ms" }),
 
   createdAt: int("created_at", { mode: "timestamp_ms" })
     .$defaultFn(() => Date.now())

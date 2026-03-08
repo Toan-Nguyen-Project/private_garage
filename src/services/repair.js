@@ -8,9 +8,10 @@ import {
   materials,
 } from "../db/schema.js";
 import { asc, desc, like, eq, sql } from "drizzle-orm";
-
 export async function createVehicleIntake(data) {
-  const entryTime = data.entryTime ? new Date(data.entryTime) : new Date();
+  const entryTime = data.entryTime
+    ? new Date(data.entryTime).getTime()
+    : Date.now();
 
   const [result] = await db
     .insert(repairOrders)
@@ -27,8 +28,6 @@ export async function createVehicleIntake(data) {
 
       entryCommander: data.entryCommander.trim(),
       entryDeliverer: data.entryDeliverer.trim(),
-
-      updatedAt: new Date(),
     })
     .returning();
 
