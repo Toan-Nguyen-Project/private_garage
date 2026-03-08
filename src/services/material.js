@@ -3,7 +3,14 @@ import { materials } from "../db/schema.js";
 import { asc, desc, like, sql, eq } from "drizzle-orm";
 
 export async function createMaterial(data) {
-  const [result] = await db.insert(materials).values(data).returning();
+  const [result] = await db
+    .insert(materials)
+    .values({
+      ...data,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    })
+    .returning();
   return result;
 }
 
@@ -68,7 +75,10 @@ export async function getMaterialById(id) {
 export async function updateMaterial(id, data) {
   const [result] = await db
     .update(materials)
-    .set(data)
+    .set({
+      ...data,
+      updatedAt: new Date(),
+    })
     .where(eq(materials.id, id))
     .returning();
   return result;

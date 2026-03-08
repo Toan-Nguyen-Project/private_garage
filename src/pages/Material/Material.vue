@@ -32,6 +32,11 @@
                 showSizeChanger: true,
             }" :loading="loading" rowKey="id" bordered @change="handleChange" :scroll="{ x: 900 }">
                 <template #bodyCell="{ column, record }">
+
+                    <template v-if="column.key === 'createdAt'">
+                        {{ formatDate(record.createdAt) }}
+                    </template>
+
                     <template v-if="column.key === 'action'">
                         <div class="action-wrapper">
                             <a-button type="primary" size="small" @click="goEdit(record.id)">
@@ -58,6 +63,7 @@ import AdminLayout from "../../layouts/AdminLayout.vue";
 import { ref, onMounted, h } from "vue";
 import { message } from "ant-design-vue";
 import { useRouter } from "vue-router";
+import { formatDate } from "../../helpers/format";
 
 const loading = ref(false);
 const tableData = ref([]);
@@ -115,8 +121,6 @@ const columns = [
         dataIndex: "createdAt",
         sorter: true,
         responsive: ["lg"],
-        customRender: ({ text }) =>
-            new Date(text).toLocaleDateString("vi-VN"),
     },
     {
         title: "Hành động",
@@ -153,6 +157,9 @@ const fetchData = async () => {
                 sorter.value.order === "ascend" ? "asc" : "desc",
             keyword: keyword.value,
         });
+
+        console.log(res);
+
 
         if (!res.ok) throw new Error(res.error);
 

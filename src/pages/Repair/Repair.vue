@@ -81,6 +81,7 @@ import { ref, onMounted } from "vue";
 import { message } from "ant-design-vue";
 import { useRouter } from "vue-router";
 import { reasonMap, REPAIR_STATUS_LABELS } from "../../constant/enum";
+import { formatDate } from "../../helpers/format";
 
 const router = useRouter();
 
@@ -157,10 +158,6 @@ const statusColor = (status) => {
     return map[status] || "default";
 };
 
-const formatDate = (date) => {
-    return new Date(date).toLocaleString("vi-VN");
-};
-
 const goDetail = (id) => {
     router.push(`/repairs/${id}/detail`);
 };
@@ -180,6 +177,9 @@ const fetchData = async () => {
             sortOrder: sorter.value.order === "ascend" ? "asc" : "desc",
             keyword: keyword.value,
         });
+
+
+        console.log(res);
 
         if (!res.ok) throw new Error(res.error);
 

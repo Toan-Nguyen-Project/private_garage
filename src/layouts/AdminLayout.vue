@@ -14,26 +14,45 @@
                     </router-link>
                 </a-menu-item>
 
-                <a-menu-item key="/materials">
-                    <router-link to="/materials" class="menu-link">
-                        <MinusSquareOutlined />
-                        <span>Vật tư</span>
-                    </router-link>
-                </a-menu-item>
-
                 <a-menu-item key="/vehicles">
                     <router-link to="/vehicles" class="menu-link">
                         <CarOutlined />
-                        <span>Xe</span>
+                        <span>Quản lí Xe</span>
                     </router-link>
                 </a-menu-item>
 
                 <a-menu-item key="/repairs">
                     <router-link to="/repairs" class="menu-link">
                         <SettingOutlined />
-                        <span>Tiếp nhận</span>
+                        <span>Sửa chữa</span>
                     </router-link>
                 </a-menu-item>
+
+                <a-menu-item key="/materials">
+                    <router-link to="/materials" class="menu-link">
+                        <MinusSquareOutlined />
+                        <span>Quản lí Vật tư</span>
+                    </router-link>
+                </a-menu-item>
+
+                <a-sub-menu key="human">
+                    <template #title>
+                        <UserOutlined />
+                        <span>Nhân sự</span>
+                    </template>
+
+                    <a-menu-item key="/users">
+                        <router-link to="/users" class="menu-link">
+                            <span>Tài khoản</span>
+                        </router-link>
+                    </a-menu-item>
+
+                    <a-menu-item key="/teams">
+                        <router-link to="/teams" class="menu-link">
+                            <span>Tổ sửa chữa</span>
+                        </router-link>
+                    </a-menu-item>
+                </a-sub-menu>
             </a-menu>
         </a-layout-sider>
 
@@ -57,7 +76,8 @@ import {
     CarOutlined,
     DashboardOutlined,
     SettingOutlined,
-    MinusSquareOutlined
+    MinusSquareOutlined,
+    UserOutlined
 } from "@ant-design/icons-vue";
 
 const route = useRoute();
