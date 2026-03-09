@@ -1,19 +1,29 @@
 import db from "../db/db.js";
 import { materials } from "../db/schema.js";
-import { asc, desc, like, sql, eq } from "drizzle-orm";
+import { asc, desc, like, sql, eq, and } from "drizzle-orm";
 
+/*
+|--------------------------------------------------------------------------
+| CREATE MATERIAL
+|--------------------------------------------------------------------------
+*/
 export async function createMaterial(data) {
   const [result] = await db
     .insert(materials)
     .values({
       ...data,
-      createdAt: new Date(),
-      updatedAt: new Date(),
+      isActive: true,
     })
     .returning();
+
   return result;
 }
 
+/*
+|--------------------------------------------------------------------------
+| LIST MATERIALS
+|--------------------------------------------------------------------------
+*/
 export async function listMaterials({
   page = 1,
   pageSize = 10,
@@ -23,7 +33,7 @@ export async function listMaterials({
 } = {}) {
   const offset = (page - 1) * pageSize;
 
-  // Map field để tránh SQL injection
+  // tránh SQL injection
   const sortableFields = {
     id: materials.id,
     name: materials.name,
@@ -36,11 +46,11 @@ export async function listMaterials({
 
   const orderBy = sortOrder === "asc" ? asc(orderColumn) : desc(orderColumn);
 
-  const whereClause = keyword
-    ? like(materials.name, `%${keyword}%`)
-    : undefined;
+  const whereClause = and(
+    eq(materials.isActive, true),
+    keyword ? like(materials.name, `%${keyword}%`) : undefined,
+  );
 
-  // Query data
   const data = await db
     .select()
     .from(materials)
@@ -49,7 +59,6 @@ export async function listMaterials({
     .limit(pageSize)
     .offset(offset);
 
-  // Query total
   const totalResult = await db
     .select({ count: sql`count(*)` })
     .from(materials)
@@ -63,6 +72,11 @@ export async function listMaterials({
   };
 }
 
+/*
+|--------------------------------------------------------------------------
+| GET MATERIAL BY ID
+|--------------------------------------------------------------------------
+*/
 export async function getMaterialById(id) {
   const [result] = await db
     .select()
@@ -72,6 +86,11 @@ export async function getMaterialById(id) {
   return result;
 }
 
+/*
+|--------------------------------------------------------------------------
+| UPDATE MATERIAL
+|--------------------------------------------------------------------------
+*/
 export async function updateMaterial(id, data) {
   const [result] = await db
     .update(materials)
@@ -81,13 +100,24 @@ export async function updateMaterial(id, data) {
     })
     .where(eq(materials.id, id))
     .returning();
+
   return result;
 }
 
+/*
+|--------------------------------------------------------------------------
+| SOFT DELETE MATERIAL
+|--------------------------------------------------------------------------
+*/
 export async function deleteMaterial(id) {
   const [result] = await db
-    .delete(materials)
+    .update(materials)
+    .set({
+      isActive: false,
+      updatedAt: new Date(),
+    })
     .where(eq(materials.id, id))
     .returning();
+
   return result;
 }

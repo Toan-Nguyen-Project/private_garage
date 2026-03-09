@@ -22,8 +22,8 @@ import {
 import {
   createVehicleIntake,
   listRepairOrders,
-  getRepairDetail,
   completeRepair,
+  getRepairDetail,
 } from "./services/repair";
 
 import {
@@ -268,6 +268,7 @@ ipcMain.handle("repair:list", async (_, params) => {
 ipcMain.handle("repair:getRepairDetail", async (_, id) => {
   try {
     const result = await getRepairDetail(id);
+    console.log(result,'resssss')
     return { ok: true, data: result };
   } catch (e) {
     return { ok: false, error: e.message };

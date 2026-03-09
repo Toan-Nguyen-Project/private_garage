@@ -36,6 +36,13 @@
       "when": 1772948390342,
       "tag": "0004_tired_vector",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1773050152322,
+      "tag": "0005_remarkable_the_renegades",
+      "breakpoints": true
     }
   ]
 }

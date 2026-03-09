@@ -1,5 +1,6 @@
 import db from "../db/db.js";
-import { repairTasks, repairTeams } from "../db/schema.js";
+import { repairTasks, repairTeams, repairTaskMaterials } from "../db/schema.js";
+
 import { eq, sql } from "drizzle-orm";
 
 /* ===============================
@@ -15,7 +16,7 @@ export async function createRepairTask(data) {
 
       description: data.description || null,
 
-      teamId: data.teamId,
+      teamId: data.teamId || null,
 
       status: data.status || "pending",
     })
@@ -35,7 +36,7 @@ export async function updateRepairTask(id, data) {
 
       description: data.description || null,
 
-      teamId: data.teamId,
+      teamId: data.teamId || null,
 
       status: data.status,
 
@@ -51,6 +52,11 @@ export async function updateRepairTask(id, data) {
 DELETE
 ================================ */
 export async function deleteRepairTask(id) {
+  // xoá materials trước
+  await db
+    .delete(repairTaskMaterials)
+    .where(eq(repairTaskMaterials.repairTaskId, id));
+
   const [result] = await db
     .delete(repairTasks)
     .where(eq(repairTasks.id, id))
@@ -82,7 +88,7 @@ export async function listRepairTasks(repairOrderId) {
       },
 
       materialCount: sql`(
-        SELECT COUNT(*)
+        SELECT COUNT(id)
         FROM repair_task_materials m
         WHERE m.repair_task_id = ${repairTasks.id}
       )`.as("materialCount"),

@@ -24,7 +24,7 @@ export const REPAIR_REASONS = [
   "emergency", // đột xuất
 ];
 
-export const TASK_STATUSES = ["pending", "doing", "done"];
+export const TASK_STATUSES = ["pending", "doing", "waiting_parts", "done"];
 
 /*
 |--------------------------------------------------------------------------
@@ -145,6 +145,8 @@ export const materials = sqliteTable("materials", {
 
   source: text("source").notNull(),
 
+  isActive: int("is_active", { mode: "boolean" }).notNull().default(true),
+
   createdAt: int("created_at", { mode: "timestamp_ms" })
     .$defaultFn(() => new Date())
     .notNull(),
@@ -247,11 +249,13 @@ export const repairTaskMaterials = sqliteTable("repair_task_materials", {
     .references(() => repairTasks.id)
     .notNull(),
 
-  materialId: int("material_id")
-    .references(() => materials.id)
-    .notNull(),
+  materialId: int("material_id").references(() => materials.id),
 
-  quantity: int("quantity").notNull(),
+  materialName: text("material_name").notNull(),
+
+  quantityRequired: int("quantity_required").notNull(),
+
+  quantityUsed: int("quantity_used").notNull().default(0),
 
   price: real("price"),
 

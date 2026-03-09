@@ -1,5 +1,6 @@
 import db from "../db/db.js";
 import { repairTaskMaterials, materials, repairTasks } from "../db/schema";
+
 import { eq } from "drizzle-orm";
 
 /* ===============================
@@ -8,12 +9,30 @@ ADD MATERIAL
 export async function addRepairTaskMaterial(data) {
   const { repairTaskId, materialId, quantity } = data;
 
+  // lấy material để snapshot name + price
+  const [material] = await db
+    .select()
+    .from(materials)
+    .where(eq(materials.id, materialId));
+
+  if (!material) {
+    throw new Error("Material not found");
+  }
+
   const [result] = await db
     .insert(repairTaskMaterials)
     .values({
       repairTaskId,
+
       materialId,
-      quantity,
+
+      materialName: material.name,
+
+      quantityRequired: quantity,
+
+      quantityUsed: 0,
+
+      price: material.price,
     })
     .returning();
 
@@ -39,16 +58,15 @@ export async function listRepairTaskMaterial({ repairTaskId }) {
 
       repairTaskId: repairTaskMaterials.repairTaskId,
 
-      quantity: repairTaskMaterials.quantity,
+      name: repairTaskMaterials.materialName,
 
-      material: {
-        id: materials.id,
-        name: materials.name,
-        unit: materials.unit,
-      },
+      quantityRequired: repairTaskMaterials.quantityRequired,
+
+      quantityUsed: repairTaskMaterials.quantityUsed,
+
+      price: repairTaskMaterials.price,
     })
     .from(repairTaskMaterials)
-    .leftJoin(materials, eq(repairTaskMaterials.materialId, materials.id))
     .where(eq(repairTaskMaterials.repairTaskId, repairTaskId));
 
   return rows;
@@ -65,16 +83,15 @@ export async function listRepairTaskMaterialsByRepair(repairOrderId) {
 
       repairTaskId: repairTaskMaterials.repairTaskId,
 
-      quantity: repairTaskMaterials.quantity,
+      name: repairTaskMaterials.materialName,
 
-      material: {
-        id: materials.id,
-        name: materials.name,
-        unit: materials.unit,
-      },
+      quantityRequired: repairTaskMaterials.quantityRequired,
+
+      quantityUsed: repairTaskMaterials.quantityUsed,
+
+      price: repairTaskMaterials.price,
     })
     .from(repairTaskMaterials)
-    .leftJoin(materials, eq(repairTaskMaterials.materialId, materials.id))
     .leftJoin(repairTasks, eq(repairTaskMaterials.repairTaskId, repairTasks.id))
     .where(eq(repairTasks.repairOrderId, repairOrderId));
 

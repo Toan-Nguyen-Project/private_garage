@@ -5,10 +5,15 @@ import {
   repairTasks,
   repairTeams,
   repairTaskMaterials,
-  materials,
 } from "../db/schema.js";
-import { asc, desc, like, eq, sql } from "drizzle-orm";
 
+import { asc, desc, like, eq, sql, and, ne } from "drizzle-orm";
+
+/*
+|--------------------------------------------------------------------------
+| CREATE VEHICLE INTAKE
+|--------------------------------------------------------------------------
+*/
 export async function createVehicleIntake(data) {
   const [result] = await db
     .insert(repairOrders)
@@ -31,6 +36,11 @@ export async function createVehicleIntake(data) {
   return { id: result.id };
 }
 
+/*
+|--------------------------------------------------------------------------
+| LIST REPAIR ORDERS
+|--------------------------------------------------------------------------
+*/
 export async function listRepairOrders({
   page = 1,
   pageSize = 10,
@@ -40,7 +50,6 @@ export async function listRepairOrders({
 } = {}) {
   const offset = (page - 1) * pageSize;
 
-  // Map field tránh SQL injection
   const sortableFields = {
     id: repairOrders.id,
     entryTime: repairOrders.entryTime,
@@ -56,7 +65,6 @@ export async function listRepairOrders({
     ? like(vehicles.licensePlate, `%${keyword}%`)
     : undefined;
 
-  // DATA
   const data = await db
     .select({
       id: repairOrders.id,
@@ -80,7 +88,6 @@ export async function listRepairOrders({
     .limit(pageSize)
     .offset(offset);
 
-  // TOTAL
   const totalResult = await db
     .select({ count: sql`count(*)` })
     .from(repairOrders)
@@ -95,8 +102,13 @@ export async function listRepairOrders({
   };
 }
 
+/*
+|--------------------------------------------------------------------------
+| GET REPAIR DETAIL
+|--------------------------------------------------------------------------
+*/
 export async function getRepairDetail(id) {
-  // ===== repair order + vehicle =====
+  // ===== repair order =====
   const [repair] = await db
     .select({
       id: repairOrders.id,
@@ -127,6 +139,7 @@ export async function getRepairDetail(id) {
     .leftJoin(vehicles, eq(repairOrders.vehicleId, vehicles.id))
     .where(eq(repairOrders.id, id));
 
+    console.log(repair,'repair')
   if (!repair) {
     throw new Error("Repair order not found");
   }
@@ -153,13 +166,13 @@ export async function getRepairDetail(id) {
 
       taskId: repairTaskMaterials.repairTaskId,
 
-      name: materials.name,
+      name: repairTaskMaterials.materialName,
 
       quantity: repairTaskMaterials.quantity,
+
       price: repairTaskMaterials.price,
     })
     .from(repairTaskMaterials)
-    .leftJoin(materials, eq(repairTaskMaterials.materialId, materials.id))
     .leftJoin(repairTasks, eq(repairTaskMaterials.repairTaskId, repairTasks.id))
     .where(eq(repairTasks.repairOrderId, id));
 
@@ -170,7 +183,24 @@ export async function getRepairDetail(id) {
   };
 }
 
+/*
+|--------------------------------------------------------------------------
+| COMPLETE REPAIR
+|--------------------------------------------------------------------------
+*/
 export async function completeRepair(id, payload) {
+  // check unfinished tasks
+  const unfinished = await db
+    .select({ id: repairTasks.id })
+    .from(repairTasks)
+    .where(
+      and(eq(repairTasks.repairOrderId, id), ne(repairTasks.status, "done")),
+    );
+
+  if (unfinished.length > 0) {
+    throw new Error("Cannot complete repair. Some tasks are not done yet.");
+  }
+
   const [result] = await db
     .update(repairOrders)
     .set({
