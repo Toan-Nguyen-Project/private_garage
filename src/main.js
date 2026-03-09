@@ -268,7 +268,6 @@ ipcMain.handle("repair:list", async (_, params) => {
 ipcMain.handle("repair:getRepairDetail", async (_, id) => {
   try {
     const result = await getRepairDetail(id);
-    console.log(result,'resssss')
     return { ok: true, data: result };
   } catch (e) {
     return { ok: false, error: e.message };

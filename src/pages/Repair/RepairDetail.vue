@@ -56,7 +56,7 @@ const loadRepair = async () => {
     loading.value = true
 
     try {
-            console.log(repairId,'id')
+        console.log(repairId, 'id')
         const res = await window.api.repair.getRepairDetail(repairId)
         console.log(res.data)
         if (!res.ok) throw new Error(res.error)
@@ -245,32 +245,30 @@ const openMaterials = async (task) => {
 
 }
 
-const addMaterial = async () => {
+async function addMaterial() {
 
-    try {
+    if (!selectedTask.value) return
+    if (!materialForm.materialId || !materialForm.quantity) return
 
-        const res = await window.api.repairTaskMaterial.add({
-            repairTaskId: selectedTask.value.id,
-            ...materialForm
-        })
+    const res = await window.api.repairTaskMaterial.add({
+        repairTaskId: selectedTask.value.id,
+        materialId: materialForm.materialId,
+        quantity: Number(materialForm.quantity)
+    })
 
-        if (!res.ok) throw new Error(res.error)
-
-        message.success("Đã thêm phụ tùng")
-
-        materialForm.materialId = null
-        materialForm.quantity = 1
-
-        await loadTaskMaterials()
-
-        loadTasks()
-
-    } catch (err) {
-
-        message.error(err.message)
-
+    if (!res.ok) {
+        message.error(res.error || "Thêm phụ tùng thất bại")
+        return
     }
 
+    await loadTaskMaterials()
+    await loadMaterials()
+    await loadTasks()
+
+    materialForm.materialId = null
+    materialForm.quantity = 1
+
+    message.success("Đã thêm phụ tùng")
 }
 
 const removeMaterial = async (id) => {
@@ -280,6 +278,8 @@ const removeMaterial = async (id) => {
     if (res.ok) {
 
         await loadTaskMaterials()
+        await loadMaterials()
+        await loadTasks()
 
         loadTasks()
 
@@ -632,7 +632,8 @@ onMounted(() => {
 
             <a-select v-model:value="materialForm.materialId" style="width:220px" placeholder="Chọn phụ tùng" :options="materials.map(m => ({
                 value: m.id,
-                label: `${m.name} (${m.quantity} ${m.unit})${m.quantity === 0 ? ' - hết' : ''}`
+                label: `${m.name} (${m.quantity} ${m.unit})${m.quantity === 0 ? ' - hết' : ''}`,
+                disabled: m.quantity === 0
             }))" />
 
             <a-input-number v-model:value="materialForm.quantity" :min="1" />
@@ -654,27 +655,9 @@ onMounted(() => {
             </a-table-column>
 
             <a-table-column title="Số lượng">
-
                 <template #default="{ record }">
-                    {{ record.quantityUsed }} / {{ record.quantityRequired }}
+                    {{ record.quantityUsed }}
                 </template>
-
-            </a-table-column>
-
-            <a-table-column title="Thiếu">
-
-                <template #default="{ record }">
-
-                    <span v-if="record.quantityUsed < record.quantityRequired" style="color:#fa8c16">
-                        Thiếu {{ record.quantityRequired - record.quantityUsed }}
-                    </span>
-
-                    <span v-else style="color:green">
-                        Đủ
-                    </span>
-
-                </template>
-
             </a-table-column>
 
             <a-table-column>

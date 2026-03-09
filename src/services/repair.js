@@ -5,6 +5,7 @@ import {
   repairTasks,
   repairTeams,
   repairTaskMaterials,
+  materials,
 } from "../db/schema.js";
 
 import { asc, desc, like, eq, sql, and, ne } from "drizzle-orm";
@@ -108,6 +109,8 @@ export async function listRepairOrders({
 |--------------------------------------------------------------------------
 */
 export async function getRepairDetail(id) {
+  const repairId = Number(id);
+
   // ===== repair order =====
   const [repair] = await db
     .select({
@@ -128,18 +131,15 @@ export async function getRepairDetail(id) {
       exitCommander: repairOrders.exitCommander,
       exitReceiver: repairOrders.exitReceiver,
 
-      vehicle: {
-        id: vehicles.id,
-        licensePlate: vehicles.licensePlate,
-        vehicleType: vehicles.vehicleType,
-        unitName: vehicles.unitName,
-      },
+      vehicleId: vehicles.id,
+      licensePlate: vehicles.licensePlate,
+      vehicleType: vehicles.vehicleType,
+      unitName: vehicles.unitName,
     })
     .from(repairOrders)
     .leftJoin(vehicles, eq(repairOrders.vehicleId, vehicles.id))
-    .where(eq(repairOrders.id, id));
+    .where(eq(repairOrders.id, repairId));
 
-    console.log(repair,'repair')
   if (!repair) {
     throw new Error("Repair order not found");
   }
@@ -157,7 +157,7 @@ export async function getRepairDetail(id) {
     })
     .from(repairTasks)
     .leftJoin(repairTeams, eq(repairTasks.teamId, repairTeams.id))
-    .where(eq(repairTasks.repairOrderId, id));
+    .where(eq(repairTasks.repairOrderId, repairId));
 
   // ===== materials =====
   const materialsUsed = await db
@@ -166,18 +166,32 @@ export async function getRepairDetail(id) {
 
       taskId: repairTaskMaterials.repairTaskId,
 
+      materialId: repairTaskMaterials.materialId,
+
       name: repairTaskMaterials.materialName,
 
-      quantity: repairTaskMaterials.quantity,
+      quantityRequired: repairTaskMaterials.quantityRequired,
+      quantityUsed: repairTaskMaterials.quantityUsed,
 
       price: repairTaskMaterials.price,
+
+      unit: materials.unit,
     })
     .from(repairTaskMaterials)
+    .leftJoin(materials, eq(repairTaskMaterials.materialId, materials.id))
     .leftJoin(repairTasks, eq(repairTaskMaterials.repairTaskId, repairTasks.id))
-    .where(eq(repairTasks.repairOrderId, id));
+    .where(eq(repairTasks.repairOrderId, repairId));
 
   return {
     ...repair,
+
+    vehicle: {
+      id: repair.vehicleId,
+      licensePlate: repair.licensePlate,
+      vehicleType: repair.vehicleType,
+      unitName: repair.unitName,
+    },
+
     tasks,
     materials: materialsUsed,
   };
