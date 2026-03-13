@@ -3,11 +3,13 @@ import fs from "fs";
 import path from "path";
 import Database from "better-sqlite3";
 import { drizzle } from "drizzle-orm/better-sqlite3";
+
 import * as schema from "./schema.js";
+import "./relations.js"; 
 
 const dbFolder = path.join(process.cwd(), "data");
 
-// tạo folder DB nếu chưa tồn tại (bởi SQLite không tự tạo folder)
+// tạo folder DB nếu chưa tồn tại
 if (!fs.existsSync(dbFolder)) {
   fs.mkdirSync(dbFolder, { recursive: true });
 }
@@ -15,10 +17,10 @@ if (!fs.existsSync(dbFolder)) {
 // đường dẫn file SQLite
 const dbPath = path.join(dbFolder, "app.db");
 
-// mở DB bằng better-sqlite3
+// mở DB
 const sqlite = new Database(dbPath);
 
-// tạo instance Drizzle ORM
+// tạo instance Drizzle
 const db = drizzle(sqlite, { schema });
 
 export default db;
