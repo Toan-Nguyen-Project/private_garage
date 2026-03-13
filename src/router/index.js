@@ -71,7 +71,7 @@ const routes = [
         component: () => import("../pages/Repair/RepairCreate.vue"),
       },
       {
-        path: ":id/detail",
+        path: ":id",
         component: () => import("../pages/Repair/RepairDetail.vue"),
       },
     ],

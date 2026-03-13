@@ -1,14 +1,18 @@
 import db from "../db/db.js";
+
 import {
   repairOrders,
   vehicles,
-  repairTasks,
-  repairTeams,
-  repairTaskMaterials,
+  units,
+  repairTeamAssignments,
+  repairTeamMembers,
+  repairMaterials,
+  repairRequiredMaterials,
   materials,
+  repairStatusHistory,
 } from "../db/schema.js";
 
-import { asc, desc, like, eq, sql, and, ne } from "drizzle-orm";
+import { asc, desc, like, eq, sql } from "drizzle-orm";
 
 /*
 |--------------------------------------------------------------------------
@@ -21,16 +25,16 @@ export async function createVehicleIntake(data) {
     .values({
       vehicleId: data.vehicleId,
 
-      entryTime: data.entryTime ? new Date(data.entryTime) : undefined,
+      startTime: data.startTime ? new Date(data.startTime) : new Date(),
 
-      status: "pending",
+      status: "waiting",
 
-      reason: data.reason,
+      repairReason: data.repairReason,
 
       initialCondition: data.initialCondition,
 
-      entryCommander: data.entryCommander.trim(),
-      entryDeliverer: data.entryDeliverer.trim(),
+      receivedBy: data.receivedBy?.trim(),
+      deliveredBy: data.deliveredBy?.trim(),
     })
     .returning();
 
@@ -45,7 +49,7 @@ export async function createVehicleIntake(data) {
 export async function listRepairOrders({
   page = 1,
   pageSize = 10,
-  sortField = "entryTime",
+  sortField = "startTime",
   sortOrder = "desc",
   keyword = "",
 } = {}) {
@@ -53,12 +57,12 @@ export async function listRepairOrders({
 
   const sortableFields = {
     id: repairOrders.id,
-    entryTime: repairOrders.entryTime,
+    startTime: repairOrders.startTime,
     status: repairOrders.status,
     createdAt: repairOrders.createdAt,
   };
 
-  const orderColumn = sortableFields[sortField] || repairOrders.entryTime;
+  const orderColumn = sortableFields[sortField] || repairOrders.startTime;
 
   const orderBy = sortOrder === "asc" ? asc(orderColumn) : desc(orderColumn);
 
@@ -69,21 +73,21 @@ export async function listRepairOrders({
   const data = await db
     .select({
       id: repairOrders.id,
-      vehicleId: repairOrders.vehicleId,
 
       licensePlate: vehicles.licensePlate,
       vehicleType: vehicles.vehicleType,
-      unitName: vehicles.unitName,
 
-      entryTime: repairOrders.entryTime,
+      unitName: units.name,
+
+      startTime: repairOrders.startTime,
+
       status: repairOrders.status,
-      reason: repairOrders.reason,
 
-      entryCommander: repairOrders.entryCommander,
-      entryDeliverer: repairOrders.entryDeliverer,
+      repairReason: repairOrders.repairReason,
     })
     .from(repairOrders)
     .leftJoin(vehicles, eq(repairOrders.vehicleId, vehicles.id))
+    .leftJoin(units, eq(vehicles.unitId, units.id))
     .where(whereClause)
     .orderBy(orderBy)
     .limit(pageSize)
@@ -111,90 +115,200 @@ export async function listRepairOrders({
 export async function getRepairDetail(id) {
   const repairId = Number(id);
 
-  // ===== repair order =====
   const [repair] = await db
     .select({
       id: repairOrders.id,
 
-      entryTime: repairOrders.entryTime,
+      startTime: repairOrders.startTime,
+      finishTime: repairOrders.finishTime,
       exitTime: repairOrders.exitTime,
 
       status: repairOrders.status,
-      reason: repairOrders.reason,
+
+      repairReason: repairOrders.repairReason,
 
       initialCondition: repairOrders.initialCondition,
       finalCondition: repairOrders.finalCondition,
 
-      entryCommander: repairOrders.entryCommander,
-      entryDeliverer: repairOrders.entryDeliverer,
+      receivedBy: repairOrders.receivedBy,
+      deliveredBy: repairOrders.deliveredBy,
 
-      exitCommander: repairOrders.exitCommander,
-      exitReceiver: repairOrders.exitReceiver,
+      handoverPerson: repairOrders.handoverPerson,
+      receiverPerson: repairOrders.receiverPerson,
 
-      vehicleId: vehicles.id,
       licensePlate: vehicles.licensePlate,
       vehicleType: vehicles.vehicleType,
-      unitName: vehicles.unitName,
+
+      unitName: units.name,
     })
     .from(repairOrders)
     .leftJoin(vehicles, eq(repairOrders.vehicleId, vehicles.id))
+    .leftJoin(units, eq(vehicles.unitId, units.id))
     .where(eq(repairOrders.id, repairId));
 
   if (!repair) {
     throw new Error("Repair order not found");
   }
 
-  // ===== tasks =====
-  const tasks = await db
+  /*
+  |--------------------------------------------------------------------------
+  | TEAM MEMBERS
+  |--------------------------------------------------------------------------
+  */
+
+  const teamMembers = await db
     .select({
-      id: repairTasks.id,
-      title: repairTasks.title,
-      description: repairTasks.description,
-      status: repairTasks.status,
+      id: repairTeamAssignments.id,
 
-      teamId: repairTeams.id,
-      teamName: repairTeams.name,
+      memberId: repairTeamMembers.id,
+
+      name: repairTeamMembers.name,
+      rank: repairTeamMembers.rank,
+      position: repairTeamMembers.position,
+
+      isLeader: repairTeamAssignments.isLeader,
+
+      workDescription: repairTeamAssignments.workDescription,
+
+      workStart: repairTeamAssignments.workStart,
+      workEnd: repairTeamAssignments.workEnd,
+
+      technicalNote: repairTeamAssignments.technicalNote,
     })
-    .from(repairTasks)
-    .leftJoin(repairTeams, eq(repairTasks.teamId, repairTeams.id))
-    .where(eq(repairTasks.repairOrderId, repairId));
+    .from(repairTeamAssignments)
+    .leftJoin(
+      repairTeamMembers,
+      eq(repairTeamAssignments.memberId, repairTeamMembers.id),
+    )
+    .where(eq(repairTeamAssignments.repairOrderId, repairId));
 
-  // ===== materials =====
-  const materialsUsed = await db
+  /*
+  |--------------------------------------------------------------------------
+  | REQUIRED MATERIALS
+  |--------------------------------------------------------------------------
+  */
+
+  const requiredMaterials = await db
     .select({
-      id: repairTaskMaterials.id,
+      id: repairRequiredMaterials.id,
 
-      taskId: repairTaskMaterials.repairTaskId,
+      materialId: materials.id,
 
-      materialId: repairTaskMaterials.materialId,
+      name: materials.name,
 
-      name: repairTaskMaterials.materialName,
+      requiredQuantity: repairRequiredMaterials.requiredQuantity,
 
-      quantityRequired: repairTaskMaterials.quantityRequired,
-      quantityUsed: repairTaskMaterials.quantityUsed,
+      status: repairRequiredMaterials.status,
 
-      price: repairTaskMaterials.price,
-
-      unit: materials.unit,
+      note: repairRequiredMaterials.note,
     })
-    .from(repairTaskMaterials)
-    .leftJoin(materials, eq(repairTaskMaterials.materialId, materials.id))
-    .leftJoin(repairTasks, eq(repairTaskMaterials.repairTaskId, repairTasks.id))
-    .where(eq(repairTasks.repairOrderId, repairId));
+    .from(repairRequiredMaterials)
+    .leftJoin(materials, eq(repairRequiredMaterials.materialId, materials.id))
+    .where(eq(repairRequiredMaterials.repairOrderId, repairId));
+
+  /*
+  |--------------------------------------------------------------------------
+  | MATERIALS USED
+  |--------------------------------------------------------------------------
+  */
+
+  const usedMaterials = await db
+    .select({
+      id: repairMaterials.id,
+
+      materialId: materials.id,
+
+      name: materials.name,
+
+      quantity: repairMaterials.quantity,
+
+      price: repairMaterials.price,
+
+      source: repairMaterials.source,
+    })
+    .from(repairMaterials)
+    .leftJoin(materials, eq(repairMaterials.materialId, materials.id))
+    .where(eq(repairMaterials.repairOrderId, repairId));
 
   return {
     ...repair,
 
-    vehicle: {
-      id: repair.vehicleId,
-      licensePlate: repair.licensePlate,
-      vehicleType: repair.vehicleType,
-      unitName: repair.unitName,
-    },
+    teamMembers,
 
-    tasks,
-    materials: materialsUsed,
+    requiredMaterials,
+
+    usedMaterials,
   };
+}
+
+/*
+|--------------------------------------------------------------------------
+| ASSIGN TEAM MEMBER
+|--------------------------------------------------------------------------
+*/
+export async function assignTeamMember(data) {
+  const [result] = await db
+    .insert(repairTeamAssignments)
+    .values({
+      repairOrderId: data.repairOrderId,
+
+      memberId: data.memberId,
+
+      isLeader: data.isLeader || false,
+
+      workDescription: data.workDescription,
+
+      workStart: data.workStart ? new Date(data.workStart) : null,
+    })
+    .returning();
+
+  return result;
+}
+
+/*
+|--------------------------------------------------------------------------
+| ADD REQUIRED MATERIAL
+|--------------------------------------------------------------------------
+*/
+export async function addRequiredMaterial(data) {
+  const [result] = await db
+    .insert(repairRequiredMaterials)
+    .values({
+      repairOrderId: data.repairOrderId,
+
+      materialId: data.materialId,
+
+      requiredQuantity: data.requiredQuantity,
+
+      note: data.note,
+    })
+    .returning();
+
+  return result;
+}
+
+/*
+|--------------------------------------------------------------------------
+| ADD MATERIAL USED
+|--------------------------------------------------------------------------
+*/
+export async function addMaterialUsed(data) {
+  const [result] = await db
+    .insert(repairMaterials)
+    .values({
+      repairOrderId: data.repairOrderId,
+
+      materialId: data.materialId,
+
+      quantity: data.quantity,
+
+      price: data.price,
+
+      source: data.source,
+    })
+    .returning();
+
+  return result;
 }
 
 /*
@@ -203,31 +317,51 @@ export async function getRepairDetail(id) {
 |--------------------------------------------------------------------------
 */
 export async function completeRepair(id, payload) {
-  // check unfinished tasks
-  const unfinished = await db
-    .select({ id: repairTasks.id })
-    .from(repairTasks)
-    .where(
-      and(eq(repairTasks.repairOrderId, id), ne(repairTasks.status, "done")),
-    );
-
-  if (unfinished.length > 0) {
-    throw new Error("Cannot complete repair. Some tasks are not done yet.");
-  }
-
   const [result] = await db
     .update(repairOrders)
     .set({
       status: "completed",
 
-      exitTime: payload.exitTime ? new Date(payload.exitTime) : undefined,
+      finishTime: payload.finishTime
+        ? new Date(payload.finishTime)
+        : new Date(),
+
+      exitTime: payload.exitTime ? new Date(payload.exitTime) : new Date(),
 
       finalCondition: payload.finalCondition,
-      exitCommander: payload.exitCommander,
-      exitReceiver: payload.exitReceiver,
+
+      handoverPerson: payload.handoverPerson,
+
+      receiverPerson: payload.receiverPerson,
     })
     .where(eq(repairOrders.id, id))
     .returning();
 
   return result;
+}
+
+/*
+|--------------------------------------------------------------------------
+| UPDATE REPAIR STATUS
+|--------------------------------------------------------------------------
+*/
+export async function updateRepairStatus(repairId, status, note, userId) {
+  await db
+    .update(repairOrders)
+    .set({
+      status: status,
+    })
+    .where(eq(repairOrders.id, repairId));
+
+  await db.insert(repairStatusHistory).values({
+    repairOrderId: repairId,
+
+    status: status,
+
+    changedBy: userId,
+
+    note: note,
+  });
+
+  return true;
 }

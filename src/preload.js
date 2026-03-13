@@ -118,4 +118,74 @@ contextBridge.exposeInMainWorld("api", {
     delete: (id) => ipcRenderer.invoke("vehicle:delete", id),
     getAll: () => ipcRenderer.invoke("vehicle:getAll"),
   },
+  repair: {
+    /*
+    |--------------------------------------------------------------------------
+    | LIST
+    |--------------------------------------------------------------------------
+    */
+
+    list: (params) => ipcRenderer.invoke("repair:list", params),
+
+    /*
+    |--------------------------------------------------------------------------
+    | CREATE INTAKE
+    |--------------------------------------------------------------------------
+    */
+
+    createIntake: (data) => ipcRenderer.invoke("repair:createIntake", data),
+
+    /*
+    |--------------------------------------------------------------------------
+    | GET DETAIL
+    |--------------------------------------------------------------------------
+    */
+
+    getDetail: (id) => ipcRenderer.invoke("repair:getDetail", id),
+
+    /*
+    |--------------------------------------------------------------------------
+    | COMPLETE
+    |--------------------------------------------------------------------------
+    */
+
+    complete: (id, payload) =>
+      ipcRenderer.invoke("repair:complete", id, payload),
+
+    /*
+    |--------------------------------------------------------------------------
+    | ASSIGN MEMBER
+    |--------------------------------------------------------------------------
+    */
+
+    assignMember: (payload) =>
+      ipcRenderer.invoke("repair:assignMember", payload),
+
+    /*
+    |--------------------------------------------------------------------------
+    | ADD REQUIRED MATERIAL
+    |--------------------------------------------------------------------------
+    */
+
+    addRequiredMaterial: (payload) =>
+      ipcRenderer.invoke("repair:addRequiredMaterial", payload),
+
+    /*
+    |--------------------------------------------------------------------------
+    | ADD MATERIAL USED
+    |--------------------------------------------------------------------------
+    */
+
+    addMaterialUsed: (payload) =>
+      ipcRenderer.invoke("repair:addMaterialUsed", payload),
+
+    /*
+    |--------------------------------------------------------------------------
+    | UPDATE STATUS
+    |--------------------------------------------------------------------------
+    */
+
+    updateStatus: (repairId, status, note, userId) =>
+      ipcRenderer.invoke("repair:updateStatus", repairId, status, note, userId),
+  },
 });

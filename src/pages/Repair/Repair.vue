@@ -41,15 +41,15 @@
                         </a-tag>
                     </template>
 
-                    <!-- ENTRY TIME -->
-                    <template v-if="column.key === 'entryTime'">
-                        {{ formatDate(record.entryTime) }}
+                    <!-- START TIME -->
+                    <template v-if="column.key === 'startTime'">
+                        {{ formatDate(record.startTime) }}
                     </template>
 
-                    <!-- REASON -->
-                    <template v-if="column.key === 'reason'">
-                        <a-tag :color="reasonMap[record.reason]?.color || 'default'">
-                            {{ reasonMap[record.reason]?.text || record.reason }}
+                    <!-- REPAIR REASON -->
+                    <template v-if="column.key === 'repairReason'">
+                        <a-tag :color="reasonMap[record.repairReason]?.color || 'default'">
+                            {{ reasonMap[record.repairReason]?.text || record.repairReason }}
                         </a-tag>
                     </template>
 
@@ -99,7 +99,7 @@ const pagination = ref({
 })
 
 const sorter = ref({
-    field: "entryTime",
+    field: "startTime",
     order: "desc",
 })
 
@@ -129,8 +129,8 @@ const columns = [
     },
     {
         title: "Thời gian vào",
-        dataIndex: "entryTime",
-        key: "entryTime",
+        dataIndex: "startTime",
+        key: "startTime",
         sorter: true,
     },
     {
@@ -140,8 +140,8 @@ const columns = [
     },
     {
         title: "Lý do",
-        dataIndex: "reason",
-        key: "reason",
+        dataIndex: "repairReason",
+        key: "repairReason",
         responsive: ["lg"],
     },
     {
