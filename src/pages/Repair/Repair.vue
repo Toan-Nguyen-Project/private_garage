@@ -21,7 +21,7 @@
             <!-- SEARCH -->
             <a-card class="mb-16">
                 <a-input-search v-model:value="keyword" placeholder="Tìm theo biển số..." enter-button allow-clear
-                    @search="fetchData" />
+                    @search="() => fetchData(true)" />
             </a-card>
 
             <!-- TABLE -->
@@ -30,7 +30,7 @@
                 current: pagination.current,
                 pageSize: pagination.pageSize,
                 showSizeChanger: true,
-            }" :loading="loading" rowKey="id" bordered @change="handleChange" :scroll="{ x: 1000 }">
+            }" :loading="loading" rowKey="id" bordered :scroll="{ x: 1000 }" @change="handleChange">
 
                 <template #bodyCell="{ column, record }">
 
@@ -46,6 +46,7 @@
                         {{ formatDate(record.entryTime) }}
                     </template>
 
+                    <!-- REASON -->
                     <template v-if="column.key === 'reason'">
                         <a-tag :color="reasonMap[record.reason]?.color || 'default'">
                             {{ reasonMap[record.reason]?.text || record.reason }}
@@ -76,43 +77,54 @@
 </template>
 
 <script setup>
-import AdminLayout from "../../layouts/AdminLayout.vue";
-import { ref, onMounted } from "vue";
-import { message } from "ant-design-vue";
-import { useRouter } from "vue-router";
-import { reasonMap, REPAIR_STATUS_LABELS } from "../../constant/enum";
-import { formatDate } from "../../helpers/format";
+import AdminLayout from "../../layouts/AdminLayout.vue"
 
-const router = useRouter();
+import { ref, onMounted } from "vue"
+import { message } from "ant-design-vue"
+import { useRouter } from "vue-router"
 
-const loading = ref(false);
-const tableData = ref([]);
-const total = ref(0);
-const keyword = ref("");
+import { reasonMap, REPAIR_STATUS_LABELS } from "../../constant/enum"
+import { formatDate } from "../../helpers/format"
+
+const router = useRouter()
+
+const loading = ref(false)
+const tableData = ref([])
+const total = ref(0)
+const keyword = ref("")
 
 const pagination = ref({
     current: 1,
     pageSize: 10,
-});
+})
 
 const sorter = ref({
     field: "entryTime",
     order: "desc",
-});
+})
+
+/*
+|--------------------------------------------------------------------------
+| TABLE COLUMNS
+|--------------------------------------------------------------------------
+*/
 
 const columns = [
     {
         title: "Biển số",
         dataIndex: "licensePlate",
+        key: "licensePlate",
         sorter: true,
     },
     {
         title: "Loại xe",
         dataIndex: "vehicleType",
+        key: "vehicleType",
     },
     {
         title: "Đơn vị",
         dataIndex: "unitName",
+        key: "unitName",
         responsive: ["md"],
     },
     {
@@ -137,74 +149,162 @@ const columns = [
         key: "action",
         width: 200,
     },
-];
+]
+
+/*
+|--------------------------------------------------------------------------
+| STATUS LABEL
+|--------------------------------------------------------------------------
+*/
 
 const statusLabel = (status) => {
-    const map = REPAIR_STATUS_LABELS
 
-    return map[status] || status;
-};
+    return REPAIR_STATUS_LABELS[status] || status
+
+}
+
+/*
+|--------------------------------------------------------------------------
+| STATUS COLOR
+|--------------------------------------------------------------------------
+*/
 
 const statusColor = (status) => {
+
     const map = {
         pending_intake: "orange",
         pending: "blue",
-        assigned: "green",
-        repairing: "yellow",
+        assigned: "cyan",
+        repairing: "gold",
         waiting_parts: "purple",
-        completed: "success",
+        completed: "green",
         returned: "default",
-    };
+    }
 
-    return map[status] || "default";
-};
+    return map[status] || "default"
+
+}
+
+/*
+|--------------------------------------------------------------------------
+| NAVIGATION
+|--------------------------------------------------------------------------
+*/
 
 const goDetail = (id) => {
-    router.push(`/repairs/${id}/detail`);
-};
+
+    router.push(`/repairs/${id}/detail`)
+
+}
 
 const goEdit = (id) => {
-    router.push(`/repairs/${id}/edit`);
-};
 
-const fetchData = async () => {
-    loading.value = true;
+    router.push(`/repairs/${id}/edit`)
+
+}
+
+/*
+|--------------------------------------------------------------------------
+| FETCH DATA
+|--------------------------------------------------------------------------
+*/
+
+const fetchData = async (resetPage = false) => {
+
+    if (resetPage) {
+        pagination.value.current = 1
+    }
+
+    loading.value = true
 
     try {
+
         const res = await window.api.repair.list({
+
             page: pagination.value.current,
             pageSize: pagination.value.pageSize,
+
             sortField: sorter.value.field,
-            sortOrder: sorter.value.order === "ascend" ? "asc" : "desc",
+
+            sortOrder:
+                sorter.value.order === "ascend"
+                    ? "asc"
+                    : sorter.value.order === "descend"
+                        ? "desc"
+                        : "desc",
+
             keyword: keyword.value,
-        });
 
+        })
 
-        console.log(res);
+        if (!res.ok) throw new Error(res.error)
 
-        if (!res.ok) throw new Error(res.error);
-
-        tableData.value = res.data.data;
-        total.value = res.data.total;
+        tableData.value = res.data.data
+        total.value = res.data.total
 
     } catch (err) {
-        message.error(err.message || "Không tải được dữ liệu");
+
+        message.error(err.message || "Không tải được dữ liệu")
+
     }
 
-    loading.value = false;
-};
+    loading.value = false
+
+}
+
+/*
+|--------------------------------------------------------------------------
+| TABLE CHANGE
+|--------------------------------------------------------------------------
+*/
 
 const handleChange = (pag, filters, sort) => {
-    pagination.value.current = pag.current;
-    pagination.value.pageSize = pag.pageSize;
+
+    pagination.value.current = pag.current
+    pagination.value.pageSize = pag.pageSize
 
     if (sort.field) {
-        sorter.value.field = sort.field;
-        sorter.value.order = sort.order;
+
+        sorter.value.field = sort.field
+        sorter.value.order = sort.order
+
     }
 
-    fetchData();
-};
+    fetchData()
 
-onMounted(fetchData);
+}
+
+onMounted(fetchData)
+
 </script>
+
+<style scoped>
+.container {
+    padding: 20px;
+}
+
+.top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+.title {
+    font-size: 22px;
+    font-weight: 600;
+}
+
+.subtitle {
+    color: #888;
+}
+
+.mb-16 {
+    margin-bottom: 16px;
+}
+
+.action-wrapper {
+    display: flex;
+    gap: 8px;
+}
+</style>

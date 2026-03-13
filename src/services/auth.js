@@ -36,7 +36,7 @@ export async function login(username, password) {
     throw new Error("Tài khoản không tồn tại");
   }
 
-  if (!verifyPassword(password, user.password)) {
+  if (!verifyPassword(password, user.passwordHash)) {
     throw new Error("Sai mật khẩu");
   }
 

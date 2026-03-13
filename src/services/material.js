@@ -1,6 +1,6 @@
 import db from "../db/db.js";
 import { materials } from "../db/schema.js";
-import { asc, desc, like, sql, eq, and } from "drizzle-orm";
+import { asc, desc, like, sql, eq } from "drizzle-orm";
 
 /*
 |--------------------------------------------------------------------------
@@ -11,8 +11,7 @@ export async function createMaterial(data) {
   const [result] = await db
     .insert(materials)
     .values({
-      ...data,
-      isActive: true,
+      name: data.name,
     })
     .returning();
 
@@ -33,12 +32,9 @@ export async function listMaterials({
 } = {}) {
   const offset = (page - 1) * pageSize;
 
-  // tránh SQL injection
   const sortableFields = {
     id: materials.id,
     name: materials.name,
-    quantity: materials.quantity,
-    price: materials.price,
     createdAt: materials.createdAt,
   };
 
@@ -46,10 +42,9 @@ export async function listMaterials({
 
   const orderBy = sortOrder === "asc" ? asc(orderColumn) : desc(orderColumn);
 
-  const whereClause = and(
-    eq(materials.isActive, true),
-    keyword ? like(materials.name, `%${keyword}%`) : undefined,
-  );
+  const whereClause = keyword
+    ? like(materials.name, `%${keyword}%`)
+    : undefined;
 
   const data = await db
     .select()
@@ -95,7 +90,7 @@ export async function updateMaterial(id, data) {
   const [result] = await db
     .update(materials)
     .set({
-      ...data,
+      name: data.name,
       updatedAt: new Date(),
     })
     .where(eq(materials.id, id))
@@ -106,18 +101,11 @@ export async function updateMaterial(id, data) {
 
 /*
 |--------------------------------------------------------------------------
-| SOFT DELETE MATERIAL
+| DELETE MATERIAL
 |--------------------------------------------------------------------------
 */
 export async function deleteMaterial(id) {
-  const [result] = await db
-    .update(materials)
-    .set({
-      isActive: false,
-      updatedAt: new Date(),
-    })
-    .where(eq(materials.id, id))
-    .returning();
+  const result = await db.delete(materials).where(eq(materials.id, id));
 
   return result;
 }

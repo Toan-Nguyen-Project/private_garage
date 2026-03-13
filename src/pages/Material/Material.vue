@@ -37,6 +37,10 @@
                         {{ formatDate(record.createdAt) }}
                     </template>
 
+                    <template v-if="column.key === 'updatedAt'">
+                        {{ formatDate(record.updatedAt) }}
+                    </template>
+
                     <template v-if="column.key === 'action'">
                         <div class="action-wrapper">
                             <a-button type="primary" size="small" @click="goEdit(record.id)">
@@ -79,7 +83,7 @@ const pagination = ref({
 
 const sorter = ref({
     field: "createdAt",
-    order: "desc",
+    order: "descend",
 });
 
 const goEdit = (id) => {
@@ -91,36 +95,27 @@ const goEdit = (id) => {
  */
 const columns = [
     {
-        title: "Tên",
+        title: "ID",
+        dataIndex: "id",
+        sorter: true,
+        width: 80,
+    },
+    {
+        title: "Tên vật tư",
         dataIndex: "name",
         sorter: true,
-    },
-    {
-        title: "Đơn vị",
-        dataIndex: "unit",
-    },
-    {
-        title: "Số lượng",
-        dataIndex: "quantity",
-        sorter: true,
-    },
-    {
-        title: "Giá",
-        dataIndex: "price",
-        sorter: true,
-        customRender: ({ text }) =>
-            new Intl.NumberFormat("vi-VN").format(text) + " đ",
-    },
-    {
-        title: "Nguồn",
-        dataIndex: "source",
-        responsive: ["md"],
     },
     {
         title: "Ngày tạo",
         dataIndex: "createdAt",
         key: "createdAt",
         sorter: true,
+        responsive: ["md"],
+    },
+    {
+        title: "Cập nhật",
+        dataIndex: "updatedAt",
+        key: "updatedAt",
         responsive: ["lg"],
     },
     {

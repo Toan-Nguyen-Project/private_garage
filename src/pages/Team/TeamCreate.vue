@@ -7,28 +7,12 @@ import AdminLayout from "../../layouts/AdminLayout.vue";
 const router = useRouter();
 const loading = ref(false);
 
-const users = ref([]);
 
 const formState = reactive({
     name: "",
-    leaderId: null,
-    description: "",
+    rank: "",
+    position: "",
 });
-
-const fetchUsers = async () => {
-    try {
-        const res = await window.api.user.list({
-            page: 1,
-            pageSize: 100,
-        });
-
-        if (!res.ok) throw new Error(res.error);
-
-        users.value = res.data.data;
-    } catch (err) {
-        message.error("Không tải được danh sách người dùng");
-    }
-};
 
 const submit = async () => {
     loading.value = true;
@@ -36,50 +20,44 @@ const submit = async () => {
     try {
         const payload = { ...formState };
 
-        const res = await window.api.team.create(payload);
+        const res = await window.api.teamMember.create(payload);
 
         if (!res.ok) throw new Error(res.error);
 
-        message.success("Tạo tổ sửa chữa thành công");
+        message.success("Tạo thợ sửa chữa thành công");
 
         router.push("/teams");
     } catch (err) {
-        message.error(err.message || "Tạo tổ thất bại");
+        message.error(err.message || "Tạo thất bại");
     }
 
     loading.value = false;
 };
-
-onMounted(fetchUsers);
 </script>
 
 <template>
     <AdminLayout>
 
         <h2 class="page-title">
-            THÊM TỔ SỬA CHỮA
+            THÊM THỢ SỬA CHỮA
         </h2>
 
         <a-form :model="formState" layout="vertical" class="form" @finish="submit">
 
-            <a-card title="Thông tin tổ sửa chữa" class="section-card">
+            <a-card title="Thông tin thợ sửa chữa" class="section-card">
 
-                <a-form-item label="Tên tổ" name="name" :rules="[
-                    { required: true, message: 'Vui lòng nhập tên tổ' }
+                <a-form-item label="Tên thợ" name="name" :rules="[
+                    { required: true, message: 'Vui lòng nhập tên' }
                 ]">
                     <a-input v-model:value="formState.name" />
                 </a-form-item>
 
-                <a-form-item label="Tổ trưởng" name="leaderId">
-                    <a-select v-model:value="formState.leaderId" placeholder="Chọn tổ trưởng" allow-clear>
-                        <a-select-option v-for="u in users" :key="u.id" :value="u.id">
-                            {{ u.fullName }}
-                        </a-select-option>
-                    </a-select>
+                <a-form-item label="Cấp bậc" name="rank">
+                    <a-input v-model:value="formState.rank" placeholder="Ví dụ: Thượng sĩ" />
                 </a-form-item>
 
-                <a-form-item label="Mô tả" name="description">
-                    <a-textarea v-model:value="formState.description" :rows="4" />
+                <a-form-item label="Chức vụ / chuyên môn" name="position">
+                    <a-input v-model:value="formState.position" placeholder="Ví dụ: Kỹ thuật động cơ" />
                 </a-form-item>
 
             </a-card>
@@ -91,7 +69,7 @@ onMounted(fetchUsers);
                 </a-button>
 
                 <a-button type="primary" html-type="submit" :loading="loading">
-                    LƯU TỔ
+                    LƯU
                 </a-button>
 
             </div>

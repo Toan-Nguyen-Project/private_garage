@@ -17,32 +17,23 @@ const pagination = ref({
 });
 
 const sorter = ref({
-    field: "createdAt",
-    order: "desc",
+    field: "name",
+    order: "asc",
 });
 
 const columns = [
     {
-        title: "Tên tổ",
+        title: "Tên",
         dataIndex: "name",
         sorter: true,
     },
     {
-        title: "Tổ trưởng",
-        dataIndex: "leaderName",
+        title: "Cấp bậc",
+        dataIndex: "rank",
     },
     {
-        title: "Số thành viên",
-        dataIndex: "memberCount",
-    },
-    {
-        title: "Mô tả",
-        dataIndex: "description",
-    },
-    {
-        title: "Ngày tạo",
-        dataIndex: "createdAt",
-        sorter: true,
+        title: "Chức vụ",
+        dataIndex: "position",
     },
     {
         title: "Hành động",
@@ -54,7 +45,7 @@ const columns = [
 const fetchData = async () => {
     loading.value = true;
 
-    const res = await window.api.team.list({
+    const res = await window.api.teamMember.list({
         page: pagination.value.current,
         pageSize: pagination.value.pageSize,
         sortField: sorter.value.field,
@@ -91,7 +82,7 @@ const goEdit = (id) => {
 };
 
 const handleDelete = async (id) => {
-    const res = await window.api.team.delete(id);
+    const res = await window.api.teamMember.delete(id);
 
     if (!res.ok) {
         message.error(res.error);
@@ -112,22 +103,22 @@ onMounted(fetchData);
             <!-- HEADER -->
             <div class="top">
                 <div>
-                    <h1 class="title">Tổ sửa chữa</h1>
+                    <h1 class="title">Thành viên tổ sửa chữa</h1>
                     <p class="subtitle">
-                        Quản lý các tổ sửa chữa trong xưởng
+                        Quản lý danh sách thợ sửa chữa
                     </p>
                 </div>
 
                 <router-link to="/teams/create">
                     <a-button type="primary">
-                        + Thêm tổ
+                        + Thêm thành viên
                     </a-button>
                 </router-link>
             </div>
 
             <!-- SEARCH -->
             <a-card class="mb-16">
-                <a-input-search v-model:value="keyword" placeholder="Tìm theo tên tổ..." enter-button allow-clear
+                <a-input-search v-model:value="keyword" placeholder="Tìm theo tên thợ..." enter-button allow-clear
                     @search="fetchData" />
             </a-card>
 

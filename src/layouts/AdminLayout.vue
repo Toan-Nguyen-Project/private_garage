@@ -23,7 +23,7 @@
 
                 <a-menu-item key="/repairs">
                     <router-link to="/repairs" class="menu-link">
-                        <SettingOutlined />
+                        <ToolOutlined />
                         <span>Sửa chữa</span>
                     </router-link>
                 </a-menu-item>
@@ -32,6 +32,13 @@
                     <router-link to="/materials" class="menu-link">
                         <MinusSquareOutlined />
                         <span>Quản lí Vật tư</span>
+                    </router-link>
+                </a-menu-item>
+
+                <a-menu-item key="/units">
+                    <router-link to="/units" class="menu-link">
+                        <MinusSquareOutlined />
+                        <span>Đơn vị</span>
                     </router-link>
                 </a-menu-item>
 
@@ -77,7 +84,8 @@ import {
     DashboardOutlined,
     SettingOutlined,
     MinusSquareOutlined,
-    UserOutlined
+    UserOutlined,
+    ToolOutlined
 } from "@ant-design/icons-vue";
 
 const route = useRoute();

@@ -1,56 +1,47 @@
 import db from "../db/db.js";
-import { repairTeams, users, teamMembers } from "../db/schema.js";
-import { asc, desc, like, sql, eq, and } from "drizzle-orm";
+import { repairTeamMembers } from "../db/schema.js";
+import { asc, desc, like, sql, eq } from "drizzle-orm";
 
-export async function createTeam(data) {
+export async function createTeamMember(data) {
   const [result] = await db
-    .insert(repairTeams)
+    .insert(repairTeamMembers)
     .values({
       name: data.name,
-      leaderId: data.leaderId,
-      description: data.description,
+      rank: data.rank,
+      position: data.position,
     })
     .returning();
 
   return result;
 }
 
-export async function listTeams({
+export async function listTeamMembers({
   page = 1,
   pageSize = 10,
-  sortField = "id",
-  sortOrder = "desc",
+  sortField = "name",
+  sortOrder = "asc",
   keyword = "",
 } = {}) {
   const offset = (page - 1) * pageSize;
 
   const sortableFields = {
-    id: repairTeams.id,
-    name: repairTeams.name,
-    createdAt: repairTeams.createdAt,
+    id: repairTeamMembers.id,
+    name: repairTeamMembers.name,
+    rank: repairTeamMembers.rank,
+    position: repairTeamMembers.position,
   };
 
-  const orderColumn = sortableFields[sortField] || repairTeams.id;
+  const orderColumn = sortableFields[sortField] || repairTeamMembers.name;
 
   const orderBy = sortOrder === "asc" ? asc(orderColumn) : desc(orderColumn);
 
   const whereClause = keyword
-    ? like(repairTeams.name, `%${keyword}%`)
+    ? like(repairTeamMembers.name, `%${keyword}%`)
     : undefined;
 
   const data = await db
-    .select({
-      id: repairTeams.id,
-      name: repairTeams.name,
-      description: repairTeams.description,
-      leaderId: repairTeams.leaderId,
-
-      leaderName: users.fullName,
-
-      createdAt: repairTeams.createdAt,
-    })
-    .from(repairTeams)
-    .leftJoin(users, eq(repairTeams.leaderId, users.id))
+    .select()
+    .from(repairTeamMembers)
     .where(whereClause)
     .orderBy(orderBy)
     .limit(pageSize)
@@ -58,7 +49,7 @@ export async function listTeams({
 
   const totalResult = await db
     .select({ count: sql`count(*)` })
-    .from(repairTeams)
+    .from(repairTeamMembers)
     .where(whereClause);
 
   return {
@@ -69,79 +60,33 @@ export async function listTeams({
   };
 }
 
-export async function getTeamById(id) {
+export async function getTeamMemberById(id) {
   const [result] = await db
-    .select({
-      id: repairTeams.id,
-      name: repairTeams.name,
-      description: repairTeams.description,
-      leaderId: repairTeams.leaderId,
-      leaderName: users.fullName,
-      createdAt: repairTeams.createdAt,
-      updatedAt: repairTeams.updatedAt,
-    })
-    .from(repairTeams)
-    .leftJoin(users, eq(repairTeams.leaderId, users.id))
-    .where(eq(repairTeams.id, id));
+    .select()
+    .from(repairTeamMembers)
+    .where(eq(repairTeamMembers.id, id));
 
   return result;
 }
 
-export async function updateTeam(id, data) {
+export async function updateTeamMember(id, data) {
   const [result] = await db
-    .update(repairTeams)
+    .update(repairTeamMembers)
     .set({
       name: data.name,
-      leaderId: data.leaderId,
-      description: data.description,
-
-      updatedAt: new Date(),
+      rank: data.rank,
+      position: data.position,
     })
-    .where(eq(repairTeams.id, id))
+    .where(eq(repairTeamMembers.id, id))
     .returning();
 
   return result;
 }
 
-export async function deleteTeam(id) {
+export async function deleteTeamMember(id) {
   const [result] = await db
-    .delete(repairTeams)
-    .where(eq(repairTeams.id, id))
-    .returning();
-
-  return result;
-}
-
-export async function listTeamMembers(teamId) {
-  const data = await db
-    .select({
-      userId: users.id,
-      fullName: users.fullName,
-      rank: users.rank,
-    })
-    .from(teamMembers)
-    .leftJoin(users, eq(teamMembers.userId, users.id))
-    .where(eq(teamMembers.teamId, teamId));
-
-  return data;
-}
-
-export async function addTeamMember({ teamId, userId }) {
-  const [result] = await db
-    .insert(teamMembers)
-    .values({
-      teamId,
-      userId,
-    })
-    .returning();
-
-  return result;
-}
-
-export async function removeTeamMember({ teamId, userId }) {
-  const [result] = await db
-    .delete(teamMembers)
-    .where(and(eq(teamMembers.teamId, teamId), eq(teamMembers.userId, userId)))
+    .delete(repairTeamMembers)
+    .where(eq(repairTeamMembers.id, id))
     .returning();
 
   return result;

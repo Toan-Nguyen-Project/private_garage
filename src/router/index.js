@@ -23,6 +23,24 @@ const routes = [
     meta: { requiresAuth: true },
   },
   {
+    path: "/units",
+    meta: { requiresAuth: true },
+    children: [
+      {
+        path: "",
+        component: () => import("../pages/Unit/Unit.vue"),
+      },
+      {
+        path: "create",
+        component: () => import("../pages/Unit/UnitCreate.vue"),
+      },
+      {
+        path: ":id/edit",
+        component: () => import("../pages/Unit/UnitEdit.vue"),
+      },
+    ],
+  },
+  {
     path: "/materials",
     meta: { requiresAuth: true },
     children: [

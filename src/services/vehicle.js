@@ -1,26 +1,30 @@
 import db from "../db/db.js";
-import { vehicles } from "../db/schema.js";
+import { vehicles, units } from "../db/schema.js";
 import { asc, desc, like, sql, eq } from "drizzle-orm";
 
-/**
- * CREATE
- */
+/*
+|--------------------------------------------------------------------------
+| CREATE VEHICLE
+|--------------------------------------------------------------------------
+*/
 export async function createVehicle(data) {
   const [result] = await db
     .insert(vehicles)
     .values({
-      ...data,
       licensePlate: data.licensePlate.trim().toUpperCase(),
-      updatedAt: new Date(),
+      vehicleType: data.vehicleType,
+      unitId: data.unitId,
     })
     .returning();
 
   return result;
 }
 
-/**
- * LIST (pagination + search + sort)
- */
+/*
+|--------------------------------------------------------------------------
+| LIST VEHICLES
+|--------------------------------------------------------------------------
+*/
 export async function listVehicles({
   page = 1,
   pageSize = 10,
@@ -31,39 +35,37 @@ export async function listVehicles({
   const offset = (page - 1) * pageSize;
 
   const sortableFields = {
-    id: vehicles.id,
     licensePlate: vehicles.licensePlate,
-    vehicleType: vehicles.vehicleType,
-    unitName: vehicles.unitName,
     createdAt: vehicles.createdAt,
   };
 
   const orderColumn = sortableFields[sortField] || vehicles.createdAt;
-
   const orderBy = sortOrder === "asc" ? asc(orderColumn) : desc(orderColumn);
 
-  let query = db
-    .select()
+  const whereClause = keyword
+    ? like(vehicles.licensePlate, `%${keyword}%`)
+    : undefined;
+
+  const data = await db
+    .select({
+      id: vehicles.id,
+      licensePlate: vehicles.licensePlate,
+      vehicleType: vehicles.vehicleType,
+      unitId: vehicles.unitId,
+      unitName: units.name,
+      createdAt: vehicles.createdAt,
+    })
     .from(vehicles)
+    .leftJoin(units, eq(vehicles.unitId, units.id))
+    .where(whereClause)
     .orderBy(orderBy)
     .limit(pageSize)
     .offset(offset);
 
-  if (keyword && keyword.trim() !== "") {
-    query = query.where(like(vehicles.licensePlate, `%${keyword.trim()}%`));
-  }
-
-  const data = await query;
-
-  let totalQuery = db.select({ count: sql`count(*)` }).from(vehicles);
-
-  if (keyword && keyword.trim() !== "") {
-    totalQuery = totalQuery.where(
-      like(vehicles.licensePlate, `%${keyword.trim()}%`),
-    );
-  }
-
-  const totalResult = await totalQuery;
+  const totalResult = await db
+    .select({ count: sql`count(*)` })
+    .from(vehicles)
+    .where(whereClause);
 
   return {
     data,
@@ -73,35 +75,58 @@ export async function listVehicles({
   };
 }
 
-/**
- * GET BY ID
- */
+/*
+|--------------------------------------------------------------------------
+| GET VEHICLE BY ID
+|--------------------------------------------------------------------------
+*/
 export async function getVehicleById(id) {
-  const [result] = await db.select().from(vehicles).where(eq(vehicles.id, id));
+  const [result] = await db
+    .select({
+      id: vehicles.id,
+      licensePlate: vehicles.licensePlate,
+      vehicleType: vehicles.vehicleType,
+      unitId: vehicles.unitId,
+      unitName: units.name,
+      createdAt: vehicles.createdAt,
+    })
+    .from(vehicles)
+    .leftJoin(units, eq(vehicles.unitId, units.id))
+    .where(eq(vehicles.id, id));
 
   return result;
 }
 
-/**
- * UPDATE
- */
+/*
+|--------------------------------------------------------------------------
+| UPDATE VEHICLE
+|--------------------------------------------------------------------------
+*/
 export async function updateVehicle(id, data) {
+  const payload = {
+    vehicleType: data.vehicleType,
+    unitId: data.unitId,
+    updatedAt: new Date(),
+  };
+
+  if (data.licensePlate) {
+    payload.licensePlate = data.licensePlate.trim().toUpperCase();
+  }
+
   const [result] = await db
     .update(vehicles)
-    .set({
-      ...data,
-      licensePlate: data.licensePlate?.trim().toUpperCase(),
-      updatedAt: new Date(),
-    })
+    .set(payload)
     .where(eq(vehicles.id, id))
     .returning();
 
   return result;
 }
 
-/**
- * DELETE
- */
+/*
+|--------------------------------------------------------------------------
+| DELETE VEHICLE
+|--------------------------------------------------------------------------
+*/
 export async function deleteVehicle(id) {
   const [result] = await db
     .delete(vehicles)
@@ -111,6 +136,19 @@ export async function deleteVehicle(id) {
   return result;
 }
 
+/*
+|--------------------------------------------------------------------------
+| SIMPLE LIST (for dropdown)
+|--------------------------------------------------------------------------
+*/
 export async function getVehicles() {
-  return await db.select().from(vehicles).orderBy(vehicles.licensePlate);
+  return await db
+    .select({
+      id: vehicles.id,
+      licensePlate: vehicles.licensePlate,
+      unitName: units.name,
+    })
+    .from(vehicles)
+    .leftJoin(units, eq(vehicles.unitId, units.id))
+    .orderBy(asc(vehicles.licensePlate));
 }
