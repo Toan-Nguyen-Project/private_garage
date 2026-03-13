@@ -43,6 +43,13 @@
       "when": 1773050152322,
       "tag": "0005_remarkable_the_renegades",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1773411364044,
+      "tag": "0006_jazzy_dakota_north",
+      "breakpoints": true
     }
   ]
 }

@@ -11,7 +11,7 @@ import {
   materials,
   repairMaterials,
   repairRequiredMaterials,
-} from "./schema";
+} from "./schema.js";
 
 /* =========================
    USERS

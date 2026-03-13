@@ -17,9 +17,11 @@ async function seedAdmin() {
     process.exit(0);
   }
 
+  const hashedPassword = await hashPassword(password);
+  console.log(hashedPassword);
   await db.insert(users).values({
     username,
-    password_hash: hashPassword(password),
+    passwordHash: hashedPassword,
     fullName: "Quản trị viên",
     role: "admin",
   });
