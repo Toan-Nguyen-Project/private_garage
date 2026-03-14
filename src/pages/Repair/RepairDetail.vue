@@ -150,9 +150,9 @@
                             <template v-if="column.dataIndex === 'status'">
                                 <a-select size="small" v-model:value="record.status" style="width:120px"
                                     @change="changeRequiredStatus(record.id, $event)">
-                                    <a-select-option value="waiting">Chờ</a-select-option>
-                                    <a-select-option value="available">Có</a-select-option>
-                                    <a-select-option value="fulfilled">Đã cấp</a-select-option>
+                                    <a-select-option value="waiting">Chờ kho</a-select-option>
+                                    <a-select-option value="approved">Đã duyệt</a-select-option>
+                                    <a-select-option value="issued">Đã cấp</a-select-option>
                                 </a-select>
                             </template>
 

@@ -203,13 +203,21 @@ export const repairMaterials = sqliteTable("repair_materials", {
     .notNull()
     .references(() => materials.id),
 
+  /* LINK tới required material */
+  requiredMaterialId: integer("required_material_id").references(
+    () => repairRequiredMaterials.id,
+  ),
+
   quantity: integer("quantity").notNull(),
 
   price: integer("price"),
 
   source: text("source"),
-});
 
+  createdAt: integer("created_at", { mode: "timestamp" }).$defaultFn(
+    () => new Date(),
+  ),
+});
 /* =========================
    REQUIRED MATERIALS
 ========================= */
