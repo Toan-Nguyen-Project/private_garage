@@ -154,9 +154,6 @@ const fetchData = async () => {
             keyword: keyword.value,
         });
 
-        console.log(res);
-
-
         if (!res.ok) throw new Error(res.error);
 
         tableData.value = res.data.data;

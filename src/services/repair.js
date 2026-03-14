@@ -10,6 +10,7 @@ import {
   repairRequiredMaterials,
   materials,
   repairStatusHistory,
+  users,
 } from "../db/schema.js";
 
 import { asc, desc, like, eq, sql } from "drizzle-orm";
@@ -260,6 +261,26 @@ export async function removeTeamMember(id) {
   return true;
 }
 
+export async function updateMember(data) {
+  const [result] = await db
+    .update(repairTeamAssignments)
+    .set({
+      isLeader: data.isLeader ?? false,
+
+      workDescription: data.workDescription ?? null,
+
+      workStart: data.workStart ? new Date(data.workStart) : null,
+
+      workEnd: data.workEnd ? new Date(data.workEnd) : null,
+
+      technicalNote: data.technicalNote ?? null,
+    })
+    .where(eq(repairTeamAssignments.id, data.id))
+    .returning();
+
+  return result;
+}
+
 /*
 |--------------------------------------------------------------------------
 | MATERIALS
@@ -403,19 +424,19 @@ export async function updateRepairStatus(repairId, status, note, userId) {
 }
 
 export async function getHistory(repairOrderId) {
-  const rows = await db.all(sql`
-    SELECT
-      h.id,
-      h.status,
-      h.note,
-      h.changed_by as changedBy,
-      h.created_at as createdAt,
-      u.full_name as changedByName
-    FROM repair_status_history h
-    LEFT JOIN users u ON u.id = h.changed_by
-    WHERE h.repair_order_id = ${repairOrderId}
-    ORDER BY h.created_at DESC
-  `);
+  const rows = await db
+    .select({
+      id: repairStatusHistory.id,
+      status: repairStatusHistory.status,
+      note: repairStatusHistory.note,
+      changedBy: repairStatusHistory.changedBy,
+      createdAt: repairStatusHistory.createdAt,
+      changedByName: users.fullName,
+    })
+    .from(repairStatusHistory)
+    .leftJoin(users, eq(users.id, repairStatusHistory.changedBy))
+    .where(eq(repairStatusHistory.repairOrderId, repairOrderId))
+    .orderBy(desc(repairStatusHistory.createdAt));
 
   return rows;
 }

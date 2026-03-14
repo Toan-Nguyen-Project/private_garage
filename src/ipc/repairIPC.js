@@ -14,6 +14,7 @@ import {
   listMaterials,
   updateRepairStatus,
   getHistory,
+  updateMember,
 } from "../services/repair.js";
 
 import { ipcMain } from "electron";
@@ -130,6 +131,15 @@ export function registerRepairIpc() {
     }
   });
 
+  ipcMain.handle("repair:updateMember", async (_, data) => {
+    try {
+      const result = await updateMember(data);
+      return { ok: true, data: result };
+    } catch (err) {
+      return { ok: false, error: err.message };
+    }
+  });
+
   /*
   |--------------------------------------------------------------------------
   | REQUIRED MATERIALS
@@ -206,20 +216,17 @@ export function registerRepairIpc() {
   });
 
   ipcMain.handle("repair:getHistory", async (_, repairId) => {
-    console.log("repairId:", repairId);
-    // try {
-    const data = await getHistory(repairId);
-    console.log("data:", data);
-    return {
-      ok: true,
-      data,
-    };
-    // } catch (err) {
-    //   console.log(err);
-    //   return {
-    //     ok: false,
-    //     error: err.message,
-    //   };
-    // }
+    try {
+      const data = await getHistory(repairId);
+      return {
+        ok: true,
+        data,
+      };
+    } catch (err) {
+      return {
+        ok: false,
+        error: err.message,
+      };
+    }
   });
 }

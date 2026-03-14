@@ -17,57 +17,41 @@
             <a-card>
 
                 <a-form layout="vertical" :model="form" @finish="submitForm">
-
                     <a-row :gutter="16">
-
                         <!-- VEHICLE -->
                         <a-col :span="12">
-
                             <a-form-item label="Xe" name="vehicleId" :rules="[
                                 { required: true, message: 'Chọn xe', trigger: 'change' }
                             ]">
                                 <a-select v-model:value="form.vehicleId" show-search placeholder="Chọn xe"
                                     :filter-option="false" :loading="vehicleLoading" @search="debouncedSearch">
-
                                     <a-select-option v-for="v in vehicles" :key="v.id" :value="v.id">
                                         {{ v.licensePlate }} - {{ v.vehicleType }}
                                     </a-select-option>
-
                                 </a-select>
-
                             </a-form-item>
-
                         </a-col>
 
                         <!-- RECEIVED BY -->
                         <a-col :span="12">
-
-                            <a-form-item label="Người nhận xe">
-
+                            <a-form-item label="Người nhận xe" name="receivedBy"
+                                :rules="[{ required: true, message: 'Nhập người nhận xe' }]">
                                 <a-input v-model:value="form.receivedBy" placeholder="Nhập tên người nhận" />
-
                             </a-form-item>
 
                         </a-col>
 
-                        <!-- DELIVERED BY -->
                         <a-col :span="12">
-
-                            <a-form-item label="Người giao xe">
-
+                            <a-form-item label="Người giao xe" name="deliveredBy"
+                                :rules="[{ required: true, message: 'Nhập người giao xe' }]">
                                 <a-input v-model:value="form.deliveredBy" placeholder="Nhập tên người giao" />
-
                             </a-form-item>
-
                         </a-col>
 
                         <!-- START TIME -->
                         <a-col :span="12">
-
                             <a-form-item label="Thời gian tiếp nhận">
-
                                 <a-date-picker v-model:value="form.startTime" show-time style="width:100%" />
-
                             </a-form-item>
 
                         </a-col>

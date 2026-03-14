@@ -21,9 +21,6 @@ const submit = async () => {
 
         const payload = { ...formState };
 
-        console.log(payload);
-
-
         const res = await window.api.user.create(payload);
 
         if (!res.ok) throw new Error(res.error);
