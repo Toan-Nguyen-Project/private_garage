@@ -81,7 +81,7 @@ export const repairOrders = sqliteTable("repair_orders", {
 
   initialCondition: text("initial_condition"),
 
-  repairReason: text("repair_reason"),
+  repairReason: text("repair_reason").default("repair"),
 
   status: text("status").default("pending"),
 
