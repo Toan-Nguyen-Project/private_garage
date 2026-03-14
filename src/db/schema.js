@@ -83,7 +83,7 @@ export const repairOrders = sqliteTable("repair_orders", {
 
   repairReason: text("repair_reason"),
 
-  status: text("status").default("waiting"),
+  status: text("status").default("pending"),
 
   startTime: integer("start_time", { mode: "timestamp" }),
 

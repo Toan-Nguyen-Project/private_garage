@@ -4,9 +4,16 @@ import {
   getRepairDetail,
   completeRepair,
   assignTeamMember,
+  removeTeamMember,
+  listTeamMembers,
   addRequiredMaterial,
+  updateRequiredMaterialStatus,
+  removeRequiredMaterial,
   addMaterialUsed,
+  removeUsedMaterial,
+  listMaterials,
   updateRepairStatus,
+  getHistory,
 } from "../services/repair.js";
 
 import { ipcMain } from "electron";
@@ -74,51 +81,6 @@ export function registerRepairIpc() {
 
   /*
   |--------------------------------------------------------------------------
-  | ASSIGN TEAM MEMBER
-  |--------------------------------------------------------------------------
-  */
-
-  ipcMain.handle("repair:assignMember", async (_, payload) => {
-    try {
-      const result = await assignTeamMember(payload);
-      return { ok: true, data: result };
-    } catch (err) {
-      return { ok: false, error: err.message };
-    }
-  });
-
-  /*
-  |--------------------------------------------------------------------------
-  | ADD REQUIRED MATERIAL
-  |--------------------------------------------------------------------------
-  */
-
-  ipcMain.handle("repair:addRequiredMaterial", async (_, payload) => {
-    try {
-      const result = await addRequiredMaterial(payload);
-      return { ok: true, data: result };
-    } catch (err) {
-      return { ok: false, error: err.message };
-    }
-  });
-
-  /*
-  |--------------------------------------------------------------------------
-  | ADD MATERIAL USED
-  |--------------------------------------------------------------------------
-  */
-
-  ipcMain.handle("repair:addMaterialUsed", async (_, payload) => {
-    try {
-      const result = await addMaterialUsed(payload);
-      return { ok: true, data: result };
-    } catch (err) {
-      return { ok: false, error: err.message };
-    }
-  });
-
-  /*
-  |--------------------------------------------------------------------------
   | UPDATE REPAIR STATUS
   |--------------------------------------------------------------------------
   */
@@ -134,4 +96,130 @@ export function registerRepairIpc() {
       }
     },
   );
+
+  /*
+  |--------------------------------------------------------------------------
+  | TEAM MEMBERS
+  |--------------------------------------------------------------------------
+  */
+
+  ipcMain.handle("repair:listTeamMembers", async () => {
+    try {
+      const result = await listTeamMembers();
+      return { ok: true, data: result };
+    } catch (err) {
+      return { ok: false, error: err.message };
+    }
+  });
+
+  ipcMain.handle("repair:assignMember", async (_, payload) => {
+    try {
+      const result = await assignTeamMember(payload);
+      return { ok: true, data: result };
+    } catch (err) {
+      return { ok: false, error: err.message };
+    }
+  });
+
+  ipcMain.handle("repair:removeMember", async (_, id) => {
+    try {
+      const result = await removeTeamMember(id);
+      return { ok: true, data: result };
+    } catch (err) {
+      return { ok: false, error: err.message };
+    }
+  });
+
+  /*
+  |--------------------------------------------------------------------------
+  | REQUIRED MATERIALS
+  |--------------------------------------------------------------------------
+  */
+
+  ipcMain.handle("repair:addRequiredMaterial", async (_, payload) => {
+    try {
+      const result = await addRequiredMaterial(payload);
+      return { ok: true, data: result };
+    } catch (err) {
+      return { ok: false, error: err.message };
+    }
+  });
+
+  ipcMain.handle(
+    "repair:updateRequiredMaterialStatus",
+    async (_, { id, status }) => {
+      try {
+        const result = await updateRequiredMaterialStatus(id, status);
+        return { ok: true, data: result };
+      } catch (err) {
+        return { ok: false, error: err.message };
+      }
+    },
+  );
+
+  ipcMain.handle("repair:removeRequiredMaterial", async (_, id) => {
+    try {
+      const result = await removeRequiredMaterial(id);
+      return { ok: true, data: result };
+    } catch (err) {
+      return { ok: false, error: err.message };
+    }
+  });
+
+  /*
+  |--------------------------------------------------------------------------
+  | USED MATERIALS
+  |--------------------------------------------------------------------------
+  */
+
+  ipcMain.handle("repair:addMaterialUsed", async (_, payload) => {
+    try {
+      const result = await addMaterialUsed(payload);
+      return { ok: true, data: result };
+    } catch (err) {
+      return { ok: false, error: err.message };
+    }
+  });
+
+  ipcMain.handle("repair:removeUsedMaterial", async (_, id) => {
+    try {
+      const result = await removeUsedMaterial(id);
+      return { ok: true, data: result };
+    } catch (err) {
+      return { ok: false, error: err.message };
+    }
+  });
+
+  /*
+  |--------------------------------------------------------------------------
+  | MATERIALS LIST
+  |--------------------------------------------------------------------------
+  */
+
+  ipcMain.handle("repair:listMaterials", async () => {
+    try {
+      const result = await listMaterials();
+      return { ok: true, data: result };
+    } catch (err) {
+      return { ok: false, error: err.message };
+    }
+  });
+
+  ipcMain.handle("repair:getHistory", async (_, repairId) => {
+    console.log("repairId:", repairId);
+    // try {
+    const data = await getHistory(repairId);
+    console.log("data:", data);
+    return {
+      ok: true,
+      data,
+    };
+    // } catch (err) {
+    //   console.log(err);
+    //   return {
+    //     ok: false,
+    //     error: err.message,
+    //   };
+    // }
+  });
 }

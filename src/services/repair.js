@@ -27,7 +27,7 @@ export async function createVehicleIntake(data) {
 
       startTime: data.startTime ? new Date(data.startTime) : new Date(),
 
-      status: "waiting",
+      // status: "pending",
 
       repairReason: data.repairReason,
 
@@ -150,12 +150,6 @@ export async function getRepairDetail(id) {
     throw new Error("Repair order not found");
   }
 
-  /*
-  |--------------------------------------------------------------------------
-  | TEAM MEMBERS
-  |--------------------------------------------------------------------------
-  */
-
   const teamMembers = await db
     .select({
       id: repairTeamAssignments.id,
@@ -182,12 +176,6 @@ export async function getRepairDetail(id) {
     )
     .where(eq(repairTeamAssignments.repairOrderId, repairId));
 
-  /*
-  |--------------------------------------------------------------------------
-  | REQUIRED MATERIALS
-  |--------------------------------------------------------------------------
-  */
-
   const requiredMaterials = await db
     .select({
       id: repairRequiredMaterials.id,
@@ -205,12 +193,6 @@ export async function getRepairDetail(id) {
     .from(repairRequiredMaterials)
     .leftJoin(materials, eq(repairRequiredMaterials.materialId, materials.id))
     .where(eq(repairRequiredMaterials.repairOrderId, repairId));
-
-  /*
-  |--------------------------------------------------------------------------
-  | MATERIALS USED
-  |--------------------------------------------------------------------------
-  */
 
   const usedMaterials = await db
     .select({
@@ -232,20 +214,25 @@ export async function getRepairDetail(id) {
 
   return {
     ...repair,
-
     teamMembers,
-
     requiredMaterials,
-
     usedMaterials,
   };
 }
 
 /*
 |--------------------------------------------------------------------------
-| ASSIGN TEAM MEMBER
+| TEAM MEMBERS
 |--------------------------------------------------------------------------
 */
+
+export async function listTeamMembers() {
+  return await db
+    .select()
+    .from(repairTeamMembers)
+    .orderBy(asc(repairTeamMembers.name));
+}
+
 export async function assignTeamMember(data) {
   const [result] = await db
     .insert(repairTeamAssignments)
@@ -265,11 +252,30 @@ export async function assignTeamMember(data) {
   return result;
 }
 
+export async function removeTeamMember(id) {
+  await db
+    .delete(repairTeamAssignments)
+    .where(eq(repairTeamAssignments.id, id));
+
+  return true;
+}
+
 /*
 |--------------------------------------------------------------------------
-| ADD REQUIRED MATERIAL
+| MATERIALS
 |--------------------------------------------------------------------------
 */
+
+export async function listMaterials() {
+  return await db.select().from(materials).orderBy(asc(materials.name));
+}
+
+/*
+|--------------------------------------------------------------------------
+| REQUIRED MATERIALS
+|--------------------------------------------------------------------------
+*/
+
 export async function addRequiredMaterial(data) {
   const [result] = await db
     .insert(repairRequiredMaterials)
@@ -287,11 +293,33 @@ export async function addRequiredMaterial(data) {
   return result;
 }
 
+export async function updateRequiredMaterialStatus(id, status) {
+  const [result] = await db
+    .update(repairRequiredMaterials)
+    .set({
+      status: status,
+      updatedAt: new Date(),
+    })
+    .where(eq(repairRequiredMaterials.id, id))
+    .returning();
+
+  return result;
+}
+
+export async function removeRequiredMaterial(id) {
+  await db
+    .delete(repairRequiredMaterials)
+    .where(eq(repairRequiredMaterials.id, id));
+
+  return true;
+}
+
 /*
 |--------------------------------------------------------------------------
-| ADD MATERIAL USED
+| MATERIALS USED
 |--------------------------------------------------------------------------
 */
+
 export async function addMaterialUsed(data) {
   const [result] = await db
     .insert(repairMaterials)
@@ -311,11 +339,18 @@ export async function addMaterialUsed(data) {
   return result;
 }
 
+export async function removeUsedMaterial(id) {
+  await db.delete(repairMaterials).where(eq(repairMaterials.id, id));
+
+  return true;
+}
+
 /*
 |--------------------------------------------------------------------------
 | COMPLETE REPAIR
 |--------------------------------------------------------------------------
 */
+
 export async function completeRepair(id, payload) {
   const [result] = await db
     .update(repairOrders)
@@ -345,6 +380,7 @@ export async function completeRepair(id, payload) {
 | UPDATE REPAIR STATUS
 |--------------------------------------------------------------------------
 */
+
 export async function updateRepairStatus(repairId, status, note, userId) {
   await db
     .update(repairOrders)
@@ -364,4 +400,22 @@ export async function updateRepairStatus(repairId, status, note, userId) {
   });
 
   return true;
+}
+
+export async function getHistory(repairOrderId) {
+  const rows = await db.all(sql`
+    SELECT
+      h.id,
+      h.status,
+      h.note,
+      h.changed_by as changedBy,
+      h.created_at as createdAt,
+      u.full_name as changedByName
+    FROM repair_status_history h
+    LEFT JOIN users u ON u.id = h.changed_by
+    WHERE h.repair_order_id = ${repairOrderId}
+    ORDER BY h.created_at DESC
+  `);
+
+  return rows;
 }

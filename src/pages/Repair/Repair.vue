@@ -193,7 +193,7 @@ const statusColor = (status) => {
 
 const goDetail = (id) => {
 
-    router.push(`/repairs/${id}/detail`)
+    router.push(`/repairs/${id}`)
 
 }
 
