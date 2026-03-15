@@ -72,7 +72,7 @@
                     <!-- INITIAL CONDITION -->
                     <a-form-item label="Tình trạng ban đầu">
 
-                        <a-textarea v-model:value="form.initialCondition" rows="3"
+                        <a-textarea v-model:value="form.initialCondition" :rows="3"
                             placeholder="Mô tả tình trạng xe khi vào xưởng" />
 
                     </a-form-item>

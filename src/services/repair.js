@@ -11,6 +11,7 @@ import {
   materials,
   repairStatusHistory,
   users,
+  materialTransactions,
 } from "../db/schema.js";
 
 import { asc, desc, like, eq, sql } from "drizzle-orm";
@@ -342,22 +343,46 @@ export async function removeRequiredMaterial(id) {
 */
 
 export async function addMaterialUsed(data) {
-  const [result] = await db
-    .insert(repairMaterials)
-    .values({
-      repairOrderId: data.repairOrderId,
+  if (!data.materialId) throw new Error("Thiếu vật tư");
+  if (!data.repairOrderId) throw new Error("Thiếu đơn sửa");
+  if (!data.quantity || data.quantity <= 0)
+    throw new Error("Số lượng phải > 0");
 
+  return await db.transaction(async (tx) => {
+    // lấy giá nhập gần nhất
+    const [lastImport] = await tx
+      .select({ price: materialTransactions.price })
+      .from(materialTransactions)
+      .where(eq(materialTransactions.materialId, data.materialId))
+      .orderBy(desc(materialTransactions.createdAt))
+      .limit(1);
+
+    const price = lastImport?.price ?? 0;
+
+    // thêm vật tư dùng cho repair
+    const [repairMaterial] = await tx
+      .insert(repairMaterials)
+      .values({
+        repairOrderId: data.repairOrderId,
+        materialId: data.materialId,
+        quantity: data.quantity,
+        price: price,
+        issuedBy: data.userId ?? null,
+      })
+      .returning();
+
+    // tạo transaction xuất kho
+    await tx.insert(materialTransactions).values({
       materialId: data.materialId,
-
+      type: "use",
       quantity: data.quantity,
+      price: price,
+      repairMaterialId: repairMaterial.id,
+      createdBy: data.userId ?? null,
+    });
 
-      price: data.price,
-
-      source: data.source,
-    })
-    .returning();
-
-  return result;
+    return repairMaterial;
+  });
 }
 
 export async function removeUsedMaterial(id) {

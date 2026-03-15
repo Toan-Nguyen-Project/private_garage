@@ -193,7 +193,7 @@
                             </template>
 
                             <!-- ACTION -->
-                            <template v-else-if="column.key === 'action'">
+                            <template v-if="column.key === 'action'">
                                 <a-popconfirm title="Xóa vật tư?" ok-text="Xóa" cancel-text="Hủy"
                                     @confirm="removeUsedMaterial(record.id)">
                                     <a-button danger size="small">Xóa</a-button>
@@ -307,16 +307,6 @@
                         { type: 'number', min: 1, message: 'Số lượng phải ≥ 1' }
                     ]">
                         <a-input-number v-model:value="usedMatForm.quantity" :min="1" style="width:100%" />
-                    </a-form-item>
-
-                    <a-form-item label="Giá" name="price" :rules="[
-                        { type: 'number', min: 0, message: 'Giá không hợp lệ' }
-                    ]">
-                        <a-input-number v-model:value="usedMatForm.price" :min="0" style="width:100%" />
-                    </a-form-item>
-
-                    <a-form-item label="Nguồn">
-                        <a-input v-model:value="usedMatForm.source" />
                     </a-form-item>
                 </a-form>
             </a-modal>
@@ -452,7 +442,6 @@ const usedMaterialColumns = [
     { title: "Vật tư", dataIndex: "name" },
     { title: "Số lượng", dataIndex: "quantity" },
     { title: "Giá", dataIndex: "price" },
-    { title: "Nguồn", dataIndex: "source" },
     { title: "Hành động", key: "action" },
 ]
 
@@ -650,8 +639,6 @@ async function submitAddMaterialUsed() {
             repairOrderId: repair.value.id,
             materialId: usedMatForm.materialId,
             quantity: usedMatForm.quantity,
-            price: usedMatForm.price,
-            source: usedMatForm.source
         })
 
         if (!res.ok) throw new Error(res.error)

@@ -215,8 +215,6 @@ export const repairMaterials = sqliteTable("repair_materials", {
 
   price: integer("price"),
 
-  source: text("source"), // kho | nhà cung cấp | xe khác
-
   issuedBy: integer("issued_by").references(() => users.id),
 
   createdAt: integer("created_at", { mode: "timestamp" }).$defaultFn(
