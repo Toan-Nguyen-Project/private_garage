@@ -179,6 +179,10 @@ export const materials = sqliteTable("materials", {
 
   name: text("name").notNull(),
 
+  unit: text("unit"), // chai, cái, bộ...
+
+  minStock: integer("min_stock").default(0), // cảnh báo tồn kho thấp
+
   createdAt: integer("created_at", { mode: "timestamp" }).$defaultFn(
     () => new Date(),
   ),
@@ -203,7 +207,6 @@ export const repairMaterials = sqliteTable("repair_materials", {
     .notNull()
     .references(() => materials.id),
 
-  /* LINK tới required material */
   requiredMaterialId: integer("required_material_id").references(
     () => repairRequiredMaterials.id,
   ),
@@ -212,7 +215,9 @@ export const repairMaterials = sqliteTable("repair_materials", {
 
   price: integer("price"),
 
-  source: text("source"),
+  source: text("source"), // kho | nhà cung cấp | xe khác
+
+  issuedBy: integer("issued_by").references(() => users.id),
 
   createdAt: integer("created_at", { mode: "timestamp" }).$defaultFn(
     () => new Date(),
@@ -238,8 +243,11 @@ export const repairRequiredMaterials = sqliteTable(
     requiredQuantity: integer("required_quantity").notNull(),
 
     status: text("status").default("waiting"),
+    // waiting | approved | issued | cancelled
 
     note: text("note"),
+
+    requestedBy: integer("requested_by").references(() => users.id),
 
     createdAt: integer("created_at", { mode: "timestamp" }).$defaultFn(
       () => new Date(),
@@ -250,3 +258,30 @@ export const repairRequiredMaterials = sqliteTable(
     ),
   },
 );
+
+export const materialTransactions = sqliteTable("material_transactions", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+
+  materialId: integer("material_id")
+    .notNull()
+    .references(() => materials.id),
+
+  type: text("type").notNull(),
+  // import | used | adjust
+
+  quantity: integer("quantity").notNull(),
+
+  price: integer("price"),
+
+  source: text("source"), // nhà cung cấp
+
+  repairMaterialId: integer("repair_material_id").references(
+    () => repairMaterials.id,
+  ),
+
+  createdBy: integer("created_by").references(() => users.id),
+
+  createdAt: integer("created_at", { mode: "timestamp" }).$defaultFn(
+    () => new Date(),
+  ),
+});

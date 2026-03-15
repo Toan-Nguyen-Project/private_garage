@@ -11,6 +11,7 @@ import {
   materials,
   repairMaterials,
   repairRequiredMaterials,
+  materialTransactions,
 } from "./schema.js";
 
 /* =========================
@@ -19,7 +20,14 @@ import {
 
 export const usersRelations = relations(users, ({ many }) => ({
   repairOrders: many(repairOrders),
+
   statusChanges: many(repairStatusHistory),
+
+  requestedMaterials: many(repairRequiredMaterials),
+
+  issuedMaterials: many(repairMaterials),
+
+  materialTransactions: many(materialTransactions),
 }));
 
 /* =========================
@@ -127,6 +135,8 @@ export const materialsRelations = relations(materials, ({ many }) => ({
   usedInRepairs: many(repairMaterials),
 
   requiredInRepairs: many(repairRequiredMaterials),
+
+  transactions: many(materialTransactions),
 }));
 
 /* =========================
@@ -135,7 +145,7 @@ export const materialsRelations = relations(materials, ({ many }) => ({
 
 export const repairMaterialsRelations = relations(
   repairMaterials,
-  ({ one }) => ({
+  ({ one, many }) => ({
     repairOrder: one(repairOrders, {
       fields: [repairMaterials.repairOrderId],
       references: [repairOrders.id],
@@ -145,6 +155,18 @@ export const repairMaterialsRelations = relations(
       fields: [repairMaterials.materialId],
       references: [materials.id],
     }),
+
+    requiredMaterial: one(repairRequiredMaterials, {
+      fields: [repairMaterials.requiredMaterialId],
+      references: [repairRequiredMaterials.id],
+    }),
+
+    issuedByUser: one(users, {
+      fields: [repairMaterials.issuedBy],
+      references: [users.id],
+    }),
+
+    transactions: many(materialTransactions),
   }),
 );
 
@@ -154,7 +176,7 @@ export const repairMaterialsRelations = relations(
 
 export const repairRequiredMaterialsRelations = relations(
   repairRequiredMaterials,
-  ({ one }) => ({
+  ({ one, many }) => ({
     repairOrder: one(repairOrders, {
       fields: [repairRequiredMaterials.repairOrderId],
       references: [repairOrders.id],
@@ -163,6 +185,33 @@ export const repairRequiredMaterialsRelations = relations(
     material: one(materials, {
       fields: [repairRequiredMaterials.materialId],
       references: [materials.id],
+    }),
+
+    requestedByUser: one(users, {
+      fields: [repairRequiredMaterials.requestedBy],
+      references: [users.id],
+    }),
+
+    issuedMaterials: many(repairMaterials),
+  }),
+);
+
+export const materialTransactionsRelations = relations(
+  materialTransactions,
+  ({ one }) => ({
+    material: one(materials, {
+      fields: [materialTransactions.materialId],
+      references: [materials.id],
+    }),
+
+    repairMaterial: one(repairMaterials, {
+      fields: [materialTransactions.repairMaterialId],
+      references: [repairMaterials.id],
+    }),
+
+    createdByUser: one(users, {
+      fields: [materialTransactions.createdBy],
+      references: [users.id],
     }),
   }),
 );

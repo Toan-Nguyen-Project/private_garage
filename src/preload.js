@@ -32,6 +32,8 @@ contextBridge.exposeInMainWorld("api", {
     update: (id, data) => ipcRenderer.invoke("material:update", id, data),
 
     delete: (id) => ipcRenderer.invoke("material:delete", id),
+
+    import: (data) => ipcRenderer.invoke("material:import", data),
   },
   unit: {
     list: (params) => ipcRenderer.invoke("unit:list", params),

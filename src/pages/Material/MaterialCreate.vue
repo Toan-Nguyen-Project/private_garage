@@ -9,6 +9,8 @@ const loading = ref(false);
 
 const formState = reactive({
     name: "",
+    unit: "",
+    minStock: 0,
 });
 
 const submit = async () => {
@@ -17,7 +19,9 @@ const submit = async () => {
     try {
 
         const payload = {
-            name: formState.name
+            name: formState.name,
+            unit: formState.unit,
+            minStock: formState.minStock,
         };
 
         const res = await window.api.material.create(payload);
@@ -30,7 +34,6 @@ const submit = async () => {
 
     } catch (err) {
         message.error(err.message || "Tạo vật tư thất bại");
-
     }
 
     loading.value = false;
@@ -55,8 +58,17 @@ const submit = async () => {
                     <a-input v-model:value="formState.name" placeholder="Ví dụ: Dầu máy Castrol" />
                 </a-form-item>
 
-            </a-card>
+                <a-form-item label="Đơn vị" name="unit" :rules="[
+                    { required: true, message: 'Vui lòng nhập đơn vị' }
+                ]">
+                    <a-input v-model:value="formState.unit" placeholder="Ví dụ: chai, cái, bộ..." />
+                </a-form-item>
 
+                <a-form-item label="Tồn kho tối thiểu" name="minStock">
+                    <a-input-number v-model:value="formState.minStock" :min="0" style="width:100%" />
+                </a-form-item>
+
+            </a-card>
 
             <div class="action-bar">
 

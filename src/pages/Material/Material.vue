@@ -33,6 +33,16 @@
             }" :loading="loading" rowKey="id" bordered @change="handleChange" :scroll="{ x: 900 }">
                 <template #bodyCell="{ column, record }">
 
+                    <template v-if="column.dataIndex === 'stock'">
+                        <a-tag v-if="record.stock <= record.minStock" color="red">
+                            {{ record.stock }}
+                        </a-tag>
+
+                        <span v-else>
+                            {{ record.stock }}
+                        </span>
+                    </template>
+
                     <template v-if="column.key === 'createdAt'">
                         {{ formatDate(record.createdAt) }}
                     </template>
@@ -43,8 +53,13 @@
 
                     <template v-if="column.key === 'action'">
                         <div class="action-wrapper">
+
                             <a-button type="primary" size="small" @click="goEdit(record.id)">
                                 Sửa
+                            </a-button>
+
+                            <a-button size="small" @click="openImport(record)">
+                                Nhập kho
                             </a-button>
 
                             <a-popconfirm title="Bạn chắc chắn muốn xoá?" ok-text="Xoá" cancel-text="Huỷ"
@@ -53,12 +68,31 @@
                                     Xoá
                                 </a-button>
                             </a-popconfirm>
+
                         </div>
                     </template>
                 </template>
             </a-table>
 
         </div>
+
+        <a-modal v-model:open="importModal" title="Nhập vật tư" @ok="submitImport" :confirm-loading="importLoading">
+            <a-form layout="vertical" :model="importForm">
+
+                <a-form-item label="Số lượng">
+                    <a-input-number v-model:value="importForm.quantity" style="width:100%" :min="1" />
+                </a-form-item>
+
+                <a-form-item label="Giá">
+                    <a-input-number v-model:value="importForm.price" style="width:100%" />
+                </a-form-item>
+
+                <a-form-item label="Nguồn">
+                    <a-input v-model:value="importForm.source" />
+                </a-form-item>
+
+            </a-form>
+        </a-modal>
     </AdminLayout>
 </template>
 
@@ -86,13 +120,61 @@ const sorter = ref({
     order: "descend",
 });
 
+
+const importModal = ref(false)
+const importLoading = ref(false)
+
+const importForm = ref({
+    materialId: null,
+    quantity: 1,
+    price: 0,
+    source: "",
+})
+
+const openImport = (record) => {
+
+    importForm.value = {
+        materialId: record.id,
+        quantity: 1,
+        price: 0,
+        source: "",
+    }
+
+    importModal.value = true
+}
+
+const submitImport = async () => {
+    importLoading.value = true
+
+    try {
+
+        const payload = {
+            materialId: importForm.value.materialId,
+            quantity: importForm.value.quantity,
+            price: importForm.value.price,
+            source: importForm.value.source,
+        }
+
+        const res = await window.api.material.import(payload)
+
+        if (!res.ok) throw new Error(res.error)
+
+        message.success("Nhập kho thành công")
+
+        importModal.value = false
+        fetchData()
+
+    } catch (err) {
+        message.error(err.message || "Nhập kho thất bại")
+    }
+
+    importLoading.value = false
+}
+
 const goEdit = (id) => {
     router.push(`/materials/${id}/edit`);
 };
 
-/**
- * Columns đúng theo schema materials
- */
 const columns = [
     {
         title: "ID",
@@ -106,22 +188,32 @@ const columns = [
         sorter: true,
     },
     {
+        title: "Đơn vị",
+        dataIndex: "unit",
+        width: 120,
+    },
+    {
+        title: "Tồn kho",
+        dataIndex: "stock",
+        sorter: true,
+        width: 120,
+    },
+    {
+        title: "Tồn tối thiểu",
+        dataIndex: "minStock",
+        width: 140,
+    },
+    {
         title: "Ngày tạo",
         dataIndex: "createdAt",
         key: "createdAt",
         sorter: true,
-        responsive: ["md"],
-    },
-    {
-        title: "Cập nhật",
-        dataIndex: "updatedAt",
-        key: "updatedAt",
         responsive: ["lg"],
     },
     {
         title: "Hành động",
         key: "action",
-        width: 180,
+        width: 200,
     },
 ];
 

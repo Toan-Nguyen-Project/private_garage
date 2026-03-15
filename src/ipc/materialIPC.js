@@ -6,6 +6,7 @@ import {
   getMaterialById,
   updateMaterial,
   deleteMaterial,
+  importMaterial,
 } from "../services/material.js";
 
 /*
@@ -120,3 +121,24 @@ export function registerMaterialIPC() {
     }
   });
 }
+
+/*
+|--------------------------------------------------------------------------
+| IMPORT MATERIAL
+|--------------------------------------------------------------------------
+*/
+ipcMain.handle("material:import", async (_, data) => {
+  try {
+    const result = await importMaterial(data);
+
+    return {
+      ok: true,
+      data: result,
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      error: err.message,
+    };
+  }
+});

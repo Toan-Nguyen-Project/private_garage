@@ -264,20 +264,26 @@
             <!-- ADD REQUIRED MATERIAL MODAL -->
             <a-modal v-model:open="addReqMatModal" title="Thêm yêu cầu vật tư" @ok="submitAddRequiredMaterial"
                 :confirm-loading="submitting">
-                <a-form layout="vertical" :model="reqMatForm">
-                    <a-form-item label="Chọn vật tư" :rules="[{ required: true, message: 'Chọn vật tư' }]">
-                        <a-select v-model:value="reqMatForm.materialId" placeholder="Chọn vật tư">
-                            <a-select-option v-for="m in materialsList" :key="m.id" :value="m.id">{{ m.name
-                                }}</a-select-option>
+                <a-form ref="reqMatFormRef" :model="reqMatForm" layout="vertical">
+                    <a-form-item label="Vật tư" name="materialId" :rules="[
+                        { required: true, message: 'Chọn vật tư' }
+                    ]">
+                        <a-select v-model:value="reqMatForm.materialId">
+                            <a-select-option v-for="m in materialsList" :key="m.id" :value="m.id">
+                                {{ m.name }}
+                            </a-select-option>
                         </a-select>
                     </a-form-item>
 
-                    <a-form-item label="Số lượng yêu cầu" :rules="[{ required: true, message: 'Nhập số lượng' }]">
+                    <a-form-item label="Số lượng yêu cầu" name="requiredQuantity" :rules="[
+                        { required: true, message: 'Nhập số lượng' },
+                        { type: 'number', min: 1, message: 'Số lượng phải ≥ 1' }
+                    ]">
                         <a-input-number v-model:value="reqMatForm.requiredQuantity" :min="1" style="width:100%" />
                     </a-form-item>
 
                     <a-form-item label="Ghi chú">
-                        <a-textarea v-model:value="reqMatForm.note" rows="2" />
+                        <a-textarea v-model:value="reqMatForm.note" />
                     </a-form-item>
                 </a-form>
             </a-modal>
@@ -285,20 +291,28 @@
             <!-- ADD MATERIAL USED MODAL -->
             <a-modal v-model:open="addUsedMatModal" title="Xuất vật tư (đã dùng)" @ok="submitAddMaterialUsed"
                 :confirm-loading="submitting">
-                <a-form layout="vertical" :model="usedMatForm">
-                    <a-form-item label="Chọn vật tư" :rules="[{ required: true, message: 'Chọn vật tư' }]">
-                        <a-select v-model:value="usedMatForm.materialId" placeholder="Chọn vật tư">
-                            <a-select-option v-for="m in materialsList" :key="m.id" :value="m.id">{{ m.name
-                                }}</a-select-option>
+                <a-form ref="usedMatFormRef" :model="usedMatForm" layout="vertical">
+                    <a-form-item label="Vật tư" name="materialId" :rules="[
+                        { required: true, message: 'Chọn vật tư' }
+                    ]">
+                        <a-select v-model:value="usedMatForm.materialId">
+                            <a-select-option v-for="m in materialsList" :key="m.id" :value="m.id">
+                                {{ m.name }}
+                            </a-select-option>
                         </a-select>
                     </a-form-item>
 
-                    <a-form-item label="Số lượng" :rules="[{ required: true, message: 'Nhập số lượng' }]">
+                    <a-form-item label="Số lượng" name="quantity" :rules="[
+                        { required: true, message: 'Nhập số lượng' },
+                        { type: 'number', min: 1, message: 'Số lượng phải ≥ 1' }
+                    ]">
                         <a-input-number v-model:value="usedMatForm.quantity" :min="1" style="width:100%" />
                     </a-form-item>
 
-                    <a-form-item label="Giá (VNĐ)">
-                        <a-input-number v-model:value="usedMatForm.price" :min="0" :step="1000" style="width:100%" />
+                    <a-form-item label="Giá" name="price" :rules="[
+                        { type: 'number', min: 0, message: 'Giá không hợp lệ' }
+                    ]">
+                        <a-input-number v-model:value="usedMatForm.price" :min="0" style="width:100%" />
                     </a-form-item>
 
                     <a-form-item label="Nguồn">
@@ -317,7 +331,7 @@
                     </a-form-item>
 
                     <a-form-item label="Mô tả công việc">
-                        <a-textarea v-model:value="editMemberForm.workDescription" rows="3" />
+                        <a-textarea v-model:value="editMemberForm.workDescription" :rows="3" />
                     </a-form-item>
 
                     <a-form-item label="Bắt đầu">
@@ -329,7 +343,7 @@
                     </a-form-item>
 
                     <a-form-item label="Ghi chú kỹ thuật">
-                        <a-textarea v-model:value="editMemberForm.technicalNote" rows="3" />
+                        <a-textarea v-model:value="editMemberForm.technicalNote" :rows="3" />
                     </a-form-item>
 
                 </a-form>
@@ -360,6 +374,14 @@ const materialsList = ref([])
 
 const submitting = ref(false)
 const completeLoading = ref(false)
+
+const reqMatFormRef = ref()
+const usedMatFormRef = ref()
+const addReqMatModal = ref(false)
+const addUsedMatModal = ref(false)
+
+// const submittingRe = ref(false)
+
 
 /* FORMS */
 
@@ -400,8 +422,7 @@ const editMemberForm = reactive({
 /* MODALS */
 
 const addMemberModal = ref(false)
-const addReqMatModal = ref(false)
-const addUsedMatModal = ref(false)
+
 const editMemberModal = ref(false)
 const completeModal = ref(false)
 const completeFormRef = ref()
@@ -599,6 +620,7 @@ async function removeRequiredMaterial(id) {
 
 /* USED MATERIAL */
 
+
 function openAddMaterialUsed() {
 
     usedMatForm.materialId = null
@@ -611,6 +633,15 @@ function openAddMaterialUsed() {
 
 async function submitAddMaterialUsed() {
 
+    try {
+
+        await usedMatFormRef.value.validate()
+
+    } catch {
+
+        return
+    }
+
     submitting.value = true
 
     try {
@@ -620,7 +651,7 @@ async function submitAddMaterialUsed() {
             materialId: usedMatForm.materialId,
             quantity: usedMatForm.quantity,
             price: usedMatForm.price,
-            source: usedMatForm.source,
+            source: usedMatForm.source
         })
 
         if (!res.ok) throw new Error(res.error)
@@ -696,16 +727,17 @@ function openAddRequiredMaterial() {
     reqMatForm.note = ""
 
     addReqMatModal.value = true
-
 }
+
 async function submitAddRequiredMaterial() {
 
-    if (!reqMatForm.materialId) {
+    try {
 
-        message.warning("Chọn vật tư")
+        await reqMatFormRef.value.validate()
+
+    } catch {
 
         return
-
     }
 
     submitting.value = true
@@ -716,7 +748,7 @@ async function submitAddRequiredMaterial() {
             repairOrderId: repair.value.id,
             materialId: reqMatForm.materialId,
             requiredQuantity: reqMatForm.requiredQuantity,
-            note: reqMatForm.note,
+            note: reqMatForm.note
         })
 
         if (!res.ok) throw new Error(res.error)
@@ -736,8 +768,10 @@ async function submitAddRequiredMaterial() {
     }
 
     submitting.value = false
-
 }
+
+
+
 async function removeTeamMember(id) {
 
     try {
@@ -761,6 +795,8 @@ async function removeTeamMember(id) {
 }
 
 function openEditMember(record) {
+
+    console.log(record, 'recc')
     editMemberForm.id = record.id
     editMemberForm.isLeader = record.isLeader
     editMemberForm.workDescription = record.workDescription || ""
