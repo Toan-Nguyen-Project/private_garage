@@ -14,7 +14,7 @@ import {
   materialTransactions,
 } from "../db/schema.js";
 
-import { asc, desc, like, eq, sql } from "drizzle-orm";
+import { asc, desc, like, eq, sql, and } from "drizzle-orm";
 
 /*
 |--------------------------------------------------------------------------
@@ -207,8 +207,6 @@ export async function getRepairDetail(id) {
       quantity: repairMaterials.quantity,
 
       price: repairMaterials.price,
-
-      source: repairMaterials.source,
     })
     .from(repairMaterials)
     .leftJoin(materials, eq(repairMaterials.materialId, materials.id))
@@ -343,45 +341,81 @@ export async function removeRequiredMaterial(id) {
 */
 
 export async function addMaterialUsed(data) {
-  if (!data.materialId) throw new Error("Thiếu vật tư");
-  if (!data.repairOrderId) throw new Error("Thiếu đơn sửa");
-  if (!data.quantity || data.quantity <= 0)
-    throw new Error("Số lượng phải > 0");
+  return db.transaction((tx) => {
+    console.log("bat dau transaction");
 
-  return await db.transaction(async (tx) => {
-    // lấy giá nhập gần nhất
-    const [lastImport] = await tx
-      .select({ price: materialTransactions.price })
-      .from(materialTransactions)
-      .where(eq(materialTransactions.materialId, data.materialId))
-      .orderBy(desc(materialTransactions.createdAt))
-      .limit(1);
+    /* =========================
+       FIND REQUIRED MATERIAL
+    ========================= */
 
-    const price = lastImport?.price ?? 0;
+    const required = tx
+      .select()
+      .from(repairRequiredMaterials)
+      .where(
+        and(
+          eq(repairRequiredMaterials.repairOrderId, data.repairOrderId),
+          eq(repairRequiredMaterials.materialId, data.materialId),
+        ),
+      )
+      .all()[0];
 
-    // thêm vật tư dùng cho repair
-    const [repairMaterial] = await tx
+    if (!required) {
+      throw new Error("Vật tư này chưa được yêu cầu");
+    }
+
+    /* =========================
+       CHECK USED QUANTITY
+    ========================= */
+
+    const usedRows = tx
+      .select()
+      .from(repairMaterials)
+      .where(eq(repairMaterials.requiredMaterialId, required.id))
+      .all();
+
+    const usedTotal = usedRows.reduce((sum, r) => sum + r.quantity, 0);
+
+    if (usedTotal + data.quantity > required.requiredQuantity) {
+      throw new Error("Xuất vượt quá số lượng yêu cầu");
+    }
+
+    /* =========================
+       INSERT USED MATERIAL
+    ========================= */
+
+    const result = tx
       .insert(repairMaterials)
       .values({
         repairOrderId: data.repairOrderId,
         materialId: data.materialId,
+        requiredMaterialId: required.id,
         quantity: data.quantity,
-        price: price,
         issuedBy: data.userId ?? null,
       })
-      .returning();
+      .run();
 
-    // tạo transaction xuất kho
-    await tx.insert(materialTransactions).values({
-      materialId: data.materialId,
-      type: "use",
+    const repairMaterialId = Number(result.lastInsertRowid);
+
+    /* =========================
+       INSERT TRANSACTION
+    ========================= */
+
+    tx.insert(materialTransactions)
+      .values({
+        materialId: data.materialId,
+        type: "used",
+        quantity: data.quantity,
+        repairMaterialId,
+        createdBy: data.userId ?? null,
+      })
+      .run();
+
+    console.log("đã thêm vật tư");
+
+    return {
+      id: repairMaterialId,
       quantity: data.quantity,
-      price: price,
-      repairMaterialId: repairMaterial.id,
-      createdBy: data.userId ?? null,
-    });
-
-    return repairMaterial;
+    };
   });
 }
 

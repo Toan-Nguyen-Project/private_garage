@@ -100,7 +100,7 @@
 
 <script setup>
 
-import { ref, onMounted } from "vue"
+import { ref, onMounted, reactive } from "vue"
 import { useRouter } from "vue-router"
 import { message } from "ant-design-vue"
 import dayjs from "dayjs"
@@ -120,20 +120,13 @@ const vehicles = ref([])
 |--------------------------------------------------------------------------
 */
 
-const form = ref({
-
+const form = reactive({
     vehicleId: null,
-
     repairReason: "",
-
     initialCondition: "",
-
     receivedBy: "",
-
     deliveredBy: "",
-
     startTime: dayjs()
-
 })
 
 /*
@@ -212,13 +205,10 @@ const submitForm = async () => {
     try {
 
         const payload = {
-
-            ...form.value,
-
-            startTime: form.value.startTime
-                ? form.value.startTime.toDate()
+            ...form,
+            startTime: form.startTime
+                ? form.startTime.toDate()
                 : undefined
-
         }
 
         const res = await window.api.repair.createIntake(payload)
@@ -247,21 +237,12 @@ const submitForm = async () => {
 
 const resetForm = () => {
 
-    form.value = {
-
-        vehicleId: null,
-
-        repairReason: "",
-
-        initialCondition: "",
-
-        receivedBy: "",
-
-        deliveredBy: "",
-
-        startTime: dayjs()
-
-    }
+    form.vehicleId = null
+    form.repairReason = ""
+    form.initialCondition = ""
+    form.receivedBy = ""
+    form.deliveredBy = ""
+    form.startTime = dayjs()
 
 }
 

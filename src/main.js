@@ -3,66 +3,6 @@ import path from "node:path";
 import started from "electron-squirrel-startup";
 import { login, getUserById } from "./services/auth";
 import { registerIpcHandlers } from "./ipc";
-// import {
-//   createMaterial,
-//   listMaterials,
-//   getMaterialById,
-//   updateMaterial,
-//   deleteMaterial,
-// } from "./services/material";
-
-// import {
-//   createVehicle,
-//   listVehicles,
-//   getVehicleById,
-//   updateVehicle,
-//   deleteVehicle,
-//   getVehicles,
-// } from "./services/vehicle";
-
-// import {
-//   createVehicleIntake,
-//   listRepairOrders,
-//   completeRepair,
-//   getRepairDetail,
-// } from "./services/repair";
-
-// import {
-//   createUser,
-//   listUsers,
-//   getUserDetail,
-//   updateUser,
-//   deleteUser,
-//   changePassword,
-// } from "./services/user";
-
-// import {
-//   createTeam,
-//   listTeams,
-//   getTeamById,
-//   updateTeam,
-//   deleteTeam,
-// } from "./services/team";
-
-// import {
-//   listTeamMembers,
-//   addTeamMember,
-//   removeTeamMember,
-// } from "./services/team";
-
-// import {
-//   createRepairTask,
-//   updateRepairTask,
-//   deleteRepairTask,
-//   listRepairTasks,
-// } from "./services/repairTask";
-
-// import {
-//   addRepairTaskMaterial,
-//   removeRepairTaskMaterial,
-//   listRepairTaskMaterial,
-//   listRepairTaskMaterialsByRepair,
-// } from "./services/repairTaskMaterial";
 
 // Handle creating/removing shortcuts on Windows when installing/uninstalling.
 if (started) {
@@ -70,10 +10,9 @@ if (started) {
 }
 
 const createWindow = () => {
-  // Create the browser window.
   const mainWindow = new BrowserWindow({
-    width: 800,
-    height: 600,
+    width: 1200,
+    height: 800,
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),
       contextIsolation: true,
@@ -81,7 +20,9 @@ const createWindow = () => {
     },
   });
 
-  // and load the index.html of the app.
+  // mở full màn hình
+  mainWindow.maximize();
+
   if (MAIN_WINDOW_VITE_DEV_SERVER_URL) {
     mainWindow.loadURL(MAIN_WINDOW_VITE_DEV_SERVER_URL);
   } else {
@@ -90,7 +31,6 @@ const createWindow = () => {
     );
   }
 
-  // Open the DevTools.
   mainWindow.webContents.openDevTools();
 };
 

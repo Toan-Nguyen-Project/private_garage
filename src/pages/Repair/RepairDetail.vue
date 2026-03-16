@@ -641,6 +641,8 @@ async function submitAddMaterialUsed() {
             quantity: usedMatForm.quantity,
         })
 
+        console.log('ress', res)
+
         if (!res.ok) throw new Error(res.error)
 
         message.success("Đã xuất vật tư")
