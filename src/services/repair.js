@@ -340,7 +340,7 @@ export async function removeRequiredMaterial(id) {
 |--------------------------------------------------------------------------
 */
 
-export async function addMaterialUsed(data) {
+export function addMaterialUsed(data) {
   return db.transaction((tx) => {
     console.log("bat dau transaction");
 
@@ -357,54 +357,73 @@ export async function addMaterialUsed(data) {
           eq(repairRequiredMaterials.materialId, data.materialId),
         ),
       )
-      .all()[0];
+      .get();
 
     if (!required) {
       throw new Error("Vật tư này chưa được yêu cầu");
     }
 
     /* =========================
-       CHECK USED QUANTITY
+       FIND EXISTING USED
     ========================= */
 
-    const usedRows = tx
+    const existing = tx
       .select()
       .from(repairMaterials)
       .where(eq(repairMaterials.requiredMaterialId, required.id))
-      .all();
+      .get();
 
-    const usedTotal = usedRows.reduce((sum, r) => sum + r.quantity, 0);
+    const currentUsed = existing ? existing.quantity : 0;
 
-    if (usedTotal + data.quantity > required.requiredQuantity) {
+    /* =========================
+       CHECK LIMIT
+    ========================= */
+
+    if (currentUsed + data.quantity > required.requiredQuantity) {
       throw new Error("Xuất vượt quá số lượng yêu cầu");
     }
 
     /* =========================
-       INSERT USED MATERIAL
+       UPSERT USED MATERIAL
     ========================= */
 
-    const result = tx
-      .insert(repairMaterials)
-      .values({
-        repairOrderId: data.repairOrderId,
-        materialId: data.materialId,
-        requiredMaterialId: required.id,
-        quantity: data.quantity,
-        issuedBy: data.userId ?? null,
-      })
-      .run();
+    let repairMaterialId;
 
-    const repairMaterialId = Number(result.lastInsertRowid);
+    if (existing) {
+      // 👉 GỘP quantity
+      tx.update(repairMaterials)
+        .set({
+          quantity: currentUsed + data.quantity,
+        })
+        .where(eq(repairMaterials.id, existing.id))
+        .run();
+
+      repairMaterialId = existing.id;
+    } else {
+      // 👉 TẠO MỚI
+      const result = tx
+        .insert(repairMaterials)
+        .values({
+          repairOrderId: data.repairOrderId,
+          materialId: data.materialId,
+          requiredMaterialId: required.id,
+          quantity: data.quantity,
+          issuedBy: data.userId ?? null,
+        })
+        .run();
+
+      repairMaterialId = Number(result.lastInsertRowid);
+    }
 
     /* =========================
-       INSERT TRANSACTION
+       INSERT TRANSACTION (LOG)
     ========================= */
 
     tx.insert(materialTransactions)
       .values({
         materialId: data.materialId,
         type: "used",
-        quantity: data.quantity,
+        quantity: data.quantity, // luôn log phần mới
         repairMaterialId,
         createdBy: data.userId ?? null,
       })
@@ -414,15 +433,39 @@ export async function addMaterialUsed(data) {
 
     return {
       id: repairMaterialId,
-      quantity: data.quantity,
+      quantity: existing ? currentUsed + data.quantity : data.quantity,
     };
   });
 }
 
-export async function removeUsedMaterial(id) {
-  await db.delete(repairMaterials).where(eq(repairMaterials.id, id));
+export function removeUsedMaterial(id) {
+  return db.transaction((tx) => {
+    // 1. Lấy repair material
+    const rm = tx
+      .select()
+      .from(repairMaterials)
+      .where(eq(repairMaterials.id, id))
+      .get();
 
-  return true;
+    if (!rm) throw new Error("Không tìm thấy vật tư");
+
+    tx.delete(materialTransactions)
+      .where(eq(materialTransactions.repairMaterialId, id))
+      .run();
+
+    tx.insert(materialTransactions)
+      .values({
+        materialId: rm.materialId,
+        type: "adjust",
+        quantity: rm.quantity,
+        source: "rollback delete used material",
+      })
+      .run();
+
+    tx.delete(repairMaterials).where(eq(repairMaterials.id, id)).run();
+
+    return true;
+  });
 }
 
 /*

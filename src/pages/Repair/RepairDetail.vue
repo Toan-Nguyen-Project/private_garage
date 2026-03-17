@@ -11,7 +11,7 @@
 
                 <div class="header-actions">
                     <a-space>
-                        <a-dropdown>
+                        <!-- <a-dropdown>
                             <template #overlay>
                                 <a-menu>
                                     <a-menu-item @click="openAddMember">Thêm thợ</a-menu-item>
@@ -20,7 +20,7 @@
                                 </a-menu>
                             </template>
                             <a-button>Thao tác</a-button>
-                        </a-dropdown>
+                        </a-dropdown> -->
 
                         <a-space>
 
@@ -441,7 +441,7 @@ const requiredMaterialColumns = [
 const usedMaterialColumns = [
     { title: "Vật tư", dataIndex: "name" },
     { title: "Số lượng", dataIndex: "quantity" },
-    { title: "Giá", dataIndex: "price" },
+    // { title: "Giá", dataIndex: "price" },
     { title: "Hành động", key: "action" },
 ]
 
