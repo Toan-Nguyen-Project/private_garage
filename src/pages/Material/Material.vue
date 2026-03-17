@@ -276,4 +276,15 @@ const handleChange = (pag, filters, sort) => {
 onMounted(fetchData);
 </script>
 
-<style scoped></style>
+<style>
+.section-card {
+    margin-bottom: 1rem;
+}
+
+.action-bar {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-end;
+    gap: 1rem;
+}
+</style>

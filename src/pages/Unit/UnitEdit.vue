@@ -81,40 +81,41 @@ onMounted(loadData)
 
 <template>
     <AdminLayout>
+        <h2 class="page-title">
+            SỬA ĐƠN VỊ
+        </h2>
 
-        <div class="container">
+        <a-card title="Chỉnh sửa đơn vị" :loading="loading">
 
-            <a-card title="Chỉnh sửa đơn vị" :loading="loading">
+            <a-form ref="formRef" :model="formState" layout="vertical">
 
-                <a-form ref="formRef" :model="formState" layout="vertical">
+                <a-form-item label="Tên đơn vị" name="name" :rules="[
+                    { required: true, message: 'Vui lòng nhập tên đơn vị' }
+                ]">
+                    <a-input v-model:value="formState.name" />
+                </a-form-item>
 
-                    <a-form-item label="Tên đơn vị" name="name" :rules="[
-                        { required: true, message: 'Vui lòng nhập tên đơn vị' }
-                    ]">
-                        <a-input v-model:value="formState.name" />
-                    </a-form-item>
+                <a-form-item>
 
-                    <a-form-item>
+                    <div class="actions">
 
-                        <div class="actions">
+                        <a-button type="primary" :loading="loading" @click="submit">
+                            Cập nhật
+                        </a-button>
 
-                            <a-button type="primary" :loading="loading" @click="submit">
-                                Cập nhật
-                            </a-button>
+                        <a-button @click="router.back()">
+                            Hủy
+                        </a-button>
 
-                            <a-button @click="router.back()">
-                                Hủy
-                            </a-button>
+                    </div>
 
-                        </div>
+                </a-form-item>
 
-                    </a-form-item>
+            </a-form>
 
-                </a-form>
+        </a-card>
 
-            </a-card>
 
-        </div>
 
     </AdminLayout>
 </template>

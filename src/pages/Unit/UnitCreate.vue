@@ -1,39 +1,36 @@
 <template>
     <AdminLayout>
+        <h2 class="page-title">
+            THÊM ĐƠN VỊ
+        </h2>
 
-        <div class="container">
+        <a-card title="Thông tin đơn vị">
 
-            <h2 class="page-title">
-                Thêm đơn vị
-            </h2>
+            <a-form ref="formRef" :model="formState" layout="vertical" @finish="submit">
 
-            <a-card title="Thông tin đơn vị">
+                <a-form-item label="Tên đơn vị" name="name" :rules="[
+                    { required: true, message: 'Vui lòng nhập tên đơn vị' }
+                ]">
+                    <a-input v-model:value="formState.name" placeholder="VD: Tiểu đoàn 1" />
+                </a-form-item>
 
-                <a-form ref="formRef" :model="formState" layout="vertical" @finish="submit">
+                <div class="action-bar">
 
-                    <a-form-item label="Tên đơn vị" name="name" :rules="[
-                        { required: true, message: 'Vui lòng nhập tên đơn vị' }
-                    ]">
-                        <a-input v-model:value="formState.name" placeholder="VD: Tiểu đoàn 1" />
-                    </a-form-item>
+                    <a-button @click="router.back()">
+                        Hủy
+                    </a-button>
 
-                    <div class="action-bar">
+                    <a-button type="primary" html-type="submit" :loading="loading">
+                        Lưu đơn vị
+                    </a-button>
 
-                        <a-button @click="router.back()">
-                            Hủy
-                        </a-button>
+                </div>
 
-                        <a-button type="primary" html-type="submit" :loading="loading">
-                            Lưu đơn vị
-                        </a-button>
+            </a-form>
 
-                    </div>
+        </a-card>
 
-                </a-form>
 
-            </a-card>
-
-        </div>
 
     </AdminLayout>
 </template>
