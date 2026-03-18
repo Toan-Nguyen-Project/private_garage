@@ -83,15 +83,9 @@ const routes = [
   },
 
   {
-    path: "/users",
+    path: "/change-password",
+    component: () => import("../pages/ChangePassword.vue"),
     meta: { requiresAuth: true },
-    children: [
-      { path: "", component: () => import("../pages/User/User.vue") },
-      {
-        path: "create",
-        component: () => import("../pages/User/UserCreate.vue"),
-      },
-    ],
   },
 
   {

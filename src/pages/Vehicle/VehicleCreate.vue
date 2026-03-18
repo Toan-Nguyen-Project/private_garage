@@ -112,3 +112,16 @@ onMounted(fetchUnits);
         </a-form>
     </AdminLayout>
 </template>
+
+<style scoped>
+.section-card {
+    margin-bottom: 1rem;
+}
+
+.action-bar {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-end;
+    gap: 1rem;
+}
+</style>

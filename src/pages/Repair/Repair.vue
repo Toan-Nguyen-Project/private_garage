@@ -1,78 +1,68 @@
 <template>
     <AdminLayout>
-        <div class="container">
-
-            <!-- HEADER -->
-            <div class="top">
-                <div>
-                    <h1 class="title">Xe Trong Xưởng</h1>
-                    <p class="subtitle">
-                        Danh sách xe đang sửa chữa trong garage
-                    </p>
-                </div>
-
-                <router-link to="/repairs/create">
-                    <a-button type="primary">
-                        + Tiếp nhận xe
-                    </a-button>
-                </router-link>
+        <!-- HEADER -->
+        <div class="top">
+            <div>
+                <h1 class="title">Xe Trong Xưởng</h1>
+                <p class="subtitle">
+                    Danh sách xe đang sửa chữa trong garage
+                </p>
             </div>
 
-            <!-- SEARCH -->
-            <a-card class="mb-16">
-                <a-input-search v-model:value="keyword" placeholder="Tìm theo biển số..." enter-button allow-clear
-                    @search="() => fetchData(true)" />
-            </a-card>
+            <router-link to="/repairs/create">
+                <a-button type="primary">
+                    + Tiếp nhận xe
+                </a-button>
+            </router-link>
+        </div>
 
-            <!-- TABLE -->
-            <a-table :columns="columns" :data-source="tableData" :pagination="{
-                total: total,
-                current: pagination.current,
-                pageSize: pagination.pageSize,
-                showSizeChanger: true,
-            }" :loading="loading" rowKey="id" bordered :scroll="{ x: 1000 }" @change="handleChange">
+        <!-- SEARCH -->
+        <a-card class="mb-16">
+            <a-input-search v-model:value="keyword" placeholder="Tìm theo biển số..." enter-button allow-clear
+                @search="() => fetchData(true)" />
+        </a-card>
 
-                <template #bodyCell="{ column, record }">
+        <!-- TABLE -->
+        <a-table :columns="columns" :data-source="tableData" :pagination="{
+            total: total,
+            current: pagination.current,
+            pageSize: pagination.pageSize,
+            showSizeChanger: true,
+        }" :loading="loading" rowKey="id" bordered :scroll="{ x: 1000 }" @change="handleChange">
 
-                    <!-- STATUS -->
-                    <template v-if="column.key === 'status'">
-                        <a-tag :color="statusColor(record.status)">
-                            {{ statusLabel(record.status) }}
-                        </a-tag>
-                    </template>
+            <template #bodyCell="{ column, record }">
 
-                    <!-- START TIME -->
-                    <template v-if="column.key === 'startTime'">
-                        {{ formatDate(record.startTime) }}
-                    </template>
-
-                    <!-- REPAIR REASON -->
-                    <template v-if="column.key === 'repairReason'">
-                        <a-tag :color="reasonMap[record.repairReason]?.color || 'default'">
-                            {{ reasonMap[record.repairReason]?.text || record.repairReason }}
-                        </a-tag>
-                    </template>
-
-                    <!-- ACTION -->
-                    <template v-if="column.key === 'action'">
-                        <div class="action-wrapper">
-
-                            <a-button type="primary" size="small" @click="goDetail(record.id)">
-                                Xem
-                            </a-button>
-
-                            <a-button size="small" @click="goEdit(record.id)">
-                                Cập nhật
-                            </a-button>
-
-                        </div>
-                    </template>
-
+                <!-- STATUS -->
+                <template v-if="column.key === 'status'">
+                    <a-tag :color="statusColor(record.status)">
+                        {{ statusLabel(record.status) }}
+                    </a-tag>
                 </template>
 
-            </a-table>
+                <!-- START TIME -->
+                <template v-if="column.key === 'startTime'">
+                    {{ formatDate(record.startTime) }}
+                </template>
 
-        </div>
+                <!-- REPAIR REASON -->
+                <template v-if="column.key === 'repairReason'">
+                    <a-tag :color="reasonMap[record.repairReason]?.color || 'default'">
+                        {{ reasonMap[record.repairReason]?.text || record.repairReason }}
+                    </a-tag>
+                </template>
+
+                <!-- ACTION -->
+                <template v-if="column.key === 'action'">
+                    <div class="action-wrapper">
+                        <a-button type="primary" size="small" @click="goDetail(record.id)">
+                            Xem
+                        </a-button>
+                    </div>
+                </template>
+
+            </template>
+
+        </a-table>
     </AdminLayout>
 </template>
 
@@ -279,10 +269,6 @@ onMounted(fetchData)
 </script>
 
 <style scoped>
-.container {
-    padding: 20px;
-}
-
 .top {
     display: flex;
     justify-content: space-between;

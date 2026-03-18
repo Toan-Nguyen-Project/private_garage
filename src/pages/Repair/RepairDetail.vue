@@ -883,10 +883,6 @@ onMounted(fetchDetail)
 </script>
 
 <style scoped>
-.container {
-    padding: 20px;
-}
-
 .header {
     display: flex;
     justify-content: space-between;

@@ -276,7 +276,7 @@ const handleChange = (pag, filters, sort) => {
 onMounted(fetchData);
 </script>
 
-<style>
+<style scoped>
 .section-card {
     margin-bottom: 1rem;
 }

@@ -16,11 +16,27 @@
                     </router-link>
                 </a-menu-item>
 
+                <!-- Đơn vị -->
+                <a-menu-item key="/units">
+                    <router-link to="/units" class="menu-link">
+                        <TagsOutlined />
+                        <span>Đơn vị</span>
+                    </router-link>
+                </a-menu-item>
+
                 <!-- Xe -->
                 <a-menu-item key="/vehicles">
                     <router-link to="/vehicles" class="menu-link">
                         <CarOutlined />
                         <span>Quản lí Xe</span>
+                    </router-link>
+                </a-menu-item>
+
+                <!-- Tổ sửa chữa -->
+                <a-menu-item key="/teams">
+                    <router-link to="/teams" class="menu-link">
+                        <TeamOutlined />
+                        <span>Tổ sửa chữa</span>
                     </router-link>
                 </a-menu-item>
 
@@ -40,29 +56,7 @@
                     </router-link>
                 </a-menu-item>
 
-                <!-- Đơn vị -->
-                <a-menu-item key="/units">
-                    <router-link to="/units" class="menu-link">
-                        <TagsOutlined />
-                        <span>Đơn vị</span>
-                    </router-link>
-                </a-menu-item>
 
-                <!-- Tài khoản -->
-                <a-menu-item key="/users">
-                    <router-link to="/users" class="menu-link">
-                        <UserOutlined />
-                        <span>Tài khoản</span>
-                    </router-link>
-                </a-menu-item>
-
-                <!-- Tổ sửa chữa -->
-                <a-menu-item key="/teams">
-                    <router-link to="/teams" class="menu-link">
-                        <TeamOutlined />
-                        <span>Tổ sửa chữa</span>
-                    </router-link>
-                </a-menu-item>
 
             </a-menu>
         </a-layout-sider>
@@ -85,6 +79,11 @@
                                             <div class="name">Admin</div>
                                             <div class="role">Quản trị viên</div>
                                         </div>
+                                    </a-menu-item>
+
+
+                                    <a-menu-item @click="$router.push('/change-password')">
+                                        Đổi mật khẩu
                                     </a-menu-item>
 
                                     <a-menu-divider />
@@ -135,9 +134,9 @@ const selectedKeys = computed(() => {
     if (route.path.startsWith("/materials")) return ["/materials"];
     if (route.path.startsWith("/dashboard")) return ["/dashboard"];
     if (route.path.startsWith("/vehicles")) return ["/vehicles"];
-    if (route.path.startsWith("/repairs")) return ["/repairs"];
-    if (route.path.startsWith("/users")) return ["/users"];
+    if (route.path.startsWith("/repairs")) return ["/repairs"]
     if (route.path.startsWith("/teams")) return ["/teams"];
+    if (route.path.startsWith("/units")) return ["/units"];
     return [];
 });
 
@@ -249,5 +248,16 @@ function handleLogout() {
     gap: 16px;
     background: #f5f7fa;
     min-height: calc(100vh - 64px);
+}
+
+.section-card {
+    margin-bottom: 1rem;
+}
+
+.action-bar {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-end;
+    gap: 1rem;
 }
 </style>

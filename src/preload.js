@@ -4,16 +4,7 @@ import { contextBridge, ipcRenderer } from "electron";
 contextBridge.exposeInMainWorld("api", {
   login: (data) => ipcRenderer.invoke("auth:login", data),
   getUserById: (id) => ipcRenderer.invoke("auth:getUserById", id),
-  // user: {
-  //   list: (params) => ipcRenderer.invoke("user:list", params),
-  //   create: (data) => ipcRenderer.invoke("user:create", data),
-  //   detail: (id) => ipcRenderer.invoke("user:detail", id),
-  //   update: (id, data) => ipcRenderer.invoke("user:update", id, data),
-  //   delete: (id) => ipcRenderer.invoke("user:delete", id),
-
-  //   changePassword: (id, oldPassword, newPassword) =>
-  //     ipcRenderer.invoke("user:changePassword", id, oldPassword, newPassword),
-  // },
+  changePassword: (data) => ipcRenderer.invoke("auth:change-password", data),
 
   teamMember: {
     list: (params) => ipcRenderer.invoke("teamMember:list", params),

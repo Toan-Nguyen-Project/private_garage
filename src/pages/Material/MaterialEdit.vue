@@ -84,61 +84,63 @@ onMounted(loadData);
 
 <template>
     <AdminLayout>
-        <div class="container">
+        <h2 class="page-title">
+            CHỈNH SỬA VẬT TƯ
+        </h2>
+        <a-form ref="formRef" :model="formState" layout="vertical" @finish="submit">
+            <a-card title="Chỉnh sửa vật tư" :loading="loading" class="section-card">
 
-            <a-card title="Chỉnh sửa vật tư" :loading="loading">
-
-                <a-form ref="formRef" :model="formState" layout="vertical" @finish="submit">
-
-                    <a-form-item label="Tên vật tư" name="name" :rules="[
-                        { required: true, message: 'Vui lòng nhập tên vật tư' }
-                    ]">
-                        <a-input v-model:value="formState.name" placeholder="Ví dụ: Dầu máy Castrol" />
-                    </a-form-item>
-
-
-                    <a-form-item label="Đơn vị" name="unit" :rules="[
-                        { required: true, message: 'Vui lòng nhập đơn vị' }
-                    ]">
-                        <a-input v-model:value="formState.unit" placeholder="Ví dụ: chai, cái, bộ..." />
-                    </a-form-item>
+                <a-form-item label="Tên vật tư" name="name" :rules="[
+                    { required: true, message: 'Vui lòng nhập tên vật tư' }
+                ]">
+                    <a-input v-model:value="formState.name" placeholder="Ví dụ: Dầu máy Castrol" />
+                </a-form-item>
 
 
-                    <a-form-item label="Tồn kho tối thiểu" name="minStock" :rules="[
-                        { type: 'number', min: 0, message: 'Không được nhỏ hơn 0' }
-                    ]">
-                        <a-input-number v-model:value="formState.minStock" :min="0" style="width:100%" />
-                    </a-form-item>
+                <a-form-item label="Đơn vị" name="unit" :rules="[
+                    { required: true, message: 'Vui lòng nhập đơn vị' }
+                ]">
+                    <a-input v-model:value="formState.unit" placeholder="Ví dụ: chai, cái, bộ..." />
+                </a-form-item>
 
 
-                    <a-form-item label="Tồn kho hiện tại">
-                        <a-tag :color="materialStock <= formState.minStock ? 'red' : 'blue'">
-                            {{ materialStock }}
-                        </a-tag>
-                    </a-form-item>
+                <a-form-item label="Tồn kho tối thiểu" name="minStock" :rules="[
+                    { type: 'number', min: 0, message: 'Không được nhỏ hơn 0' }
+                ]">
+                    <a-input-number v-model:value="formState.minStock" :min="0" style="width:100%" />
+                </a-form-item>
 
-                    <a-form-item>
 
-                        <div class="actions">
-
-                            <a-button type="primary" html-type="submit" :loading="loading">
-                                Cập nhật
-                            </a-button>
-
-                            <a-button @click="router.back()">
-                                Hủy
-                            </a-button>
-
-                        </div>
-
-                    </a-form-item>
-
-                </a-form>
+                <a-form-item label="Tồn kho hiện tại">
+                    <a-tag :color="materialStock <= formState.minStock ? 'red' : 'blue'">
+                        {{ materialStock }}
+                    </a-tag>
+                </a-form-item>
 
             </a-card>
+            <div class="action-bar">
+                <a-button @click="router.back()">
+                    Hủy
+                </a-button>
 
-        </div>
+                <a-button type="primary" html-type="submit" :loading="loading">
+                    Cập nhật
+                </a-button>
+            </div>
+        </a-form>
     </AdminLayout>
 </template>
 
-<style scoped></style>
+
+<style scoped>
+.section-card {
+    margin-bottom: 1rem;
+}
+
+.action-bar {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-end;
+    gap: 1rem;
+}
+</style>

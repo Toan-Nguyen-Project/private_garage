@@ -1,67 +1,64 @@
 <template>
     <AdminLayout>
-        <div class="container">
-
-            <!-- HEADER -->
-            <div class="top">
-                <div>
-                    <h1 class="title">Đơn vị</h1>
-                    <p class="subtitle">
-                        Danh sách đơn vị quản lý xe
-                    </p>
-                </div>
-
-                <router-link to="/units/create">
-                    <a-button type="primary">
-                        + Thêm đơn vị
-                    </a-button>
-                </router-link>
+        <!-- HEADER -->
+        <div class="top">
+            <div>
+                <h1 class="title">Đơn vị</h1>
+                <p class="subtitle">
+                    Danh sách đơn vị quản lý xe
+                </p>
             </div>
 
-            <!-- SEARCH -->
-            <a-card class="mb-16">
-                <a-input-search v-model:value="keyword" placeholder="Tìm đơn vị..." enter-button allow-clear
-                    @search="fetchData" />
-            </a-card>
+            <router-link to="/units/create">
+                <a-button type="primary">
+                    + Thêm đơn vị
+                </a-button>
+            </router-link>
+        </div>
 
-            <!-- TABLE -->
-            <a-table :columns="columns" :data-source="tableData" :pagination="{
-                total: total,
-                current: pagination.current,
-                pageSize: pagination.pageSize,
-                showSizeChanger: true
-            }" :loading="loading" rowKey="id" bordered @change="handleChange">
+        <!-- SEARCH -->
+        <a-card class="mb-16">
+            <a-input-search v-model:value="keyword" placeholder="Tìm đơn vị..." enter-button allow-clear
+                @search="fetchData" />
+        </a-card>
 
-                <template #bodyCell="{ column, record }">
+        <!-- TABLE -->
+        <a-table :columns="columns" :data-source="tableData" :pagination="{
+            total: total,
+            current: pagination.current,
+            pageSize: pagination.pageSize,
+            showSizeChanger: true
+        }" :loading="loading" rowKey="id" bordered @change="handleChange">
 
-                    <!-- CREATED -->
-                    <template v-if="column.key === 'createdAt'">
-                        {{ formatDate(record.createdAt) }}
-                    </template>
+            <template #bodyCell="{ column, record }">
 
-                    <!-- ACTION -->
-                    <template v-if="column.key === 'action'">
-                        <div class="action-wrapper">
-
-                            <a-button size="small" @click="goEdit(record.id)">
-                                Sửa
-                            </a-button>
-
-                            <a-popconfirm title="Xóa đơn vị?" ok-text="Xóa" cancel-text="Hủy"
-                                @confirm="deleteUnit(record.id)">
-                                <a-button danger size="small">
-                                    Xóa
-                                </a-button>
-                            </a-popconfirm>
-
-                        </div>
-                    </template>
-
+                <!-- CREATED -->
+                <template v-if="column.key === 'createdAt'">
+                    {{ formatDate(record.createdAt) }}
                 </template>
 
-            </a-table>
+                <!-- ACTION -->
+                <template v-if="column.key === 'action'">
+                    <div class="action-wrapper">
 
-        </div>
+                        <a-button type="primary" size="small" @click="goEdit(record.id)">
+                            Sửa
+                        </a-button>
+
+                        <a-popconfirm title="Xóa đơn vị?" ok-text="Xóa" cancel-text="Hủy"
+                            @confirm="deleteUnit(record.id)">
+                            <a-button danger size="small">
+                                Xóa
+                            </a-button>
+                        </a-popconfirm>
+
+                    </div>
+                </template>
+
+            </template>
+
+        </a-table>
+
     </AdminLayout>
 </template>
 
@@ -178,10 +175,6 @@ onMounted(fetchData)
 </script>
 
 <style scoped>
-.container {
-    padding: 16px;
-}
-
 .top {
     display: flex;
     justify-content: space-between;

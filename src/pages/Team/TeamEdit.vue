@@ -109,12 +109,12 @@ onMounted(fetchMember)
 
             <div class="action-bar">
 
-                <a-button @click="router.push('/team-members')">
+                <a-button @click="router.push('/teams')">
                     HUỶ
                 </a-button>
 
                 <a-button type="primary" html-type="submit" :loading="loading">
-                    LƯU THAY ĐỔI
+                    CẬP NHẬT
                 </a-button>
 
             </div>
@@ -125,4 +125,15 @@ onMounted(fetchMember)
 
 </template>
 
-<style scoped></style>
+<style scoped>
+.section-card {
+    margin-bottom: 1rem;
+}
+
+.action-bar {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-end;
+    gap: 1rem;
+}
+</style>

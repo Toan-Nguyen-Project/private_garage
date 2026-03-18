@@ -85,9 +85,8 @@ onMounted(loadData)
             SỬA ĐƠN VỊ
         </h2>
 
-        <a-card title="Chỉnh sửa đơn vị" :loading="loading">
-
-            <a-form ref="formRef" :model="formState" layout="vertical">
+        <a-form ref="formRef" :model="formState" layout="vertical">
+            <a-card title="Chỉnh sửa đơn vị" :loading="loading" class="section-card">
 
                 <a-form-item label="Tên đơn vị" name="name" :rules="[
                     { required: true, message: 'Vui lòng nhập tên đơn vị' }
@@ -95,38 +94,30 @@ onMounted(loadData)
                     <a-input v-model:value="formState.name" />
                 </a-form-item>
 
-                <a-form-item>
+            </a-card>
+            <div class="action-bar">
+                <a-button @click="router.back()">
+                    Hủy
+                </a-button>
+                <a-button type="primary" :loading="loading" @click="submit">
+                    Cập nhật
+                </a-button>
 
-                    <div class="actions">
-
-                        <a-button type="primary" :loading="loading" @click="submit">
-                            Cập nhật
-                        </a-button>
-
-                        <a-button @click="router.back()">
-                            Hủy
-                        </a-button>
-
-                    </div>
-
-                </a-form-item>
-
-            </a-form>
-
-        </a-card>
-
-
+            </div>
+        </a-form>
 
     </AdminLayout>
 </template>
 
 <style scoped>
-.container {
-    max-width: 700px;
+.section-card {
+    margin-bottom: 1rem;
 }
 
-.actions {
+.action-bar {
     display: flex;
-    gap: 10px;
+    flex-direction: row;
+    justify-content: flex-end;
+    gap: 1rem;
 }
 </style>

@@ -1,98 +1,95 @@
 <template>
     <AdminLayout>
-        <div class="container">
+        <!-- HEADER -->
+        <div class="header">
+            <h2 class="page-title">
+                TIẾP NHẬN XE
+            </h2>
 
-            <!-- HEADER -->
-            <div class="header">
-                <div>
-                    <h1>Tiếp nhận xe sửa chữa</h1>
-                    <p class="subtitle">Tạo phiếu sửa chữa mới</p>
-                </div>
+            <a-button type="dashed" @click="openCreateVehicle">
+                + Thêm xe mới
+            </a-button>
+        </div>
 
-                <a-button type="dashed" @click="openCreateVehicle">
-                    + Thêm xe mới
-                </a-button>
-            </div>
+        <a-card title="Thông tin tiếp nhận" class="section-card">
 
-            <a-card>
+            <a-form layout="vertical" :model="form" @finish="submitForm">
+                <a-row :gutter="16">
+                    <!-- VEHICLE -->
+                    <a-col :span="12">
+                        <a-form-item label="Xe" name="vehicleId" :rules="[
+                            { required: true, message: 'Chọn xe', trigger: 'change' }
+                        ]">
+                            <a-select v-model:value="form.vehicleId" show-search placeholder="Chọn xe"
+                                :filter-option="false" :loading="vehicleLoading" @search="debouncedSearch">
+                                <a-select-option v-for="v in vehicles" :key="v.id" :value="v.id">
+                                    {{ v.licensePlate }} - {{ v.vehicleType }}
+                                </a-select-option>
+                            </a-select>
+                        </a-form-item>
+                    </a-col>
 
-                <a-form layout="vertical" :model="form" @finish="submitForm">
-                    <a-row :gutter="16">
-                        <!-- VEHICLE -->
-                        <a-col :span="12">
-                            <a-form-item label="Xe" name="vehicleId" :rules="[
-                                { required: true, message: 'Chọn xe', trigger: 'change' }
-                            ]">
-                                <a-select v-model:value="form.vehicleId" show-search placeholder="Chọn xe"
-                                    :filter-option="false" :loading="vehicleLoading" @search="debouncedSearch">
-                                    <a-select-option v-for="v in vehicles" :key="v.id" :value="v.id">
-                                        {{ v.licensePlate }} - {{ v.vehicleType }}
-                                    </a-select-option>
-                                </a-select>
-                            </a-form-item>
-                        </a-col>
+                    <!-- RECEIVED BY -->
+                    <a-col :span="12">
+                        <a-form-item label="Người nhận xe" name="receivedBy"
+                            :rules="[{ required: true, message: 'Nhập người nhận xe' }]">
+                            <a-input v-model:value="form.receivedBy" placeholder="Nhập tên người nhận" />
+                        </a-form-item>
 
-                        <!-- RECEIVED BY -->
-                        <a-col :span="12">
-                            <a-form-item label="Người nhận xe" name="receivedBy"
-                                :rules="[{ required: true, message: 'Nhập người nhận xe' }]">
-                                <a-input v-model:value="form.receivedBy" placeholder="Nhập tên người nhận" />
-                            </a-form-item>
+                    </a-col>
 
-                        </a-col>
+                    <a-col :span="12">
+                        <a-form-item label="Người giao xe" name="deliveredBy"
+                            :rules="[{ required: true, message: 'Nhập người giao xe' }]">
+                            <a-input v-model:value="form.deliveredBy" placeholder="Nhập tên người giao" />
+                        </a-form-item>
+                    </a-col>
 
-                        <a-col :span="12">
-                            <a-form-item label="Người giao xe" name="deliveredBy"
-                                :rules="[{ required: true, message: 'Nhập người giao xe' }]">
-                                <a-input v-model:value="form.deliveredBy" placeholder="Nhập tên người giao" />
-                            </a-form-item>
-                        </a-col>
+                    <!-- START TIME -->
+                    <a-col :span="12">
+                        <a-form-item label="Thời gian tiếp nhận">
+                            <a-date-picker v-model:value="form.startTime" show-time style="width:100%" />
+                        </a-form-item>
 
-                        <!-- START TIME -->
-                        <a-col :span="12">
-                            <a-form-item label="Thời gian tiếp nhận">
-                                <a-date-picker v-model:value="form.startTime" show-time style="width:100%" />
-                            </a-form-item>
+                    </a-col>
 
-                        </a-col>
+                </a-row>
 
-                    </a-row>
+                <!-- REPAIR REASON -->
+                <a-form-item label="Lý do" name="repairReason" :rules="[
+                    { required: true, message: 'Chọn lý do', trigger: 'change' }
+                ]">
+                    <a-radio-group v-model:value="form.repairReason">
+                        <a-radio value="repair">Sửa chữa</a-radio>
+                        <a-radio value="maintenance">Bảo dưỡng định kỳ</a-radio>
+                        <a-radio value="emergency">Đột xuất</a-radio>
+                    </a-radio-group>
+                </a-form-item>
 
-                    <!-- REPAIR REASON -->
-                    <a-form-item label="Lý do" name="repairReason" :rules="[
-                        { required: true, message: 'Chọn lý do', trigger: 'change' }
-                    ]">
-                        <a-radio-group v-model:value="form.repairReason">
-                            <a-radio value="repair">Sửa chữa</a-radio>
-                            <a-radio value="maintenance">Bảo dưỡng định kỳ</a-radio>
-                            <a-radio value="emergency">Đột xuất</a-radio>
-                        </a-radio-group>
-                    </a-form-item>
+                <!-- INITIAL CONDITION -->
+                <a-form-item label="Tình trạng ban đầu">
 
-                    <!-- INITIAL CONDITION -->
-                    <a-form-item label="Tình trạng ban đầu">
+                    <a-textarea v-model:value="form.initialCondition" :rows="3"
+                        placeholder="Mô tả tình trạng xe khi vào xưởng" />
 
-                        <a-textarea v-model:value="form.initialCondition" :rows="3"
-                            placeholder="Mô tả tình trạng xe khi vào xưởng" />
+                </a-form-item>
 
-                    </a-form-item>
+                <!-- BUTTON -->
 
-                    <!-- BUTTON -->
-                    <div class="actions">
 
-                        <a-button type="primary" html-type="submit" :loading="loading">
-                            Tạo phiếu sửa
-                        </a-button>
+            </a-form>
 
-                        <a-button @click="resetForm">
-                            Làm lại
-                        </a-button>
+        </a-card>
 
-                    </div>
+        <div class="action-bar">
 
-                </a-form>
+            <a-button @click="resetForm">
+                Làm lại
+            </a-button>
 
-            </a-card>
+            <a-button type="primary" html-type="submit" :loading="loading">
+                Tạo phiếu sửa
+            </a-button>
 
         </div>
     </AdminLayout>
@@ -261,11 +258,6 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.container {
-    padding: 24px;
-    max-width: 900px;
-}
-
 .header {
     display: flex;
     justify-content: space-between;
@@ -276,9 +268,14 @@ onMounted(() => {
     color: #888;
 }
 
-.actions {
-    margin-top: 10px;
+.section-card {
+    margin-bottom: 1rem;
+}
+
+.action-bar {
     display: flex;
-    gap: 10px;
+    flex-direction: row;
+    justify-content: flex-end;
+    gap: 1rem;
 }
 </style>
