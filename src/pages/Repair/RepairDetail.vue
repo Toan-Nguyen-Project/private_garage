@@ -19,8 +19,8 @@
                                     <a-menu-item @click="openAddMaterialUsed">Xuất vật tư (đã dùng)</a-menu-item>
                                 </a-menu>
                             </template>
-                            <a-button>Thao tác</a-button>
-                        </a-dropdown> -->
+<a-button>Thao tác</a-button>
+</a-dropdown> -->
 
                         <a-space>
 
@@ -155,19 +155,20 @@
 
                             <!-- STATUS -->
                             <template v-if="column.dataIndex === 'status'">
-                                <a-select size="small" v-model:value="record.status" style="width:120px"
-                                    @change="changeRequiredStatus(record.id, $event)">
+                                <a-select size="small" style="width:120px" :value="record.status"
+                                    @change="(val) => changeRequiredStatus(record, val)">
                                     <a-select-option value="waiting">Chờ kho</a-select-option>
                                     <a-select-option value="approved">Đã duyệt</a-select-option>
-                                    <a-select-option value="issued">Đã cấp</a-select-option>
+                                    <a-select-option value="issued" disabled>Đã cấp</a-select-option>
+                                    <a-select-option value="cancelled">Đã Hủy</a-select-option>
                                 </a-select>
                             </template>
 
                             <!-- ACTION -->
                             <template v-else-if="column.key === 'action'">
-                                <a-popconfirm title="Xóa yêu cầu?" ok-text="Xóa" cancel-text="Hủy"
+                                <a-popconfirm title="Hủy yêu cầu?" ok-text="Xóa" cancel-text="Hủy"
                                     @confirm="removeRequiredMaterial(record.id)">
-                                    <a-button danger size="small">Xóa</a-button>
+                                    <a-button danger size="small">Hủy</a-button>
                                 </a-popconfirm>
                             </template>
 
@@ -292,12 +293,12 @@
             <a-modal v-model:open="addUsedMatModal" title="Xuất vật tư (đã dùng)" @ok="submitAddMaterialUsed"
                 :confirm-loading="submitting">
                 <a-form ref="usedMatFormRef" :model="usedMatForm" layout="vertical">
-                    <a-form-item label="Vật tư" name="materialId" :rules="[
+                    <a-form-item label="Vật tư" name="requiredMaterialId" :rules="[
                         { required: true, message: 'Chọn vật tư' }
                     ]">
-                        <a-select v-model:value="usedMatForm.materialId">
-                            <a-select-option v-for="m in materialsList" :key="m.id" :value="m.id">
-                                {{ m.name }}
+                        <a-select v-model:value="usedMatForm.requiredMaterialId">
+                            <a-select-option v-for="m in repair.requiredMaterials" :key="m.id" :value="m.id">
+                                {{ m.name }} (còn {{ m.requiredQuantity - (m.usedQuantity || 0) }})
                             </a-select-option>
                         </a-select>
                     </a-form-item>
@@ -394,10 +395,8 @@ const reqMatForm = reactive({
 })
 
 const usedMatForm = reactive({
-    materialId: null,
+    requiredMaterialId: null,
     quantity: 1,
-    price: 0,
-    source: "",
 })
 
 const editMemberForm = reactive({
@@ -562,27 +561,23 @@ async function submitAddMember() {
 
 /* REQUIRED MATERIAL */
 
-async function changeRequiredStatus(id, status) {
+async function changeRequiredStatus(record, newStatus) {
 
     try {
-
         const res = await window.api.repair.updateRequiredMaterialStatus({
-            id,
-            status
-        })
+            id: record.id,
+            status: newStatus
+        });
 
-        if (!res.ok) throw new Error(res.error)
+        if (!res.ok) throw new Error(res.error);
 
-        message.success("Cập nhật trạng thái")
+        // ✔ chỉ update khi success
+        record.status = newStatus;
 
-        await fetchDetail()
+        message.success("Cập nhật trạng thái");
 
-    }
-
-    catch (err) {
-
-        message.error(err.message)
-
+    } catch (err) {
+        message.error(err.message);
     }
 }
 
@@ -594,7 +589,7 @@ async function removeRequiredMaterial(id) {
 
         if (!res.ok) throw new Error(res.error)
 
-        message.success("Đã xóa")
+        message.success("Đã hủy")
 
         await fetchDetail()
 
@@ -612,10 +607,9 @@ async function removeRequiredMaterial(id) {
 
 function openAddMaterialUsed() {
 
-    usedMatForm.materialId = null
+    usedMatForm.requiredMaterialId = null
     usedMatForm.quantity = 1
-    usedMatForm.price = 0
-    usedMatForm.source = ""
+
 
     addUsedMatModal.value = true
 }
@@ -636,8 +630,7 @@ async function submitAddMaterialUsed() {
     try {
 
         const res = await window.api.repair.addMaterialUsed({
-            repairOrderId: repair.value.id,
-            materialId: usedMatForm.materialId,
+            requiredMaterialId: usedMatForm.requiredMaterialId,
             quantity: usedMatForm.quantity,
         })
 

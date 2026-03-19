@@ -265,7 +265,7 @@ export const materialTransactions = sqliteTable("material_transactions", {
     .references(() => materials.id),
 
   type: text("type").notNull(),
-  // import | used | adjust
+  // import | used | adjust | rollback
 
   quantity: integer("quantity").notNull(),
 

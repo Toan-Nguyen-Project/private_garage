@@ -10,10 +10,8 @@
                 + Thêm xe mới
             </a-button>
         </div>
-
-        <a-card title="Thông tin tiếp nhận" class="section-card">
-
-            <a-form layout="vertical" :model="form" @finish="submitForm">
+        <a-form layout="vertical" :model="form" @finish="submitForm">
+            <a-card title="Thông tin tiếp nhận" class="section-card">
                 <a-row :gutter="16">
                     <!-- VEHICLE -->
                     <a-col :span="12">
@@ -77,21 +75,20 @@
                 <!-- BUTTON -->
 
 
-            </a-form>
 
-        </a-card>
 
-        <div class="action-bar">
+            </a-card>
+            <div class="action-bar">
 
-            <a-button @click="resetForm">
-                Làm lại
-            </a-button>
+                <a-button @click="resetForm">
+                    Làm lại
+                </a-button>
 
-            <a-button type="primary" html-type="submit" :loading="loading">
-                Tạo phiếu sửa
-            </a-button>
-
-        </div>
+                <a-button type="primary" html-type="submit" :loading="loading">
+                    Tạo phiếu sửa
+                </a-button>
+            </div>
+        </a-form>
     </AdminLayout>
 </template>
 
