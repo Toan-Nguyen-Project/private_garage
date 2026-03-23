@@ -3,85 +3,66 @@ import fs from "fs";
 import path from "path";
 import Database from "better-sqlite3";
 import { drizzle } from "drizzle-orm/better-sqlite3";
-
 import * as schema from "./schema.js";
 import "./relations.js";
 
-/* =========================
-   DETECT ELECTRON SAFE
-========================= */
-
+let db = null;
 let app = null;
 let isElectron = false;
-
-try {
-  const electron = await import("electron");
-
-  if (electron?.app) {
-    app = electron.app;
-    isElectron = true;
-  }
-} catch {
-  // chạy bằng node (seed) → bỏ qua
-}
-
-/* =========================
-   ENV
-========================= */
-
-const isDev = isElectron && app ? !app.isPackaged : true;
-
-/* =========================
-   DB PATH
-========================= */
-
+let isDev = true;
 let dbFolder;
+let dbPath;
 
-if (isElectron && app) {
-  // chạy trong electron
-  dbFolder = isDev
-    ? path.join(process.cwd(), "data") // dev
-    : process.resourcesPath; // build exe
-} else {
-  // chạy bằng node (seed, test)
-  dbFolder = path.join(process.cwd(), "data");
+function detectElectron() {
+  try {
+    const electron = require("electron");
+    if (electron?.app) {
+      app = electron.app;
+      isElectron = true;
+      isDev = !app.isPackaged;
+    }
+  } catch {}
 }
 
-// tạo folder nếu chưa có
-if (!fs.existsSync(dbFolder)) {
-  fs.mkdirSync(dbFolder, { recursive: true });
+function setDBPath() {
+  if (isElectron && app) {
+    dbFolder = isDev
+      ? path.join(process.cwd(), "data")
+      : path.join(process.resourcesPath, "data");
+  } else {
+    dbFolder = path.join(process.cwd(), "data");
+  }
+  if (!fs.existsSync(dbFolder)) fs.mkdirSync(dbFolder, { recursive: true });
+  dbPath = path.join(dbFolder, "app.db");
 }
 
-// đường dẫn DB
-const dbPath = path.join(dbFolder, "app.db");
+function initDB() {
+  if (db) return db;
 
-/* =========================
-   DEBUG
-========================= */
+  detectElectron();
+  setDBPath();
 
-console.log("========== DB INFO ==========");
-console.log("MODE:", isElectron ? "ELECTRON" : "NODE");
-console.log("DEV:", isDev);
-console.log("DB PATH:", dbPath);
-console.log("EXISTS:", fs.existsSync(dbPath));
+  const sqlite = new Database(dbPath);
+  sqlite.pragma("journal_mode = WAL");
+  db = drizzle(sqlite, { schema });
 
-if (fs.existsSync(dbPath)) {
-  console.log("SIZE:", fs.statSync(dbPath).size);
+  if (isDev) {
+    console.log("========== DB INFO ==========");
+    console.log("MODE:", isElectron ? "ELECTRON" : "NODE");
+    console.log("DEV:", isDev);
+    console.log("DB PATH:", dbPath);
+    console.log("EXISTS:", fs.existsSync(dbPath));
+    if (fs.existsSync(dbPath)) {
+      console.log("SIZE:", fs.statSync(dbPath).size);
+    }
+  }
+
+  return db;
 }
 
-/* =========================
-   INIT DB
-========================= */
+// ⚡ Default export
+const defaultDB = initDB();
+export default defaultDB;
 
-const sqlite = new Database(dbPath);
-
-// ⚡ performance tweak (optional nhưng nên có)
-sqlite.pragma("journal_mode = WAL");
-
-/* =========================
-   DRIZZLE
-========================= */
-
-const db = drizzle(sqlite, { schema });
-
-export default db;
+// Optional: cũng export hàm getDB nếu muốn lazy
+export { initDB as getDB };

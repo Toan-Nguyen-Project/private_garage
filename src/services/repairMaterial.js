@@ -2,25 +2,21 @@ import db from "../db/db.js";
 import { repairMaterials } from "../db/schema.js";
 import { eq } from "drizzle-orm";
 
-export async function addRepairMaterials(repairOrderId, materials) {
-  if (!Array.isArray(materials)) {
-    throw new Error("Danh sách vật tư không hợp lệ");
-  }
-
-  const values = materials.map((m) => {
-    if (!m.name || !m.quantity || m.quantity <= 0) {
-      throw new Error("Vật tư không hợp lệ");
-    }
-
-    return {
-      repairOrderId,
-      name: m.name,
-      quantity: m.quantity,
-      note: m.note ?? null,
-    };
+export async function addRepairMaterials(repairOrderId, payload) {
+  const result = db.transaction((tx) => {
+    const [material] = tx
+      .insert(repairMaterials)
+      .values({
+        repairOrderId,
+        name: payload.name,
+        quantity: payload.quantity,
+        note: payload.note || null,
+      })
+      .returning(); // trả về object mới thêm
+    return material;
   });
 
-  return await db.insert(repairMaterials).values(values);
+  return result;
 }
 
 export async function getMaterialsByRepairOrder(repairOrderId) {

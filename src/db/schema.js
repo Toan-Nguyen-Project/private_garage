@@ -106,7 +106,6 @@ export const repairOrders = sqliteTable("repair_orders", {
   ),
 });
 
-
 /* =========================
    REPAIR TEAM MEMBERS
 ========================= */
@@ -138,12 +137,6 @@ export const repairTeamAssignments = sqliteTable("repair_team_assignments", {
   isLeader: integer("is_leader", { mode: "boolean" }).default(false),
 
   workDescription: text("work_description"),
-
-  workStart: integer("work_start", { mode: "timestamp" }),
-
-  workEnd: integer("work_end", { mode: "timestamp" }),
-
-  technicalNote: text("technical_note"),
 });
 
 export const repairMaterials = sqliteTable("repair_materials", {

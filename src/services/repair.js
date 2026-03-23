@@ -156,11 +156,6 @@ export async function getRepairDetail(id) {
       isLeader: repairTeamAssignments.isLeader,
 
       workDescription: repairTeamAssignments.workDescription,
-
-      workStart: repairTeamAssignments.workStart,
-      workEnd: repairTeamAssignments.workEnd,
-
-      technicalNote: repairTeamAssignments.technicalNote,
     })
     .from(repairTeamAssignments)
     .leftJoin(
@@ -181,8 +176,8 @@ export async function getRepairDetail(id) {
 
   return {
     ...repair,
-    teamMembers,
-    materials,
+    teamMembers: teamMembers || [],
+    materials: materials || [],
   };
 }
 
@@ -199,23 +194,21 @@ export async function listTeamMembers() {
     .orderBy(asc(repairTeamMembers.name));
 }
 
-export async function assignTeamMember(data) {
-  return db.transaction(async (tx) => {
+export function assignTeamMember(data) {
+  return db.transaction((tx) => {
     if (data.isLeader) {
-      await tx
-        .update(repairTeamAssignments)
+      tx.update(repairTeamAssignments)
         .set({ isLeader: false })
         .where(eq(repairTeamAssignments.repairOrderId, data.repairOrderId));
     }
 
-    const [result] = await tx
+    const [result] = tx
       .insert(repairTeamAssignments)
       .values({
         repairOrderId: data.repairOrderId,
         memberId: data.memberId,
         isLeader: data.isLeader || false,
         workDescription: data.workDescription,
-        workStart: data.workStart ? new Date(data.workStart) : null,
       })
       .returning();
 
@@ -231,28 +224,24 @@ export async function removeTeamMember(id) {
   return true;
 }
 
-export async function updateMember(data) {
-  return db.transaction(async (tx) => {
+export function updateMember(data) {
+  return db.transaction((tx) => {
     if (data.isLeader) {
-      await tx
-        .update(repairTeamAssignments)
+      tx.update(repairTeamAssignments)
         .set({ isLeader: false })
         .where(
           and(
             eq(repairTeamAssignments.repairOrderId, data.repairOrderId),
-            // tránh reset chính nó
             sql`${repairTeamAssignments.id} != ${data.id}`,
           ),
         );
     }
 
-    const [result] = await tx
+    const [result] = tx
       .update(repairTeamAssignments)
       .set({
         isLeader: data.isLeader ?? false,
         workDescription: data.workDescription ?? null,
-        workStart: data.workStart ? new Date(data.workStart) : null,
-        workEnd: data.workEnd ? new Date(data.workEnd) : null,
         technicalNote: data.technicalNote ?? null,
       })
       .where(eq(repairTeamAssignments.id, data.id))

@@ -198,7 +198,7 @@ const submitForm = async () => {
                 : undefined
         }
 
-        const res = await window.api.repair.createIntake(payload)
+        const res = await window.api.repair.create(payload)
 
         if (!res.ok) throw new Error(res.error)
 
