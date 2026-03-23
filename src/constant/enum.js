@@ -6,11 +6,11 @@ export const REPAIR_REASON_LABELS = {
 
 export const REPAIR_STATUS_LABELS = {
   pending: "Mới tiếp nhận",
-  assigned: "Đã phân công",
-  repairing: "Đang sửa",
-  waiting_parts: "Chờ phụ tùng",
-  completed: "Sửa xong",
-  returned: "Trả xe",
+  waiting_parts: "Chờ vật tư",
+  repairing: "Đang sửa chửa",
+  maintenancing: "Đang bảo dưỡng",
+  completed: "Hoàn thành",
+  returned: "Bàn giao",
 };
 
 export const reasonMap = {

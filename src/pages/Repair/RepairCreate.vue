@@ -37,32 +37,25 @@
                     </a-col>
 
                     <a-col :span="12">
-                        <a-form-item label="Người giao xe" name="deliveredBy"
-                            :rules="[{ required: true, message: 'Nhập người giao xe' }]">
-                            <a-input v-model:value="form.deliveredBy" placeholder="Nhập tên người giao" />
-                        </a-form-item>
-                    </a-col>
-
-                    <!-- START TIME -->
-                    <a-col :span="12">
-                        <a-form-item label="Thời gian tiếp nhận">
+                        <a-form-item label="Thời gian vào">
                             <a-date-picker v-model:value="form.startTime" show-time style="width:100%" />
                         </a-form-item>
-
                     </a-col>
 
+                    <a-col :span="12">
+                        <!-- REPAIR REASON -->
+                        <a-form-item label="Lý do" name="repairReason" :rules="[
+                            { required: true, message: 'Chọn lý do', trigger: 'change' }
+                        ]">
+                            <a-radio-group v-model:value="form.repairReason">
+                                <a-radio value="repair">Sửa chữa</a-radio>
+                                <a-radio value="maintenance">Bảo dưỡng</a-radio>
+                            </a-radio-group>
+                        </a-form-item>
+                    </a-col>
                 </a-row>
 
-                <!-- REPAIR REASON -->
-                <a-form-item label="Lý do" name="repairReason" :rules="[
-                    { required: true, message: 'Chọn lý do', trigger: 'change' }
-                ]">
-                    <a-radio-group v-model:value="form.repairReason">
-                        <a-radio value="repair">Sửa chữa</a-radio>
-                        <a-radio value="maintenance">Bảo dưỡng định kỳ</a-radio>
-                        <a-radio value="emergency">Đột xuất</a-radio>
-                    </a-radio-group>
-                </a-form-item>
+
 
                 <!-- INITIAL CONDITION -->
                 <a-form-item label="Tình trạng ban đầu">

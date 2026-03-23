@@ -3,40 +3,85 @@ import fs from "fs";
 import path from "path";
 import Database from "better-sqlite3";
 import { drizzle } from "drizzle-orm/better-sqlite3";
-import { app } from "electron";
 
 import * as schema from "./schema.js";
 import "./relations.js";
 
-// 🔥 xác định môi trường
-const isDev = !app.isPackaged;
+/* =========================
+   DETECT ELECTRON SAFE
+========================= */
 
-// 📁 folder chứa DB
-const dbFolder = isDev
-  ? path.join(process.cwd(), "data") // dev
-  : process.resourcesPath; // build (.exe)
+let app = null;
+let isElectron = false;
 
-// tạo folder (chỉ cần cho dev)
-if (isDev && !fs.existsSync(dbFolder)) {
+try {
+  const electron = await import("electron");
+
+  if (electron?.app) {
+    app = electron.app;
+    isElectron = true;
+  }
+} catch {
+  // chạy bằng node (seed) → bỏ qua
+}
+
+/* =========================
+   ENV
+========================= */
+
+const isDev = isElectron && app ? !app.isPackaged : true;
+
+/* =========================
+   DB PATH
+========================= */
+
+let dbFolder;
+
+if (isElectron && app) {
+  // chạy trong electron
+  dbFolder = isDev
+    ? path.join(process.cwd(), "data") // dev
+    : process.resourcesPath; // build exe
+} else {
+  // chạy bằng node (seed, test)
+  dbFolder = path.join(process.cwd(), "data");
+}
+
+// tạo folder nếu chưa có
+if (!fs.existsSync(dbFolder)) {
   fs.mkdirSync(dbFolder, { recursive: true });
 }
 
-// 📄 đường dẫn file DB
-const dbPath = isDev
-  ? path.join(dbFolder, "app.db")
-  : path.join(dbFolder, "app.db");
+// đường dẫn DB
+const dbPath = path.join(dbFolder, "app.db");
 
-// 🧪 debug (rất quan trọng)
+/* =========================
+   DEBUG
+========================= */
+
+console.log("========== DB INFO ==========");
+console.log("MODE:", isElectron ? "ELECTRON" : "NODE");
+console.log("DEV:", isDev);
 console.log("DB PATH:", dbPath);
 console.log("EXISTS:", fs.existsSync(dbPath));
+
 if (fs.existsSync(dbPath)) {
   console.log("SIZE:", fs.statSync(dbPath).size);
 }
 
-// 🔌 mở DB
+/* =========================
+   INIT DB
+========================= */
+
 const sqlite = new Database(dbPath);
 
-// 🚀 drizzle
+// ⚡ performance tweak (optional nhưng nên có)
+sqlite.pragma("journal_mode = WAL");
+
+/* =========================
+   DRIZZLE
+========================= */
+
 const db = drizzle(sqlite, { schema });
 
 export default db;

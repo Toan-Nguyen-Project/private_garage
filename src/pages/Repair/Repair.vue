@@ -54,8 +54,15 @@
                 <!-- ACTION -->
                 <template v-if="column.key === 'action'">
                     <div class="action-wrapper">
-                        <a-button type="primary" size="small" @click="goDetail(record.id)">
-                            Xem
+                        <!-- COMPLETED → BÀN GIAO -->
+                        <a-button v-if="record.status === 'completed'" type="primary" size="small"
+                            @click="goHandover(record.id)">
+                            Bàn giao
+                        </a-button>
+
+                        <!-- KHÁC → CẬP NHẬT -->
+                        <a-button v-else type="default" size="small" @click="goDetail(record.id)">
+                            Cập nhật
                         </a-button>
                     </div>
                 </template>
@@ -129,7 +136,7 @@ const columns = [
         key: "status",
     },
     {
-        title: "Lý do",
+        title: "Người phụ trách",
         dataIndex: "repairReason",
         key: "repairReason",
         responsive: ["lg"],

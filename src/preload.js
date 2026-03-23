@@ -13,18 +13,17 @@ contextBridge.exposeInMainWorld("api", {
     update: (id, data) => ipcRenderer.invoke("teamMember:update", { id, data }),
     delete: (id) => ipcRenderer.invoke("teamMember:delete", id),
   },
-  material: {
-    create: (data) => ipcRenderer.invoke("material:create", data),
+  repairMaterial: {
+    add: (repairOrderId, materials) =>
+      ipcRenderer.invoke("repair-material:add", repairOrderId, materials),
 
-    list: (params) => ipcRenderer.invoke("material:list", params),
+    list: (repairOrderId) =>
+      ipcRenderer.invoke("repair-material:list", repairOrderId),
 
-    getById: (id) => ipcRenderer.invoke("material:getById", id),
+    update: (id, data) =>
+      ipcRenderer.invoke("repair-material:update", id, data),
 
-    update: (id, data) => ipcRenderer.invoke("material:update", id, data),
-
-    delete: (id) => ipcRenderer.invoke("material:delete", id),
-
-    import: (data) => ipcRenderer.invoke("material:import", data),
+    delete: (id) => ipcRenderer.invoke("repair-material:delete", id),
   },
   unit: {
     list: (params) => ipcRenderer.invoke("unit:list", params),
@@ -43,25 +42,17 @@ contextBridge.exposeInMainWorld("api", {
     getAll: () => ipcRenderer.invoke("vehicle:getAll"),
   },
   repair: {
-    updateMember: (data) => ipcRenderer.invoke("repair:updateMember", data),
-    getHistory: (id) => ipcRenderer.invoke("repair:getHistory", id),
-    createIntake: (data) => ipcRenderer.invoke("repair:createIntake", data),
+    create: (data) => ipcRenderer.invoke("repair:create", data),
 
     list: (params) => ipcRenderer.invoke("repair:list", params),
 
-    getDetail: (id) => ipcRenderer.invoke("repair:getDetail", id),
+    get: (id) => ipcRenderer.invoke("repair:get", id),
 
     complete: (id, payload) =>
       ipcRenderer.invoke("repair:complete", id, payload),
 
-    updateStatus: (repairId, status, note, userId) =>
-      ipcRenderer.invoke("repair:updateStatus", repairId, status, note, userId),
-
-    /*
-  |--------------------------------------------------------------------------
-  | TEAM
-  |--------------------------------------------------------------------------
-  */
+    updateStatus: (repairId, status) =>
+      ipcRenderer.invoke("repair:updateStatus", repairId, status),
 
     listTeamMembers: () => ipcRenderer.invoke("repair:listTeamMembers"),
 
@@ -70,39 +61,6 @@ contextBridge.exposeInMainWorld("api", {
 
     removeMember: (id) => ipcRenderer.invoke("repair:removeMember", id),
 
-    /*
-  |--------------------------------------------------------------------------
-  | REQUIRED MATERIAL
-  |--------------------------------------------------------------------------
-  */
-
-    addRequiredMaterial: (payload) =>
-      ipcRenderer.invoke("repair:addRequiredMaterial", payload),
-
-    updateRequiredMaterialStatus: (data) =>
-      ipcRenderer.invoke("repair:updateRequiredMaterialStatus", data),
-
-    removeRequiredMaterial: (id) =>
-      ipcRenderer.invoke("repair:removeRequiredMaterial", id),
-
-    /*
-  |--------------------------------------------------------------------------
-  | USED MATERIAL
-  |--------------------------------------------------------------------------
-  */
-
-    addMaterialUsed: (payload) =>
-      ipcRenderer.invoke("repair:addMaterialUsed", payload),
-
-    removeUsedMaterial: (id) =>
-      ipcRenderer.invoke("repair:removeUsedMaterial", id),
-
-    /*
-  |--------------------------------------------------------------------------
-  | MATERIALS
-  |--------------------------------------------------------------------------
-  */
-
-    listMaterials: () => ipcRenderer.invoke("repair:listMaterials"),
+    updateMember: (data) => ipcRenderer.invoke("repair:updateMember", data),
   },
 });
