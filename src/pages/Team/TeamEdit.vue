@@ -1,235 +1,81 @@
 <script setup>
-import { reactive, ref, onMounted, computed } from "vue";
-import { message, Modal } from "ant-design-vue";
-import { useRouter, useRoute } from "vue-router";
-import AdminLayout from "../../layouts/AdminLayout.vue";
+import { reactive, ref, onMounted } from "vue"
+import { message } from "ant-design-vue"
+import { useRouter, useRoute } from "vue-router"
+import AdminLayout from "../../layouts/AdminLayout.vue"
 
-const router = useRouter();
-const route = useRoute();
+const router = useRouter()
+const route = useRoute()
 
-const teamId = Number(route.params.id);
+const memberId = Number(route.params.id)
 
-const loading = ref(false);
-const memberLoading = ref(false);
-
-const members = ref([]);
-const users = ref([]);
-
-const addModal = ref(false);
-const selectedUser = ref(null);
+const loading = ref(false)
 
 const formState = reactive({
     name: "",
-    leaderId: null,
-    description: "",
-});
-
+    rank: "",
+    position: ""
+})
 
 
 /* ================================
-FETCH TEAM
+FETCH MEMBER
 ================================ */
 
-const fetchTeam = async () => {
+const fetchMember = async () => {
     try {
 
-        const res = await window.api.team.getById(teamId);
+        const res = await window.api.teamMember.get(memberId)
 
-        if (!res.ok) throw new Error(res.error);
+        if (!res.ok) throw new Error(res.error)
 
-        Object.assign(formState, res.data);
+        Object.assign(formState, res.data)
 
     } catch (err) {
 
-        message.error(err.message || "Không tải được thông tin tổ");
+        message.error(err.message || "Không tải được dữ liệu")
 
     }
-};
-
-
-
-/* ================================
-FETCH MEMBERS
-================================ */
-
-const fetchMembers = async () => {
-
-    memberLoading.value = true;
-
-    try {
-
-        const res = await window.api.teamMember.list(teamId);
-
-        if (!res.ok) throw new Error(res.error);
-
-        members.value = res.data;
-
-    } catch (err) {
-
-        message.error(err.message || "Không tải được thành viên");
-
-    }
-
-    memberLoading.value = false;
-
-};
-
+}
 
 
 /* ================================
-FETCH USERS
-================================ */
-
-const fetchUsers = async () => {
-
-    try {
-
-        const res = await window.api.user.list({
-            page: 1,
-            pageSize: 100,
-        });
-
-        if (!res.ok) throw new Error(res.error);
-
-        users.value = res.data.data;
-
-    } catch (err) {
-
-        message.error(err.message || "Không tải được danh sách người dùng");
-
-    }
-
-};
-
-
-
-/* ================================
-USERS NOT IN TEAM
-================================ */
-
-const availableUsers = computed(() => {
-
-    const memberIds = members.value.map(m => m.userId);
-
-    return users.value.filter(u => !memberIds.includes(u.id));
-
-});
-
-
-
-/* ================================
-UPDATE TEAM
+UPDATE MEMBER
 ================================ */
 
 const submit = async () => {
 
-    loading.value = true;
+    loading.value = true
 
     try {
 
-        const payload = { ...formState };
+        const payload = { ...formState }
 
-        const res = await window.api.team.update(teamId, payload);
+        const res = await window.api.teamMember.update(memberId, payload)
 
-        if (!res.ok) throw new Error(res.error);
+        if (!res.ok) throw new Error(res.error)
 
-        message.success("Cập nhật tổ thành công");
+        message.success("Cập nhật thành công")
 
-        router.push("/teams");
-
-    } catch (err) {
-
-        message.error(err.message || "Cập nhật thất bại");
-
-    }
-
-    loading.value = false;
-
-};
-
-
-
-/* ================================
-ADD MEMBER
-================================ */
-
-const addMember = async () => {
-
-    if (!selectedUser.value) {
-        message.warning("Chọn thành viên");
-        return;
-    }
-
-    try {
-
-        const payload = {
-            teamId,
-            userId: selectedUser.value,
-        };
-
-        const res = await window.api.teamMember.add(payload);
-
-        if (!res.ok) throw new Error(res.error);
-
-        message.success("Đã thêm thành viên");
-
-        addModal.value = false;
-        selectedUser.value = null;
-
-        await fetchMembers();
+        router.push("/teams")
 
     } catch (err) {
 
-        message.error(err.message || "Thêm thành viên thất bại");
+        message.error(err.message || "Cập nhật thất bại")
 
     }
 
-};
+    loading.value = false
 
-
-
-/* ================================
-REMOVE MEMBER
-================================ */
-
-const removeMember = async (userId) => {
-
-    try {
-
-        const payload = {
-            teamId,
-            userId,
-        };
-
-        const res = await window.api.teamMember.remove(payload);
-
-        if (!res.ok) throw new Error(res.error);
-
-        message.success("Đã xoá thành viên");
-
-        fetchMembers();
-
-    } catch (err) {
-
-        message.error(err.message || "Xoá thất bại");
-
-    }
-
-};
-
+}
 
 
 /* ================================
 INIT
 ================================ */
 
-onMounted(async () => {
+onMounted(fetchMember)
 
-    await fetchTeam();
-    await fetchMembers();
-    await fetchUsers();
-
-});
 </script>
 
 <template>
@@ -237,41 +83,28 @@ onMounted(async () => {
     <AdminLayout>
 
         <h2 class="page-title">
-            CHỈNH SỬA TỔ SỬA CHỮA
+            CHỈNH SỬA THỢ SỬA CHỮA
         </h2>
-
-
 
         <a-form :model="formState" layout="vertical" class="form" @finish="submit">
 
-            <a-card title="Thông tin tổ" class="section-card">
+            <a-card title="Thông tin thợ sửa chữa" class="section-card">
 
-                <a-form-item label="Tên tổ" name="name" :rules="[{ required: true, message: 'Nhập tên tổ' }]">
+                <a-form-item label="Tên thợ" name="name" :rules="[{ required: true, message: 'Nhập tên thợ' }]">
                     <a-input v-model:value="formState.name" />
                 </a-form-item>
 
 
-                <a-form-item label="Tổ trưởng">
-
-                    <a-select v-model:value="formState.leaderId" allow-clear placeholder="Chọn tổ trưởng">
-
-                        <a-select-option v-for="u in users" :key="u.id" :value="u.id">
-                            {{ u.fullName }}
-                        </a-select-option>
-
-                    </a-select>
-
+                <a-form-item label="Cấp bậc">
+                    <a-input v-model:value="formState.rank" placeholder="Ví dụ: Thượng sĩ" />
                 </a-form-item>
 
 
-                <a-form-item label="Mô tả">
-
-                    <a-textarea v-model:value="formState.description" :rows="4" />
-
+                <a-form-item label="Chức vụ / chuyên môn">
+                    <a-input v-model:value="formState.position" placeholder="Ví dụ: Kỹ thuật động cơ" />
                 </a-form-item>
 
             </a-card>
-
 
 
             <div class="action-bar">
@@ -281,67 +114,26 @@ onMounted(async () => {
                 </a-button>
 
                 <a-button type="primary" html-type="submit" :loading="loading">
-                    LƯU THAY ĐỔI
+                    CẬP NHẬT
                 </a-button>
 
             </div>
 
         </a-form>
 
-
-
-        <a-card title="Thành viên tổ" class="section-card" style="margin-top:20px">
-
-            <div style="margin-bottom:12px">
-
-                <a-button type="primary" @click="addModal = true">
-                    + Thêm thành viên
-                </a-button>
-
-            </div>
-
-
-            <a-table :data-source="members" rowKey="userId" :loading="memberLoading" :pagination="false" bordered>
-
-                <a-table-column title="Họ tên" dataIndex="fullName" />
-
-                <a-table-column title="Cấp bậc" dataIndex="rank" />
-
-                <a-table-column title="Hành động">
-
-                    <template #default="{ record }">
-
-                        <a-popconfirm title="Xóa thành viên?" description="Thành viên sẽ bị loại khỏi tổ sửa chữa"
-                            ok-text="Xóa" cancel-text="Hủy" @confirm="removeMember(record.userId)">
-                            <a-button danger size="small">
-                                Xoá
-                            </a-button>
-                        </a-popconfirm>
-
-                    </template>
-
-                </a-table-column>
-
-            </a-table>
-
-        </a-card>
-
-
-
-        <a-modal v-model:open="addModal" title="Thêm thành viên" @ok="addMember" @cancel="selectedUser = null">
-
-            <a-select v-model:value="selectedUser" style="width:100%" placeholder="Chọn kỹ thuật viên">
-
-                <a-select-option v-for="u in availableUsers" :key="u.id" :value="u.id">
-                    {{ u.fullName }}
-                </a-select-option>
-
-            </a-select>
-
-        </a-modal>
-
     </AdminLayout>
 
 </template>
 
-<style scoped></style>
+<style scoped>
+.section-card {
+    margin-bottom: 1rem;
+}
+
+.action-bar {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-end;
+    gap: 1rem;
+}
+</style>

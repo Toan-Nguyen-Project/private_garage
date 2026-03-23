@@ -16,7 +16,7 @@ export const REPAIR_STATUS_LABELS = {
 export const reasonMap = {
   repair: {
     text: "Sửa chữa",
-    color: "red",
+    color: "yellow",
   },
   maintenance: {
     text: "Bảo dưỡng",
@@ -24,6 +24,6 @@ export const reasonMap = {
   },
   emergency: {
     text: "Đột xuất",
-    color: "yellow",
+    color: "red",
   },
 };

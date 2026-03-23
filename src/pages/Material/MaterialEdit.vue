@@ -6,19 +6,19 @@ import AdminLayout from "../../layouts/AdminLayout.vue";
 
 const router = useRouter();
 const route = useRoute();
-const loading = ref(false);
 
+const loading = ref(false);
 const formRef = ref();
+
+const materialStock = ref(0);
 
 const formState = reactive({
     name: "",
     unit: "",
-    quantity: 0,
-    price: 0,
-    source: "",
+    minStock: 0,
 });
 
-const id = route.params.id;
+const id = Number(route.params.id);
 
 /**
  * Load data
@@ -27,13 +27,20 @@ const loadData = async () => {
     loading.value = true;
 
     try {
-        const res = await window.api.material.getById(Number(id));
+        const res = await window.api.material.getById(id);
 
         if (!res.ok) throw new Error(res.error);
 
-        Object.assign(formState, res.data);
+        Object.assign(formState, {
+            name: res.data.name,
+            unit: res.data.unit,
+            minStock: res.data.minStock ?? 0,
+        });
+
+        materialStock.value = res.data.stock ?? 0;
+
     } catch (err) {
-        message.error(err);
+        message.error(err.message || "Không tải được vật tư");
         router.push("/materials");
     }
 
@@ -49,19 +56,24 @@ const submit = async () => {
 
         loading.value = true;
 
-        const res = await window.api.material.update(Number(id), {
-            ...formState,
+        const res = await window.api.material.update(id, {
+            name: formState.name,
+            unit: formState.unit,
+            minStock: formState.minStock,
         });
 
         if (!res.ok) throw new Error(res.error);
 
         message.success("Cập nhật thành công");
+
         router.push("/materials");
 
     } catch (err) {
-        if (err.errorFields) return; // lỗi validate
+
+        if (err.errorFields) return;
 
         message.error(err.message || "Cập nhật thất bại");
+
     }
 
     loading.value = false;
@@ -72,58 +84,63 @@ onMounted(loadData);
 
 <template>
     <AdminLayout>
-        <div class="container">
-            <a-card title="Chỉnh sửa vật tư" :loading="loading">
+        <h2 class="page-title">
+            CHỈNH SỬA VẬT TƯ
+        </h2>
+        <a-form ref="formRef" :model="formState" layout="vertical" @finish="submit">
+            <a-card title="Chỉnh sửa vật tư" :loading="loading" class="section-card">
 
-                <a-form ref="formRef" :model="formState" layout="vertical">
+                <a-form-item label="Tên vật tư" name="name" :rules="[
+                    { required: true, message: 'Vui lòng nhập tên vật tư' }
+                ]">
+                    <a-input v-model:value="formState.name" placeholder="Ví dụ: Dầu máy Castrol" />
+                </a-form-item>
 
-                    <a-form-item label="Tên vật tư" name="name"
-                        :rules="[{ required: true, message: 'Vui lòng nhập tên vật tư' }]">
-                        <a-input v-model:value="formState.name" />
-                    </a-form-item>
 
-                    <a-form-item label="Đơn vị" name="unit"
-                        :rules="[{ required: true, message: 'Vui lòng nhập đơn vị' }]">
-                        <a-input v-model:value="formState.unit" />
-                    </a-form-item>
+                <a-form-item label="Đơn vị" name="unit" :rules="[
+                    { required: true, message: 'Vui lòng nhập đơn vị' }
+                ]">
+                    <a-input v-model:value="formState.unit" placeholder="Ví dụ: chai, cái, bộ..." />
+                </a-form-item>
 
-                    <a-form-item label="Số lượng" name="quantity" :rules="[
-                        { required: true, message: 'Vui lòng nhập số lượng' },
-                        { type: 'number', min: 0, message: 'Số lượng phải >= 0' }
-                    ]">
-                        <a-input-number v-model:value="formState.quantity" style="width: 100%" :min="0" />
-                    </a-form-item>
 
-                    <a-form-item label="Giá" name="price" :rules="[
-                        { required: true, message: 'Vui lòng nhập giá' },
-                        { type: 'number', min: 0, message: 'Giá phải >= 0' }
-                    ]">
-                        <a-input-number v-model:value="formState.price" style="width: 100%" :min="0" :step="1000"
-                            :formatter="value => `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')"
-                            :parser="value => value.replace(/,/g, '')" />
-                    </a-form-item>
+                <a-form-item label="Tồn kho tối thiểu" name="minStock" :rules="[
+                    { type: 'number', min: 0, message: 'Không được nhỏ hơn 0' }
+                ]">
+                    <a-input-number v-model:value="formState.minStock" :min="0" style="width:100%" />
+                </a-form-item>
 
-                    <a-form-item label="Nguồn cung" name="source"
-                        :rules="[{ required: true, message: 'Vui lòng nhập nguồn cung' }]">
-                        <a-input v-model:value="formState.source" />
-                    </a-form-item>
 
-                    <a-form-item>
-                        <div class="actions">
-                            <a-button type="primary" :loading="loading" @click="submit">
-                                Cập nhật
-                            </a-button>
+                <a-form-item label="Tồn kho hiện tại">
+                    <a-tag :color="materialStock <= formState.minStock ? 'red' : 'blue'">
+                        {{ materialStock }}
+                    </a-tag>
+                </a-form-item>
 
-                            <a-button @click="router.back()">
-                                Hủy
-                            </a-button>
-                        </div>
-                    </a-form-item>
-
-                </a-form>
             </a-card>
-        </div>
+            <div class="action-bar">
+                <a-button @click="router.back()">
+                    Hủy
+                </a-button>
+
+                <a-button type="primary" html-type="submit" :loading="loading">
+                    Cập nhật
+                </a-button>
+            </div>
+        </a-form>
     </AdminLayout>
 </template>
 
-<style scoped></style>
+
+<style scoped>
+.section-card {
+    margin-bottom: 1rem;
+}
+
+.action-bar {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-end;
+    gap: 1rem;
+}
+</style>

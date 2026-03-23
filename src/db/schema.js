@@ -1,343 +1,285 @@
-import { int, real, sqliteTable, text } from "drizzle-orm/sqlite-core";
-import { relations, sql } from "drizzle-orm";
+import { sqliteTable, text, integer } from "drizzle-orm/sqlite-core";
 
-/*
-|--------------------------------------------------------------------------
-| ENUMS
-|--------------------------------------------------------------------------
-*/
-
-export const USER_ROLES = ["admin", "leader", "technician"];
-
-export const REPAIR_STATUSES = [
-  "pending", // mới tiếp nhận
-  "assigned", // đã phân công
-  "repairing", // đang sửa
-  "waiting_parts", // chờ phụ tùng
-  "completed", // sửa xong
-  "returned", // trả xe
-];
-
-export const REPAIR_REASONS = [
-  "repair", // sửa chữa
-  "maintenance", // bảo dưỡng định kỳ
-  "emergency", // đột xuất
-];
-
-export const TASK_STATUSES = ["pending", "doing", "done"];
-
-/*
-|--------------------------------------------------------------------------
-| USERS
-|--------------------------------------------------------------------------
-*/
+/* =========================
+   USERS
+========================= */
 
 export const users = sqliteTable("users", {
-  id: int("id").primaryKey({ autoIncrement: true }),
+  id: integer("id").primaryKey({ autoIncrement: true }),
 
   username: text("username").notNull().unique(),
-  password: text("password").notNull(),
 
-  fullName: text("full_name").notNull(),
-  rank: text("rank"),
+  passwordHash: text("password_hash").notNull(),
 
-  role: text("role", { enum: USER_ROLES }).notNull(),
+  fullName: text("full_name"),
 
-  createdAt: int("created_at", { mode: "timestamp_ms" })
-    .$defaultFn(() => new Date())
-    .notNull(),
+  role: text("role").default("staff"),
 
-  updatedAt: int("updated_at", { mode: "timestamp_ms" })
-    .$defaultFn(() => new Date())
-    .notNull(),
+  createdAt: integer("created_at", { mode: "timestamp" }).$defaultFn(
+    () => new Date(),
+  ),
+
+  updatedAt: integer("updated_at", { mode: "timestamp" }).$onUpdate(
+    () => new Date(),
+  ),
 });
 
-/*
-|--------------------------------------------------------------------------
-| VEHICLES
-|--------------------------------------------------------------------------
-*/
+/* =========================
+   UNITS
+========================= */
 
-export const vehicles = sqliteTable("vehicles", {
-  id: int("id").primaryKey({ autoIncrement: true }),
-
-  licensePlate: text("license_plate").notNull().unique(),
-
-  vehicleType: text("vehicle_type").notNull(),
-
-  unitName: text("unit_name").notNull(),
-
-  createdAt: int("created_at", { mode: "timestamp_ms" })
-    .$defaultFn(() => new Date())
-    .notNull(),
-
-  updatedAt: int("updated_at", { mode: "timestamp_ms" })
-    .$defaultFn(() => new Date())
-    .notNull(),
-});
-
-/*
-|--------------------------------------------------------------------------
-| REPAIR TEAMS
-|--------------------------------------------------------------------------
-*/
-
-export const repairTeams = sqliteTable("repair_teams", {
-  id: int("id").primaryKey({ autoIncrement: true }),
+export const units = sqliteTable("units", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
 
   name: text("name").notNull(),
 
-  leaderId: int("leader_id").references(() => users.id),
+  createdAt: integer("created_at", { mode: "timestamp" }).$defaultFn(
+    () => new Date(),
+  ),
 
-  description: text("description"),
-
-  createdAt: int("created_at", { mode: "timestamp_ms" })
-    .$defaultFn(() => new Date())
-    .notNull(),
-
-  updatedAt: int("updated_at", { mode: "timestamp_ms" })
-    .$defaultFn(() => new Date())
-    .notNull(),
+  updatedAt: integer("updated_at", { mode: "timestamp" }).$onUpdate(
+    () => new Date(),
+  ),
 });
 
-/*
-|--------------------------------------------------------------------------
-| TEAM MEMBERS
-|--------------------------------------------------------------------------
-*/
+/* =========================
+   VEHICLES
+========================= */
 
-export const teamMembers = sqliteTable("team_members", {
-  id: int("id").primaryKey({ autoIncrement: true }),
+export const vehicles = sqliteTable("vehicles", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
 
-  teamId: int("team_id")
-    .references(() => repairTeams.id)
-    .notNull(),
+  licensePlate: text("license_plate").notNull().unique(),
 
-  userId: int("user_id")
-    .references(() => users.id)
-    .notNull(),
+  vehicleType: text("vehicle_type"),
 
-  createdAt: int("created_at", { mode: "timestamp_ms" })
-    .$defaultFn(() => new Date())
-    .notNull(),
+  unitId: integer("unit_id").references(() => units.id),
 
-  updatedAt: int("updated_at", { mode: "timestamp_ms" })
-    .$defaultFn(() => new Date())
-    .notNull(),
+  createdAt: integer("created_at", { mode: "timestamp" }).$defaultFn(
+    () => new Date(),
+  ),
+
+  updatedAt: integer("updated_at", { mode: "timestamp" }).$onUpdate(
+    () => new Date(),
+  ),
 });
 
-/*
-|--------------------------------------------------------------------------
-| MATERIALS
-|--------------------------------------------------------------------------
-*/
-
-export const materials = sqliteTable("materials", {
-  id: int("id").primaryKey({ autoIncrement: true }),
-
-  name: text("name").notNull().unique(),
-
-  unit: text("unit").notNull(),
-
-  quantity: int("quantity").notNull().default(0),
-
-  price: real("price").notNull(),
-
-  source: text("source").notNull(),
-
-  createdAt: int("created_at", { mode: "timestamp_ms" })
-    .$defaultFn(() => new Date())
-    .notNull(),
-
-  updatedAt: int("updated_at", { mode: "timestamp_ms" })
-    .$defaultFn(() => new Date())
-    .notNull(),
-});
-
-/*
-|--------------------------------------------------------------------------
-| REPAIR ORDERS
-|--------------------------------------------------------------------------
-*/
+/* =========================
+   REPAIR ORDERS
+========================= */
 
 export const repairOrders = sqliteTable("repair_orders", {
-  id: int("id").primaryKey({ autoIncrement: true }),
+  id: integer("id").primaryKey({ autoIncrement: true }),
 
-  vehicleId: int("vehicle_id")
-    .references(() => vehicles.id)
-    .notNull(),
+  vehicleId: integer("vehicle_id")
+    .notNull()
+    .references(() => vehicles.id),
 
-  entryTime: int("entry_time", { mode: "timestamp_ms" })
-    .$defaultFn(() => new Date())
-    .notNull(),
+  receivedBy: text("received_by"),
 
-  exitTime: int("exit_time", { mode: "timestamp_ms" }),
+  deliveredBy: text("delivered_by"),
 
-  status: text("status", { enum: REPAIR_STATUSES })
-    .default("pending")
-    .notNull(),
+  initialCondition: text("initial_condition"),
 
-  reason: text("reason", { enum: REPAIR_REASONS }).default("repair").notNull(),
+  repairReason: text("repair_reason").default("repair"),
 
-  initialCondition: text("initial_condition").notNull(),
+  status: text("status").default("pending"),
+
+  startTime: integer("start_time", { mode: "timestamp" }),
+
+  finishTime: integer("finish_time", { mode: "timestamp" }),
+
+  exitTime: integer("exit_time", { mode: "timestamp" }),
+
+  handoverPerson: text("handover_person"),
+
+  receiverPerson: text("receiver_person"),
 
   finalCondition: text("final_condition"),
 
-  entryCommander: text("entry_commander").notNull(),
+  createdBy: integer("created_by").references(() => users.id),
 
-  entryDeliverer: text("entry_deliverer").notNull(),
+  createdAt: integer("created_at", { mode: "timestamp" }).$defaultFn(
+    () => new Date(),
+  ),
 
-  exitCommander: text("exit_commander"),
-
-  exitReceiver: text("exit_receiver"),
-
-  createdAt: int("created_at", { mode: "timestamp_ms" })
-    .$defaultFn(() => new Date())
-    .notNull(),
-
-  updatedAt: int("updated_at", { mode: "timestamp_ms" })
-    .$defaultFn(() => new Date())
-    .notNull(),
+  updatedAt: integer("updated_at", { mode: "timestamp" }).$onUpdate(
+    () => new Date(),
+  ),
 });
 
-/*
-|--------------------------------------------------------------------------
-| REPAIR TASKS
-|--------------------------------------------------------------------------
-*/
+/* =========================
+   STATUS HISTORY
+========================= */
 
-export const repairTasks = sqliteTable("repair_tasks", {
-  id: int("id").primaryKey({ autoIncrement: true }),
+export const repairStatusHistory = sqliteTable("repair_status_history", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
 
-  repairOrderId: int("repair_order_id")
-    .references(() => repairOrders.id)
-    .notNull(),
+  repairOrderId: integer("repair_order_id")
+    .notNull()
+    .references(() => repairOrders.id),
 
-  title: text("title").notNull(),
+  status: text("status").notNull(),
 
-  description: text("description"),
+  changedBy: integer("changed_by").references(() => users.id),
 
-  teamId: int("team_id").references(() => repairTeams.id),
+  note: text("note"),
 
-  status: text("status", { enum: TASK_STATUSES }).default("pending").notNull(),
-
-  // startedAt: int("started_at", { mode: "timestamp_ms" }),
-
-  // finishedAt: int("finished_at", { mode: "timestamp_ms" }),
-
-  createdAt: int("created_at", { mode: "timestamp_ms" })
-    .$defaultFn(() => new Date())
-    .notNull(),
-
-  updatedAt: int("updated_at", { mode: "timestamp_ms" })
-    .$defaultFn(() => new Date())
-    .notNull(),
+  createdAt: integer("created_at", { mode: "timestamp" }).$defaultFn(
+    () => new Date(),
+  ),
 });
 
-/*
-|--------------------------------------------------------------------------
-| TASK MATERIALS
-|--------------------------------------------------------------------------
-*/
+/* =========================
+   REPAIR TEAM MEMBERS
+========================= */
 
-export const repairTaskMaterials = sqliteTable("repair_task_materials", {
-  id: int("id").primaryKey({ autoIncrement: true }),
+export const repairTeamMembers = sqliteTable("repair_team_members", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
 
-  repairTaskId: int("repair_task_id")
-    .references(() => repairTasks.id)
-    .notNull(),
+  name: text("name").notNull(),
 
-  materialId: int("material_id")
-    .references(() => materials.id)
-    .notNull(),
+  rank: text("rank"),
 
-  quantity: int("quantity").notNull(),
-
-  price: real("price"),
-
-  createdAt: int("created_at", { mode: "timestamp_ms" })
-    .$defaultFn(() => new Date())
-    .notNull(),
-
-  updatedAt: int("updated_at", { mode: "timestamp_ms" })
-    .$defaultFn(() => new Date())
-    .notNull(),
+  position: text("position"),
 });
 
-/*
-|--------------------------------------------------------------------------
-| RELATIONS
-|--------------------------------------------------------------------------
-*/
+/* =========================
+   TEAM ASSIGNMENTS
+========================= */
 
-export const vehiclesRelations = relations(vehicles, ({ many }) => ({
-  repairOrders: many(repairOrders),
-}));
+export const repairTeamAssignments = sqliteTable("repair_team_assignments", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
 
-export const repairOrdersRelations = relations(
-  repairOrders,
-  ({ one, many }) => ({
-    vehicle: one(vehicles, {
-      fields: [repairOrders.vehicleId],
-      references: [vehicles.id],
-    }),
+  repairOrderId: integer("repair_order_id")
+    .notNull()
+    .references(() => repairOrders.id),
 
-    tasks: many(repairTasks),
-  }),
+  memberId: integer("member_id")
+    .notNull()
+    .references(() => repairTeamMembers.id),
+
+  isLeader: integer("is_leader", { mode: "boolean" }).default(false),
+
+  workDescription: text("work_description"),
+
+  workStart: integer("work_start", { mode: "timestamp" }),
+
+  workEnd: integer("work_end", { mode: "timestamp" }),
+
+  technicalNote: text("technical_note"),
+});
+
+/* =========================
+   MATERIALS
+========================= */
+
+export const materials = sqliteTable("materials", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+
+  name: text("name").notNull(),
+
+  unit: text("unit"), // chai, cái, bộ...
+
+  minStock: integer("min_stock").default(0), // cảnh báo tồn kho thấp
+
+  createdAt: integer("created_at", { mode: "timestamp" }).$defaultFn(
+    () => new Date(),
+  ),
+
+  updatedAt: integer("updated_at", { mode: "timestamp" }).$onUpdate(
+    () => new Date(),
+  ),
+});
+
+/* =========================
+   MATERIALS USED
+========================= */
+
+export const repairMaterials = sqliteTable("repair_materials", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+
+  repairOrderId: integer("repair_order_id")
+    .notNull()
+    .references(() => repairOrders.id),
+
+  materialId: integer("material_id")
+    .notNull()
+    .references(() => materials.id),
+
+  requiredMaterialId: integer("required_material_id").references(
+    () => repairRequiredMaterials.id,
+  ),
+
+  quantity: integer("quantity").notNull(),
+
+  price: integer("price"),
+
+  issuedBy: integer("issued_by").references(() => users.id),
+
+  createdAt: integer("created_at", { mode: "timestamp" }).$defaultFn(
+    () => new Date(),
+  ),
+});
+/* =========================
+   REQUIRED MATERIALS
+========================= */
+
+export const repairRequiredMaterials = sqliteTable(
+  "repair_required_materials",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+
+    repairOrderId: integer("repair_order_id")
+      .notNull()
+      .references(() => repairOrders.id),
+
+    materialId: integer("material_id")
+      .notNull()
+      .references(() => materials.id),
+
+    requiredQuantity: integer("required_quantity").notNull(),
+
+    status: text("status").default("waiting"),
+    // waiting | approved | issued | cancelled
+
+    note: text("note"),
+
+    requestedBy: integer("requested_by").references(() => users.id),
+
+    createdAt: integer("created_at", { mode: "timestamp" }).$defaultFn(
+      () => new Date(),
+    ),
+
+    updatedAt: integer("updated_at", { mode: "timestamp" }).$onUpdate(
+      () => new Date(),
+    ),
+  },
 );
 
-export const repairTasksRelations = relations(repairTasks, ({ one, many }) => ({
-  order: one(repairOrders, {
-    fields: [repairTasks.repairOrderId],
-    references: [repairOrders.id],
-  }),
+export const materialTransactions = sqliteTable("material_transactions", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
 
-  team: one(repairTeams, {
-    fields: [repairTasks.teamId],
-    references: [repairTeams.id],
-  }),
+  materialId: integer("material_id")
+    .notNull()
+    .references(() => materials.id),
 
-  materials: many(repairTaskMaterials),
-}));
+  type: text("type").notNull(),
+  // import | used | adjust | rollback
 
-export const repairTaskMaterialsRelations = relations(
-  repairTaskMaterials,
-  ({ one }) => ({
-    task: one(repairTasks, {
-      fields: [repairTaskMaterials.repairTaskId],
-      references: [repairTasks.id],
-    }),
+  quantity: integer("quantity").notNull(),
 
-    material: one(materials, {
-      fields: [repairTaskMaterials.materialId],
-      references: [materials.id],
-    }),
-  }),
-);
+  price: integer("price"),
 
-export const repairTeamsRelations = relations(repairTeams, ({ one, many }) => ({
-  leader: one(users, {
-    fields: [repairTeams.leaderId],
-    references: [users.id],
-  }),
+  source: text("source"), // nhà cung cấp
 
-  members: many(teamMembers),
+  repairMaterialId: integer("repair_material_id").references(
+    () => repairMaterials.id,
+  ),
 
-  tasks: many(repairTasks),
-}));
+  createdBy: integer("created_by").references(() => users.id),
 
-export const teamMembersRelations = relations(teamMembers, ({ one }) => ({
-  team: one(repairTeams, {
-    fields: [teamMembers.teamId],
-    references: [repairTeams.id],
-  }),
-
-  user: one(users, {
-    fields: [teamMembers.userId],
-    references: [users.id],
-  }),
-}));
-
-export const materialsRelations = relations(materials, ({ many }) => ({
-  tasks: many(repairTaskMaterials),
-}));
+  createdAt: integer("created_at", { mode: "timestamp" }).$defaultFn(
+    () => new Date(),
+  ),
+});

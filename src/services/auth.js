@@ -36,7 +36,7 @@ export async function login(username, password) {
     throw new Error("Tài khoản không tồn tại");
   }
 
-  if (!verifyPassword(password, user.password)) {
+  if (!verifyPassword(password, user.passwordHash)) {
     throw new Error("Sai mật khẩu");
   }
 
@@ -62,4 +62,38 @@ export async function getUserById(userId) {
     username: user.username,
     role: user.role,
   };
+}
+
+export async function changePassword(userId, currentPassword, newPassword) {
+  const [user] = await db
+    .select()
+    .from(users)
+    .where(eq(users.id, Number(userId)));
+
+  if (!user) {
+    throw new Error("Người dùng không tồn tại");
+  }
+
+  if (newPassword === currentPassword) {
+    throw new Error("Mật khẩu mới không được trùng mật khẩu cũ");
+  }
+
+  console.log(currentPassword, user.passwordHash);
+
+  const isValid = verifyPassword(currentPassword, user.passwordHash);
+
+  if (!isValid) {
+    throw new Error("Mật khẩu hiện tại không đúng");
+  }
+
+  const newHash = hashPassword(newPassword);
+
+  await db
+    .update(users)
+    .set({
+      passwordHash: newHash,
+    })
+    .where(eq(users.id, Number(userId)));
+
+  return true;
 }

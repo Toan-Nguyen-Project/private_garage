@@ -36,6 +36,27 @@
       "when": 1772948390342,
       "tag": "0004_tired_vector",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1773050152322,
+      "tag": "0005_remarkable_the_renegades",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1773411364044,
+      "tag": "0006_jazzy_dakota_north",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1773457810967,
+      "tag": "0007_curly_katie_power",
+      "breakpoints": true
     }
   ]
 }

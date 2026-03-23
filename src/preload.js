@@ -4,83 +4,105 @@ import { contextBridge, ipcRenderer } from "electron";
 contextBridge.exposeInMainWorld("api", {
   login: (data) => ipcRenderer.invoke("auth:login", data),
   getUserById: (id) => ipcRenderer.invoke("auth:getUserById", id),
-
-  material: {
-    list: (params) => ipcRenderer.invoke("material:list", params),
-    create: (data) => ipcRenderer.invoke("material:create", data),
-    getById: (id) => ipcRenderer.invoke("material:getById", id),
-    update: (id, data) => ipcRenderer.invoke("material:update", { id, data }),
-    delete: (id) => ipcRenderer.invoke("material:delete", id),
-  },
-
-  vehicle: {
-    create: (payload) => ipcRenderer.invoke("vehicle:create", payload),
-    list: (params) => ipcRenderer.invoke("vehicle:list", params),
-    getById: (id) => ipcRenderer.invoke("vehicle:getById", id),
-    update: (id, payload) => ipcRenderer.invoke("vehicle:update", id, payload),
-    delete: (id) => ipcRenderer.invoke("vehicle:delete", id),
-    getVehicles: () => ipcRenderer.invoke("vehicle:getVehicles"),
-  },
-
-  repair: {
-    createVehicleIntake: (payload) =>
-      ipcRenderer.invoke("repair:createVehicleIntake", payload),
-    list: (params) => ipcRenderer.invoke("repair:list", params),
-    getRepairDetail: (id) => ipcRenderer.invoke("repair:getRepairDetail", id),
-    completeRepair: (id, payload) =>
-      ipcRenderer.invoke("repair:completeRepair", id, payload),
-  },
-
-  user: {
-    list: (params) => ipcRenderer.invoke("user:list", params),
-    create: (data) => ipcRenderer.invoke("user:create", data),
-    detail: (id) => ipcRenderer.invoke("user:detail", id),
-    update: (id, data) => ipcRenderer.invoke("user:update", id, data),
-    delete: (id) => ipcRenderer.invoke("user:delete", id),
-
-    changePassword: (id, oldPassword, newPassword) =>
-      ipcRenderer.invoke("user:changePassword", id, oldPassword, newPassword),
-  },
-
-  team: {
-    create: (payload) => ipcRenderer.invoke("team:create", payload),
-
-    list: (params) => ipcRenderer.invoke("team:list", params),
-
-    getById: (id) => ipcRenderer.invoke("team:getById", id),
-
-    update: (id, payload) => ipcRenderer.invoke("team:update", id, payload),
-
-    delete: (id) => ipcRenderer.invoke("team:delete", id),
-  },
+  changePassword: (data) => ipcRenderer.invoke("auth:change-password", data),
 
   teamMember: {
-    list: (teamId) => ipcRenderer.invoke("teamMember:list", teamId),
-
-    add: (payload) => ipcRenderer.invoke("teamMember:add", payload),
-
-    remove: (payload) => ipcRenderer.invoke("teamMember:remove", payload),
+    list: (params) => ipcRenderer.invoke("teamMember:list", params),
+    create: (data) => ipcRenderer.invoke("teamMember:create", data),
+    get: (id) => ipcRenderer.invoke("teamMember:get", id),
+    update: (id, data) => ipcRenderer.invoke("teamMember:update", { id, data }),
+    delete: (id) => ipcRenderer.invoke("teamMember:delete", id),
   },
+  material: {
+    create: (data) => ipcRenderer.invoke("material:create", data),
 
-  repairTask: {
-    create: (payload) => ipcRenderer.invoke("repairTask:create", payload),
+    list: (params) => ipcRenderer.invoke("material:list", params),
 
-    update: (id, payload) =>
-      ipcRenderer.invoke("repairTask:update", id, payload),
+    getById: (id) => ipcRenderer.invoke("material:getById", id),
 
-    delete: (id) => ipcRenderer.invoke("repairTask:delete", id),
+    update: (id, data) => ipcRenderer.invoke("material:update", id, data),
 
-    list: (params) => ipcRenderer.invoke("repairTask:list", params),
+    delete: (id) => ipcRenderer.invoke("material:delete", id),
+
+    import: (data) => ipcRenderer.invoke("material:import", data),
   },
+  unit: {
+    list: (params) => ipcRenderer.invoke("unit:list", params),
+    create: (data) => ipcRenderer.invoke("unit:create", data),
+    getById: (id) => ipcRenderer.invoke("unit:getById", id),
+    update: (id, data) => ipcRenderer.invoke("unit:update", id, data),
+    delete: (id) => ipcRenderer.invoke("unit:delete", id),
+    getAll: () => ipcRenderer.invoke("unit:getAll"),
+  },
+  vehicle: {
+    list: (params) => ipcRenderer.invoke("vehicle:list", params),
+    create: (data) => ipcRenderer.invoke("vehicle:create", data),
+    getById: (id) => ipcRenderer.invoke("vehicle:getById", id),
+    update: (id, data) => ipcRenderer.invoke("vehicle:update", id, data),
+    delete: (id) => ipcRenderer.invoke("vehicle:delete", id),
+    getAll: () => ipcRenderer.invoke("vehicle:getAll"),
+  },
+  repair: {
+    updateMember: (data) => ipcRenderer.invoke("repair:updateMember", data),
+    getHistory: (id) => ipcRenderer.invoke("repair:getHistory", id),
+    createIntake: (data) => ipcRenderer.invoke("repair:createIntake", data),
 
-  repairTaskMaterial: {
-    add: (data) => ipcRenderer.invoke("repairTaskMaterial:add", data),
+    list: (params) => ipcRenderer.invoke("repair:list", params),
 
-    remove: (id) => ipcRenderer.invoke("repairTaskMaterial:remove", id),
+    getDetail: (id) => ipcRenderer.invoke("repair:getDetail", id),
 
-    list: (params) => ipcRenderer.invoke("repairTaskMaterial:list", params),
+    complete: (id, payload) =>
+      ipcRenderer.invoke("repair:complete", id, payload),
 
-    listByRepair: (params) =>
-      ipcRenderer.invoke("repairTaskMaterial:listByRepair", params),
+    updateStatus: (repairId, status, note, userId) =>
+      ipcRenderer.invoke("repair:updateStatus", repairId, status, note, userId),
+
+    /*
+  |--------------------------------------------------------------------------
+  | TEAM
+  |--------------------------------------------------------------------------
+  */
+
+    listTeamMembers: () => ipcRenderer.invoke("repair:listTeamMembers"),
+
+    assignMember: (payload) =>
+      ipcRenderer.invoke("repair:assignMember", payload),
+
+    removeMember: (id) => ipcRenderer.invoke("repair:removeMember", id),
+
+    /*
+  |--------------------------------------------------------------------------
+  | REQUIRED MATERIAL
+  |--------------------------------------------------------------------------
+  */
+
+    addRequiredMaterial: (payload) =>
+      ipcRenderer.invoke("repair:addRequiredMaterial", payload),
+
+    updateRequiredMaterialStatus: (data) =>
+      ipcRenderer.invoke("repair:updateRequiredMaterialStatus", data),
+
+    removeRequiredMaterial: (id) =>
+      ipcRenderer.invoke("repair:removeRequiredMaterial", id),
+
+    /*
+  |--------------------------------------------------------------------------
+  | USED MATERIAL
+  |--------------------------------------------------------------------------
+  */
+
+    addMaterialUsed: (payload) =>
+      ipcRenderer.invoke("repair:addMaterialUsed", payload),
+
+    removeUsedMaterial: (id) =>
+      ipcRenderer.invoke("repair:removeUsedMaterial", id),
+
+    /*
+  |--------------------------------------------------------------------------
+  | MATERIALS
+  |--------------------------------------------------------------------------
+  */
+
+    listMaterials: () => ipcRenderer.invoke("repair:listMaterials"),
   },
 });

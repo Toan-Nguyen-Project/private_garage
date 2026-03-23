@@ -21,8 +21,8 @@ const onFinish = async () => {
         return;
     }
 
-    message.success("Login success!");
-    localStorage.setItem("userId", res.user.id);
+    message.success("Đăng nhập thành công!");
+    localStorage.setItem("user", JSON.stringify(res.user));
 
     router.push("/dashboard");
 };
@@ -35,24 +35,17 @@ const onFinish = async () => {
 
             <a-form :model="formState" layout="vertical" autocomplete="off" @finish="onFinish">
                 <a-form-item label="Username" name="username" :rules="[
-                    { required: true, message: 'Please input username!' },
+                    { required: true, message: 'Nhập username!' },
                 ]">
                     <a-input v-model:value="formState.username" placeholder="Username" />
                 </a-form-item>
 
-                <a-form-item label="Password" name="password"
-                    :rules="[{ required: true, message: 'Please input password!' }]">
-                    <a-input-password v-model:value="formState.password" placeholder="Password" />
+                <a-form-item label="Mật khẩu" name="password" :rules="[{ required: true, message: 'Nhập mật khẩu!' }]">
+                    <a-input-password v-model:value="formState.password" placeholder="Mật khẩu" />
                 </a-form-item>
 
-                <!-- <a-form-item name="remember">
-                    <a-checkbox v-model:checked="form.remember">
-                        Remember me
-                    </a-checkbox>
-                </a-form-item> -->
-
                 <a-button type="primary" html-type="submit" block>
-                    Login
+                    Đăng nhập
                 </a-button>
             </a-form>
         </a-card>
