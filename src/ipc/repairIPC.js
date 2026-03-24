@@ -10,6 +10,9 @@ import {
   listTeamMembers,
   updateRepairStatus,
   updateMember,
+  addMaterial,
+  updateMaterial,
+  removeMaterial,
 } from "../services/repair.js";
 
 /*
@@ -144,6 +147,33 @@ export function registerRepairIpc() {
     try {
       if (!data) throw new Error("Missing data");
       return ok(await updateMember(data));
+    } catch (err) {
+      return fail(err);
+    }
+  });
+
+  ipcMain.handle("repair:addMaterial", async (_, data) => {
+    try {
+      if (!data) throw new Error("Missing data");
+      return ok(await addMaterial(data));
+    } catch (err) {
+      return fail(err);
+    }
+  });
+
+  ipcMain.handle("repair:updateMaterial", async (_, id, data) => {
+    try {
+      if (!id) throw new Error("Missing id");
+      return ok(await updateMaterial(id, data));
+    } catch (err) {
+      return fail(err);
+    }
+  });
+
+  ipcMain.handle("repair:removeMaterial", async (_, id) => {
+    try {
+      if (!id) throw new Error("Missing id");
+      return ok(await removeMaterial(id));
     } catch (err) {
       return fail(err);
     }

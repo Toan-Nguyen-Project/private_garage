@@ -76,7 +76,7 @@
 
         </div>
 
-        <a-modal v-model:open="importModal" title="Nhập vật tư" @ok="submitImport" :confirm-loading="importLoading">
+        <a-modal v-model:open="importModal" title="Nhập vật tư" @ok="submitImport" :confirm-loading="importLoading" ok-text="Lưu" cancel-text="Hủy">
             <a-form layout="vertical" :model="importForm">
 
                 <a-form-item label="Số lượng">

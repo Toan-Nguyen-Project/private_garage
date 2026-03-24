@@ -1,8 +1,6 @@
 <template>
     <AdminLayout>
         <div class="container" v-if="repair">
-
-            <!-- HEADER -->
             <div class="header">
                 <div>
                     <h1>Chi tiết sửa chữa</h1>
@@ -13,26 +11,20 @@
 
                 <div class="header-actions">
                     <a-space>
-                        <a-button v-if="repair.status === 'pending'" @click="updateStatus('assigned')">Phân
-                            công</a-button>
-                        <a-button v-if="repair.status === 'assigned'" @click="updateStatus('repairing')">Bắt đầu
-                            sửa</a-button>
-                        <a-button v-if="repair.status === 'repairing'" @click="updateStatus('waiting_parts')">Chờ phụ
-                            tùng</a-button>
-                        <a-button v-if="repair.status === 'waiting_parts'" @click="updateStatus('repairing')">Tiếp tục
-                            sửa</a-button>
-                        <a-button v-if="['repairing', 'waiting_parts'].includes(repair.status)" type="primary"
-                            @click="completeModal = true">Sửa xong</a-button>
-                        <a-button v-if="repair.status === 'completed'" @click="updateStatus('returned')">Trả
-                            xe</a-button>
+                        <span style="color: #666; font-weight: 500;">Trạng thái:</span>
+
+                        <a-select v-model:value="repair.status" style="width: 180px" @change="updateStatus">
+                            <a-select-option value="pending">Mới tiếp nhận</a-select-option>
+                            <a-select-option value="repairing">Đang sửa chữa</a-select-option>
+                            <a-select-option value="maintenancing">Đang bảo dưỡng</a-select-option>
+                            <a-select-option value="waiting_parts">Chờ vật tư</a-select-option>
+                            <a-select-option value="completed">Hoàn thành</a-select-option>
+                        </a-select>
                     </a-space>
-                    <a-tag :color="statusColor(repair.status)">{{ REPAIR_STATUS_LABELS[repair.status] }}</a-tag>
                 </div>
             </div>
 
             <div class="section-stack">
-
-                <!-- INFO -->
                 <a-card title="Thông tin xe" bordered>
                     <a-descriptions :column="1" bordered>
                         <a-descriptions-item label="Biển số">{{ repair.licensePlate }}</a-descriptions-item>
@@ -56,7 +48,7 @@
                         :pagination="false" bordered>
                         <template #bodyCell="{ column, record }">
                             <template v-if="column.dataIndex === 'isLeader'">
-                                <a-tag v-if="record.isLeader" color="green">Leader</a-tag>
+                                <a-tag v-if="record.isLeader" color="green">Người phụ trách</a-tag>
                             </template>
                             <template v-else-if="column.key === 'action'">
                                 <a-space>
@@ -80,9 +72,12 @@
                         :pagination="false" bordered>
                         <template #bodyCell="{ column, record }">
                             <template v-if="column.key === 'action'">
-                                <a-popconfirm title="Xóa vật tư?" @confirm="removeMaterial(record.id)">
-                                    <a-button type="link" danger>Xóa</a-button>
-                                </a-popconfirm>
+                                <a-space>
+                                    <a-button type="link" @click="openEditMaterial(record)">Sửa</a-button>
+                                    <a-popconfirm title="Xóa vật tư?" @confirm="removeMaterial(record.id)">
+                                        <a-button type="link" danger>Xóa</a-button>
+                                    </a-popconfirm>
+                                </a-space>
                             </template>
                         </template>
                     </a-table>
@@ -92,7 +87,7 @@
 
             <!-- COMPLETE MODAL -->
             <a-modal v-model:open="completeModal" title="Hoàn thành sửa chữa" @ok="onComplete"
-                :confirm-loading="completeLoading">
+                :confirm-loading="completeLoading" ok-text="Lưu" cancel-text="Hủy">
                 <a-form ref="completeFormRef" layout="vertical" :model="completeForm">
                     <a-form-item label="Tình trạng sau sửa" name="finalCondition" :rules="[{ required: true }]">
                         <a-textarea v-model:value="completeForm.finalCondition" />
@@ -110,7 +105,7 @@
 
             <!-- ADD MEMBER MODAL -->
             <a-modal v-model:open="addMemberModal" title="Thêm thành viên" @ok="submitAddMember"
-                :confirm-loading="submitting">
+                :confirm-loading="submitting" ok-text="Lưu" cancel-text="Hủy">
                 <a-form layout="vertical" :model="memberForm">
                     <a-form-item label="Chọn thợ" :rules="[{ required: true, message: 'Chọn thợ' }]">
                         <a-select v-model:value="memberForm.memberId" placeholder="Chọn thợ">
@@ -120,7 +115,7 @@
                         </a-select>
                     </a-form-item>
 
-                    <a-form-item label="Là tổ trưởng">
+                    <a-form-item label="Là người phụ trách">
                         <a-checkbox v-model:checked="memberForm.isLeader" />
                     </a-form-item>
 
@@ -130,9 +125,21 @@
                 </a-form>
             </a-modal>
 
+            <a-modal v-model:open="editMemberModal" title="Sửa thông tin thành viên" @ok="submitEditMember"
+                :confirm-loading="submitting" ok-text="Lưu" cancel-text="Hủy">
+                <a-form layout="vertical">
+                    <a-form-item label="Là tổ trưởng">
+                        <a-checkbox v-model:checked="editMemberForm.isLeader" />
+                    </a-form-item>
+                    <a-form-item label="Mô tả công việc">
+                        <a-textarea v-model:value="editMemberForm.workDescription" :rows="3" />
+                    </a-form-item>
+                </a-form>
+            </a-modal>
+
             <!-- ADD MATERIAL MODAL -->
             <a-modal v-model:open="addMaterialModal" title="Thêm vật tư" @ok="onAddMaterial"
-                :confirm-loading="submitting">
+                :confirm-loading="submitting" ok-text="Lưu" cancel-text="Hủy">
                 <a-form ref="addMaterialFormRef" layout="vertical" :model="materialForm">
                     <a-form-item label="Tên vật tư" :rules="[{ required: true }]">
                         <a-input v-model:value="materialForm.name" />
@@ -142,6 +149,21 @@
                     </a-form-item>
                     <a-form-item label="Ghi chú">
                         <a-textarea v-model:value="materialForm.note" :rows="2" />
+                    </a-form-item>
+                </a-form>
+            </a-modal>
+
+            <a-modal v-model:open="editMaterialModal" title="Sửa vật tư" @ok="submitEditMaterial"
+                :confirm-loading="submitting" ok-text="Lưu" cancel-text="Hủy">
+                <a-form layout="vertical">
+                    <a-form-item label="Tên vật tư" :rules="[{ required: true }]">
+                        <a-input v-model:value="editMaterialForm.name" />
+                    </a-form-item>
+                    <a-form-item label="Số lượng" :rules="[{ required: true }]">
+                        <a-input-number v-model:value="editMaterialForm.quantity" :min="1" />
+                    </a-form-item>
+                    <a-form-item label="Ghi chú">
+                        <a-textarea v-model:value="editMaterialForm.note" :rows="2" />
                     </a-form-item>
                 </a-form>
             </a-modal>
@@ -190,13 +212,9 @@ import { message } from "ant-design-vue"
 import AdminLayout from "../../layouts/AdminLayout.vue"
 import { REPAIR_STATUS_LABELS } from "../../constant/enum"
 import { formatDate } from "../../helpers/format"
-import dayjs from "dayjs"
 
 const route = useRoute()
 
-/* =========================
-   STATE
-========================= */
 const repair = ref(null)
 const loading = ref(false)
 
@@ -212,10 +230,8 @@ const addMaterialModal = ref(false)
 
 const completeFormRef = ref()
 const addMaterialFormRef = ref()
+const editMaterialModal = ref(false)
 
-/* =========================
-   FORMS
-========================= */
 const completeForm = reactive({
     finalCondition: "",
     handoverPerson: "",
@@ -240,9 +256,13 @@ const materialForm = reactive({
     note: "",
 })
 
-/* =========================
-   TABLE COLUMNS
-========================= */
+const editMaterialForm = reactive({
+    id: null,
+    name: "",
+    quantity: 1,
+    note: "",
+})
+
 const teamColumns = [
     { title: "Tên", dataIndex: "name" },
     { title: "Leader", dataIndex: "isLeader" },
@@ -254,11 +274,9 @@ const materialColumns = [
     { title: "Tên", dataIndex: "name" },
     { title: "Số lượng", dataIndex: "quantity" },
     { title: "Ghi chú", dataIndex: "note" },
+    { title: "Hành động", key: "action" },
 ]
 
-/* =========================
-   STATUS COLOR
-========================= */
 const statusColor = (status) => {
     const map = {
         pending: "orange",
@@ -271,9 +289,7 @@ const statusColor = (status) => {
     return map[status] || "default"
 }
 
-/* =========================
-   FETCH DATA
-========================= */
+
 async function fetchDetail() {
     loading.value = true
     try {
@@ -289,23 +305,91 @@ async function fetchDetail() {
     loading.value = false
 }
 
-/* =========================
-   STATUS
-========================= */
+
 async function updateStatus(status) {
+    loading.value = true
     try {
         const res = await window.api.repair.updateStatus(repair.value.id, status)
         if (!res.ok) throw new Error(res.error)
+
         message.success("Đã cập nhật trạng thái")
+        await fetchDetail()
+    } catch (err) {
+        message.error(err.message)
+        await fetchDetail()
+    } finally {
+        loading.value = false
+    }
+}
+
+async function submitEditMember() {
+    submitting.value = true
+    try {
+        const payload = {
+            id: editMemberForm.id,
+            repairOrderId: repair.value.id,
+            isLeader: !!editMemberForm.isLeader,
+            workDescription: editMemberForm.workDescription
+        }
+        const res = await window.api.repair.updateMember(payload)
+
+        if (!res || !res.ok) {
+            throw new Error(res?.error || "Cập nhật thất bại");
+        }
+
+        message.success("Cập nhật thành công")
+        editMemberModal.value = false
+        await fetchDetail()
+    } catch (err) {
+        message.error(err.message)
+    } finally {
+        submitting.value = false
+    }
+}
+
+async function removeMaterial(id) {
+    try {
+        const res = await window.api.repair.removeMaterial(id)
+        if (!res.ok) throw new Error(res.error)
+        message.success("Đã xoá vật tư")
         await fetchDetail()
     } catch (err) {
         message.error(err.message)
     }
 }
 
-/* =========================
-   COMPLETE REPAIR
-========================= */
+function openEditMaterial(record) {
+    editMaterialForm.id = record.id
+    editMaterialForm.name = record.name
+    editMaterialForm.quantity = record.quantity
+    editMaterialForm.note = record.note || ""
+    editMaterialModal.value = true
+}
+
+async function submitEditMaterial() {
+    if (!editMaterialForm.name) return message.warning("Nhập tên vật tư")
+    submitting.value = true
+    try {
+        const payload = {
+            name: editMaterialForm.name,
+            quantity: Number(editMaterialForm.quantity),
+            note: editMaterialForm.note
+        }
+
+        const res = await window.api.repair.updateMaterial(editMaterialForm.id, payload)
+
+        if (!res.ok) throw new Error(res.error)
+
+        message.success("Cập nhật vật tư thành công")
+        editMaterialModal.value = false
+        await fetchDetail()
+    } catch (err) {
+        message.error(err.message)
+    } finally {
+        submitting.value = false
+    }
+}
+
 async function onComplete() {
     try {
         await completeFormRef.value.validate()
@@ -327,9 +411,6 @@ async function onComplete() {
     }
 }
 
-/* =========================
-   TEAM MEMBER
-========================= */
 function openAddMember() {
     addMemberModal.value = true
 }
@@ -339,17 +420,27 @@ async function submitAddMember() {
     submitting.value = true
     try {
         const payload = {
-            repairOrderId: repair.value.id,
-            memberId: memberForm.memberId,
-            isLeader: memberForm.isLeader,
+            repairOrderId: Number(repair.value.id),
+            memberId: Number(memberForm.memberId),
+            isLeader: !!memberForm.isLeader,
             workDescription: memberForm.workDescription
         }
-        const res = await window.api.repair.assignMember(JSON.parse(JSON.stringify(payload)))
-        if (!res.ok) throw new Error(res.error)
-        message.success("Đã thêm thành viên")
-        addMemberModal.value = false
-        await fetchDetail()
+
+        const res = await window.api.repair.assignMember(payload)
+
+        if (res && res.ok) {
+            message.success("Đã thêm thành viên")
+            addMemberModal.value = false
+
+            memberForm.memberId = null
+            memberForm.isLeader = false
+            memberForm.workDescription = ""
+            await fetchDetail()
+        } else {
+            throw new Error(res?.error || "Lỗi không xác định")
+        }
     } catch (err) {
+        console.error(err)
         message.error(err.message)
     } finally {
         submitting.value = false
@@ -366,15 +457,12 @@ async function removeTeamMember(id) {
 }
 
 function openEditMember(record) {
-    editMemberForm.id = record.id
-    editMemberForm.isLeader = record.isLeader
-    editMemberForm.workDescription = record.workDescription || ""
-    editMemberModal.value = true
+    editMemberForm.id = record.id;
+    editMemberForm.isLeader = !!record.isLeader;
+    editMemberForm.workDescription = record.workDescription || "";
+    editMemberModal.value = true;
 }
 
-/* =========================
-   MATERIALS
-========================= */
 function openAddMaterial() {
     addMaterialModal.value = true
 }
@@ -383,19 +471,23 @@ async function onAddMaterial() {
     try { await addMaterialFormRef.value.validate() } catch { return }
     submitting.value = true
     try {
-        const payload = JSON.parse(JSON.stringify(materialForm))
-        const res = await window.api.repairMaterial.add(repair.value.id, payload)
+        const payload = {
+            ...JSON.parse(JSON.stringify(materialForm)),
+            repairOrderId: repair.value.id
+        }
+
+        const res = await window.api.repair.addMaterial(payload)
         if (!res.ok) throw new Error(res.error)
+
         message.success("Đã thêm vật tư")
         addMaterialModal.value = false
+
+        Object.assign(materialForm, { name: "", quantity: 1, note: "" })
         await fetchDetail()
     } catch (err) {
         message.error(err.message)
     } finally { submitting.value = false }
 }
 
-/* =========================
-   MOUNT
-========================= */
 onMounted(fetchDetail)
 </script>

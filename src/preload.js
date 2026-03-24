@@ -62,5 +62,12 @@ contextBridge.exposeInMainWorld("api", {
     removeMember: (id) => ipcRenderer.invoke("repair:removeMember", id),
 
     updateMember: (data) => ipcRenderer.invoke("repair:updateMember", data),
+
+    addMaterial: (data) => ipcRenderer.invoke("repair:addMaterial", data),
+
+    updateMaterial: (id, data) =>
+      ipcRenderer.invoke("repair:updateMaterial", id, data),
+
+    removeMaterial: (id) => ipcRenderer.invoke("repair:removeMaterial", id),
   },
 });

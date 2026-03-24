@@ -12,7 +12,7 @@ export async function addRepairMaterials(repairOrderId, payload) {
         quantity: payload.quantity,
         note: payload.note || null,
       })
-      .returning(); // trả về object mới thêm
+      .returning();
     return material;
   });
 

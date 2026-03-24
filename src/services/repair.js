@@ -194,26 +194,30 @@ export async function listTeamMembers() {
     .orderBy(asc(repairTeamMembers.name));
 }
 
-export function assignTeamMember(data) {
-  return db.transaction((tx) => {
-    if (data.isLeader) {
-      tx.update(repairTeamAssignments)
-        .set({ isLeader: false })
-        .where(eq(repairTeamAssignments.repairOrderId, data.repairOrderId));
-    }
+export async function assignTeamMember(data) {
+  const rId = Number(data.repairOrderId);
+  const mId = Number(data.memberId);
+  const isLeader = data.isLeader ? 1 : 0;
 
-    const [result] = tx
-      .insert(repairTeamAssignments)
-      .values({
-        repairOrderId: data.repairOrderId,
-        memberId: data.memberId,
-        isLeader: data.isLeader || false,
-        workDescription: data.workDescription,
-      })
-      .returning();
+  if (isLeader === 1) {
+    // Chạy tuần tự thay vì bọc transaction
+    await db
+      .update(repairTeamAssignments)
+      .set({ isLeader: 0 })
+      .where(eq(repairTeamAssignments.repairOrderId, rId));
+  }
 
-    return result;
-  });
+  const results = await db
+    .insert(repairTeamAssignments)
+    .values({
+      repairOrderId: rId,
+      memberId: mId,
+      isLeader: isLeader,
+      workDescription: data.workDescription || null,
+    })
+    .returning();
+
+  return results[0];
 }
 
 export async function removeTeamMember(id) {
@@ -224,31 +228,45 @@ export async function removeTeamMember(id) {
   return true;
 }
 
-export function updateMember(data) {
-  return db.transaction((tx) => {
-    if (data.isLeader) {
-      tx.update(repairTeamAssignments)
-        .set({ isLeader: false })
-        .where(
-          and(
-            eq(repairTeamAssignments.repairOrderId, data.repairOrderId),
-            sql`${repairTeamAssignments.id} != ${data.id}`,
-          ),
-        );
+export async function updateMember(data) {
+  try {
+    // 1. Ép kiểu cực kỳ cẩn thận
+    const assignmentId = Number(data.id);
+    const orderId = Number(data.repairOrderId);
+    const isLeaderValue = data.isLeader ? 1 : 0;
+
+    console.log("Đang cập nhật assignment ID:", assignmentId);
+
+    // 2. Xử lý Leader (Chạy tuần tự thay vì bọc Transaction)
+    if (isLeaderValue === 1) {
+      await db
+        .update(repairTeamAssignments)
+        .set({ isLeader: 0 })
+        .where(eq(repairTeamAssignments.repairOrderId, orderId));
     }
 
-    const [result] = tx
+    // 3. Thực hiện cập nhật chính
+    const results = await db
       .update(repairTeamAssignments)
       .set({
-        isLeader: data.isLeader ?? false,
-        workDescription: data.workDescription ?? null,
-        technicalNote: data.technicalNote ?? null,
+        isLeader: isLeaderValue,
+        workDescription: data.workDescription || null,
       })
-      .where(eq(repairTeamAssignments.id, data.id))
+      .where(eq(repairTeamAssignments.id, assignmentId))
       .returning();
 
-    return result;
-  });
+    // 4. Kiểm tra kết quả trả về
+    if (!results || results.length === 0) {
+      console.warn("Không tìm thấy bản ghi nào trong DB có ID =", assignmentId);
+      return null;
+    }
+
+    console.log("Cập nhật thành công bản ghi:", results[0]);
+    return results[0];
+  } catch (error) {
+    console.error("Lỗi thực thi Update:", error);
+    throw error;
+  }
 }
 
 /*
@@ -293,5 +311,41 @@ export async function updateRepairStatus(repairId, status) {
     .set({ status })
     .where(eq(repairOrders.id, repairId));
 
+  return true;
+}
+
+/* |--------------------------------------------------------------------------
+| REPAIR MATERIALS (Bổ sung thêm)
+|--------------------------------------------------------------------------
+*/
+
+export async function addMaterial(data) {
+  const [result] = await db
+    .insert(repairMaterials)
+    .values({
+      repairOrderId: data.repairOrderId,
+      name: data.name,
+      quantity: data.quantity,
+      note: data.note,
+    })
+    .returning();
+  return result;
+}
+
+export async function updateMaterial(id, data) {
+  const [result] = await db
+    .update(repairMaterials)
+    .set({
+      name: data.name,
+      quantity: data.quantity,
+      note: data.note,
+    })
+    .where(eq(repairMaterials.id, id))
+    .returning();
+  return result;
+}
+
+export async function removeMaterial(id) {
+  await db.delete(repairMaterials).where(eq(repairMaterials.id, id));
   return true;
 }
