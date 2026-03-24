@@ -60,12 +60,26 @@ const routes = [
         component: () => import("../pages/Repair/RepairCreate.vue"),
       },
       {
+        path: ":id/done",
+        component: () => import("../pages/Repair/RepairDone.vue"),
+      },
+      {
+        path: ":id/view",
+        component: () => import("../pages/Repair/RepairView.vue"),
+      },
+      {
         path: ":id",
         component: () => import("../pages/Repair/RepairDetail.vue"),
       },
     ],
   },
-
+  {
+    path: "/histories",
+    meta: { requiresAuth: true },
+    children: [
+      { path: "", component: () => import("../pages/History/History.vue") },
+    ],
+  },
   {
     path: "/vehicles",
     meta: { requiresAuth: true },

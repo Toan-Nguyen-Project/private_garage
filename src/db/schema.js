@@ -85,8 +85,8 @@ export const repairOrders = sqliteTable("repair_orders", {
 
   startTime: integer("start_time", { mode: "timestamp" }),
 
-  finishTime: integer("finish_time", { mode: "timestamp" }),
-
+  notes: text("notes"),
+  
   exitTime: integer("exit_time", { mode: "timestamp" }),
 
   handoverPerson: text("handover_person"),

@@ -46,44 +46,44 @@ export async function listRepairOrders({
   sortField = "startTime",
   sortOrder = "desc",
   keyword = "",
+  status = null,
+  unitId = null,
 } = {}) {
   const offset = (page - 1) * pageSize;
+  const filters = [];
 
-  const sortableFields = {
-    id: repairOrders.id,
-    startTime: repairOrders.startTime,
-    status: repairOrders.status,
-    createdAt: repairOrders.createdAt,
-  };
+  if (keyword) filters.push(like(vehicles.licensePlate, `%${keyword}%`));
+  if (status) filters.push(eq(repairOrders.status, status));
+  if (unitId) filters.push(eq(vehicles.unitId, Number(unitId)));
 
-  const orderColumn = sortableFields[sortField] || repairOrders.startTime;
-
-  const orderBy = sortOrder === "asc" ? asc(orderColumn) : desc(orderColumn);
-
-  const whereClause = keyword
-    ? like(vehicles.licensePlate, `%${keyword}%`)
-    : undefined;
+  const whereClause = filters.length > 0 ? and(...filters) : undefined;
 
   const data = await db
     .select({
       id: repairOrders.id,
-
       licensePlate: vehicles.licensePlate,
       vehicleType: vehicles.vehicleType,
-
       unitName: units.name,
-
       startTime: repairOrders.startTime,
-
       status: repairOrders.status,
-
-      repairReason: repairOrders.repairReason,
+      leaderName: sql`(
+        SELECT ${repairTeamMembers.name}
+        FROM ${repairTeamAssignments}
+        JOIN ${repairTeamMembers} ON ${repairTeamAssignments.memberId} = ${repairTeamMembers.id}
+        WHERE ${repairTeamAssignments.repairOrderId} = ${repairOrders.id} 
+        AND ${repairTeamAssignments.isLeader} = 1
+        LIMIT 1
+      )`,
     })
     .from(repairOrders)
     .leftJoin(vehicles, eq(repairOrders.vehicleId, vehicles.id))
     .leftJoin(units, eq(vehicles.unitId, units.id))
     .where(whereClause)
-    .orderBy(orderBy)
+    .orderBy(
+      sortOrder === "asc"
+        ? asc(repairOrders[sortField] || repairOrders.startTime)
+        : desc(repairOrders[sortField] || repairOrders.startTime),
+    )
     .limit(pageSize)
     .offset(offset);
 
@@ -96,43 +96,33 @@ export async function listRepairOrders({
   return {
     data,
     total: Number(totalResult[0].count),
-    page,
-    pageSize,
   };
 }
-
 /*
 |--------------------------------------------------------------------------
 | GET REPAIR DETAIL
 |--------------------------------------------------------------------------
 */
 export async function getRepairDetail(id) {
+  console.log("id", id);
   const repairId = Number(id);
 
   const [repair] = await db
     .select({
       id: repairOrders.id,
-
       startTime: repairOrders.startTime,
-      finishTime: repairOrders.finishTime,
       exitTime: repairOrders.exitTime,
-
       status: repairOrders.status,
-
       repairReason: repairOrders.repairReason,
-
       initialCondition: repairOrders.initialCondition,
       finalCondition: repairOrders.finalCondition,
-
       receivedBy: repairOrders.receivedBy,
-
       handoverPerson: repairOrders.handoverPerson,
       receiverPerson: repairOrders.receiverPerson,
-
       licensePlate: vehicles.licensePlate,
       vehicleType: vehicles.vehicleType,
-
       unitName: units.name,
+      notes: repairOrders.notes,
     })
     .from(repairOrders)
     .leftJoin(vehicles, eq(repairOrders.vehicleId, vehicles.id))
@@ -230,14 +220,10 @@ export async function removeTeamMember(id) {
 
 export async function updateMember(data) {
   try {
-    // 1. Ép kiểu cực kỳ cẩn thận
     const assignmentId = Number(data.id);
     const orderId = Number(data.repairOrderId);
     const isLeaderValue = data.isLeader ? 1 : 0;
 
-    console.log("Đang cập nhật assignment ID:", assignmentId);
-
-    // 2. Xử lý Leader (Chạy tuần tự thay vì bọc Transaction)
     if (isLeaderValue === 1) {
       await db
         .update(repairTeamAssignments)
@@ -245,7 +231,6 @@ export async function updateMember(data) {
         .where(eq(repairTeamAssignments.repairOrderId, orderId));
     }
 
-    // 3. Thực hiện cập nhật chính
     const results = await db
       .update(repairTeamAssignments)
       .set({
@@ -255,16 +240,13 @@ export async function updateMember(data) {
       .where(eq(repairTeamAssignments.id, assignmentId))
       .returning();
 
-    // 4. Kiểm tra kết quả trả về
     if (!results || results.length === 0) {
       console.warn("Không tìm thấy bản ghi nào trong DB có ID =", assignmentId);
       return null;
     }
 
-    console.log("Cập nhật thành công bản ghi:", results[0]);
     return results[0];
   } catch (error) {
-    console.error("Lỗi thực thi Update:", error);
     throw error;
   }
 }
@@ -275,28 +257,25 @@ export async function updateMember(data) {
 |--------------------------------------------------------------------------
 */
 
-export async function completeRepair(id, payload) {
-  const [result] = await db
-    .update(repairOrders)
-    .set({
-      status: "completed",
+export async function updateHandover(id, data) {
+  try {
+    const result = await db
+      .update(repairOrders)
+      .set({
+        exitTime: data.exitTime ? new Date(data.exitTime) : new Date(),
+        handoverPerson: data.handoverPerson,
+        receiverPerson: data.receiverPerson,
+        finalCondition: data.finalCondition,
+        notes: data.notes,
+        status: "returned",
+        updatedAt: new Date(),
+      })
+      .where(eq(repairOrders.id, Number(id)));
 
-      finishTime: payload.finishTime
-        ? new Date(payload.finishTime)
-        : new Date(),
-
-      exitTime: payload.exitTime ? new Date(payload.exitTime) : new Date(),
-
-      finalCondition: payload.finalCondition,
-
-      handoverPerson: payload.handoverPerson,
-
-      receiverPerson: payload.receiverPerson,
-    })
-    .where(eq(repairOrders.id, id))
-    .returning();
-
-  return result;
+    return { ok: true, data: result };
+  } catch (error) {
+    return { ok: false, error: error.message };
+  }
 }
 
 /*

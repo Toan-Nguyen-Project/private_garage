@@ -55,20 +55,12 @@
                     </a-col>
                 </a-row>
 
-
-
-                <!-- INITIAL CONDITION -->
                 <a-form-item label="Tình trạng ban đầu">
 
                     <a-textarea v-model:value="form.initialCondition" :rows="3"
                         placeholder="Mô tả tình trạng xe khi vào xưởng" />
 
                 </a-form-item>
-
-                <!-- BUTTON -->
-
-
-
 
             </a-card>
             <div class="action-bar">
@@ -101,12 +93,6 @@ const vehicleLoading = ref(false)
 
 const vehicles = ref([])
 
-/*
-|--------------------------------------------------------------------------
-| FORM
-|--------------------------------------------------------------------------
-*/
-
 const form = reactive({
     vehicleId: null,
     repairReason: "",
@@ -115,12 +101,6 @@ const form = reactive({
     deliveredBy: "",
     startTime: dayjs()
 })
-
-/*
-|--------------------------------------------------------------------------
-| FETCH VEHICLES
-|--------------------------------------------------------------------------
-*/
 
 const fetchVehicles = async (keyword = "") => {
 
@@ -147,11 +127,6 @@ const fetchVehicles = async (keyword = "") => {
 
 }
 
-/*
-|--------------------------------------------------------------------------
-| DEBOUNCE SEARCH
-|--------------------------------------------------------------------------
-*/
 
 let timer
 
@@ -167,28 +142,13 @@ const debouncedSearch = (keyword) => {
 
 }
 
-/*
-|--------------------------------------------------------------------------
-| CREATE VEHICLE
-|--------------------------------------------------------------------------
-*/
-
 const openCreateVehicle = () => {
-
     router.push("/vehicles/create")
-
 }
 
-/*
-|--------------------------------------------------------------------------
-| SUBMIT
-|--------------------------------------------------------------------------
-*/
 
 const submitForm = async () => {
-
     loading.value = true
-
     try {
 
         const payload = {
@@ -215,13 +175,6 @@ const submitForm = async () => {
     loading.value = false
 
 }
-
-/*
-|--------------------------------------------------------------------------
-| RESET
-|--------------------------------------------------------------------------
-*/
-
 const resetForm = () => {
 
     form.vehicleId = null
@@ -233,11 +186,6 @@ const resetForm = () => {
 
 }
 
-/*
-|--------------------------------------------------------------------------
-| INIT
-|--------------------------------------------------------------------------
-*/
 
 onMounted(() => {
 

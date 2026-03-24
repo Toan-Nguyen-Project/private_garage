@@ -4,7 +4,6 @@ import {
   createVehicleIntake,
   listRepairOrders,
   getRepairDetail,
-  completeRepair,
   assignTeamMember,
   removeTeamMember,
   listTeamMembers,
@@ -13,6 +12,7 @@ import {
   addMaterial,
   updateMaterial,
   removeMaterial,
+  updateHandover,
 } from "../services/repair.js";
 
 /*
@@ -85,10 +85,11 @@ export function registerRepairIpc() {
   | COMPLETE
   |--------------------------------------------------------------------------
   */
-  ipcMain.handle("repair:complete", async (_, id, payload) => {
+  ipcMain.handle("repair:updateHandover", async (_, id, payload) => {
     try {
       if (!id) throw new Error("Missing id");
-      return ok(await completeRepair(id, payload || {}));
+      const result = await updateHandover(id, payload || {});
+      return ok(result);
     } catch (err) {
       return fail(err);
     }

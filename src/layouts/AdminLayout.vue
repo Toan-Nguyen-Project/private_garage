@@ -49,10 +49,10 @@
                 </a-menu-item>
 
                 <!-- Vật tư -->
-                <a-menu-item key="/materials">
-                    <router-link to="/materials" class="menu-link">
+                <a-menu-item key="/histories">
+                    <router-link to="/histories" class="menu-link">
                         <AppstoreOutlined />
-                        <span>Quản lí Vật tư</span>
+                        <span>Lịch sử</span>
                     </router-link>
                 </a-menu-item>
 

@@ -31,10 +31,10 @@
                         <a-descriptions-item label="Loại xe">{{ repair.vehicleType }}</a-descriptions-item>
                         <a-descriptions-item label="Đơn vị">{{ repair.unitName }}</a-descriptions-item>
                         <a-descriptions-item label="Thời gian vào">{{ formatDate(repair.startTime)
-                        }}</a-descriptions-item>
+                            }}</a-descriptions-item>
                         <a-descriptions-item label="Người nhận">{{ repair.receivedBy || "—" }}</a-descriptions-item>
                         <a-descriptions-item label="Tình trạng ban đầu">{{ repair.initialCondition || "—"
-                        }}</a-descriptions-item>
+                            }}</a-descriptions-item>
                     </a-descriptions>
                 </a-card>
 
@@ -210,7 +210,6 @@ import { ref, onMounted, reactive } from "vue"
 import { useRoute } from "vue-router"
 import { message } from "ant-design-vue"
 import AdminLayout from "../../layouts/AdminLayout.vue"
-import { REPAIR_STATUS_LABELS } from "../../constant/enum"
 import { formatDate } from "../../helpers/format"
 
 const route = useRoute()
@@ -440,7 +439,6 @@ async function submitAddMember() {
             throw new Error(res?.error || "Lỗi không xác định")
         }
     } catch (err) {
-        console.error(err)
         message.error(err.message)
     } finally {
         submitting.value = false

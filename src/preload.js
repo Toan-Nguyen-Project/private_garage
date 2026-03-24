@@ -69,5 +69,8 @@ contextBridge.exposeInMainWorld("api", {
       ipcRenderer.invoke("repair:updateMaterial", id, data),
 
     removeMaterial: (id) => ipcRenderer.invoke("repair:removeMaterial", id),
+
+    updateHandover: (id, payload) =>
+      ipcRenderer.invoke("repair:updateHandover", id, payload),
   },
 });
