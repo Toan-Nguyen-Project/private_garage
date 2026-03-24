@@ -3,7 +3,7 @@
         <div class="container" v-if="repair">
             <div class="header">
                 <div>
-                    <h1>Chi tiết sửa chữa</h1>
+                    <h1 class="title">CẬP NHẬT SỬA CHỬA</h1>
                     <p class="subtitle">
                         {{ repair.licensePlate }} — {{ repair.vehicleType }}
                     </p>

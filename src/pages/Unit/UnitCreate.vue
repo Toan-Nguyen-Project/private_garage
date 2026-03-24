@@ -1,8 +1,8 @@
 <template>
     <AdminLayout>
-        <h2 class="page-title">
+        <h1 class="title">
             THÊM ĐƠN VỊ
-        </h2>
+        </h1>
         <a-form ref="formRef" :model="formState" layout="vertical" @finish="submit">
             <a-card title="Thông tin đơn vị" class="section-card">
 
@@ -81,6 +81,12 @@ const submit = async () => {
 </script>
 
 <style scoped>
+.title {
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+
 .section-card {
     margin-bottom: 1rem;
 }

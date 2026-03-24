@@ -2,9 +2,9 @@
     <AdminLayout>
         <!-- HEADER -->
         <div class="header">
-            <h2 class="page-title">
+            <h1 class="title">
                 TIẾP NHẬN XE
-            </h2>
+            </h1>
 
             <a-button type="dashed" @click="openCreateVehicle">
                 + Thêm xe mới

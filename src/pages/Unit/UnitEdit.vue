@@ -81,9 +81,9 @@ onMounted(loadData)
 
 <template>
     <AdminLayout>
-        <h2 class="page-title">
+        <h1 class="title">
             SỬA ĐƠN VỊ
-        </h2>
+        </h1>
 
         <a-form ref="formRef" :model="formState" layout="vertical">
             <a-card title="Chỉnh sửa đơn vị" :loading="loading" class="section-card">

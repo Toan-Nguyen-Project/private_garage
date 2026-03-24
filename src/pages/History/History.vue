@@ -57,9 +57,11 @@
                 </template>
 
                 <template v-if="column.key === 'action'">
-                    <a-button type="default" size="small" @click="goDetail(record)">
-                        Xem chi tiết
-                    </a-button>
+                    <div class="action-wrapper">
+                        <a-button type="default" size="small" @click="goDetail(record)">
+                            Xem chi tiết
+                        </a-button>
+                    </div>
                 </template>
             </template>
         </a-table>
@@ -80,7 +82,7 @@ const total = ref(0);
 const keyword = ref("");
 const filterUnit = ref(null);
 const units = ref([]);
-const dateRange = ref([]); // [dayjs, dayjs]
+const dateRange = ref([]);
 
 const pagination = ref({
     current: 1,
@@ -88,7 +90,7 @@ const pagination = ref({
 });
 
 const sorter = ref({
-    field: "exitTime", // Mặc định sắp xếp theo thời gian ra mới nhất
+    field: "exitTime",
     order: "desc",
 });
 
@@ -136,7 +138,7 @@ const columns = [
         key: "receiverPerson",
     },
     {
-        title: "Thao tác",
+        title: "Hành động",
         key: "action",
         width: 110,
         fixed: 'right',
@@ -145,7 +147,6 @@ const columns = [
 ];
 
 const goDetail = (record) => {
-    // Chuyển sang trang View chi tiết đã làm
     router.push(`/repairs/${record.id}/view`);
 };
 
@@ -167,8 +168,6 @@ const fetchData = async (resetPage = false) => {
             startDate,
             endDate
         });
-
-        console.log(res);
 
         if (!res.ok) throw new Error(res.error);
         tableData.value = res.data.data;
@@ -218,5 +217,13 @@ onMounted(async () => {
 
 .mb-16 {
     margin-bottom: 16px;
+}
+
+.action-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
 }
 </style>

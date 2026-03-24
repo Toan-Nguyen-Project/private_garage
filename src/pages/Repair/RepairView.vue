@@ -10,7 +10,7 @@
                             <ArrowLeftOutlined />
                         </template> Quay lại
                     </a-button>
-                    <h1 class="title">Chi tiết hồ sơ sửa chữa</h1>
+                    <h1 class="title">CHI TIẾT HỒ SƠ SỬA CHỬA</h1>
                     <p class="subtitle">
                         Mã số: #{{ repair?.id }} — {{ repair?.licensePlate }} ({{ repair?.vehicleType }})
                     </p>

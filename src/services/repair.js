@@ -9,7 +9,7 @@ import {
   repairMaterials,
 } from "../db/schema.js";
 
-import { asc, desc, like, eq, sql, and } from "drizzle-orm";
+import { asc, desc, like, eq, sql, and, between } from "drizzle-orm";
 
 /*
 |--------------------------------------------------------------------------
@@ -48,6 +48,8 @@ export async function listRepairOrders({
   keyword = "",
   status = null,
   unitId = null,
+  startDate = null,
+  endDate = null,
 } = {}) {
   const offset = (page - 1) * pageSize;
   const filters = [];
@@ -55,6 +57,12 @@ export async function listRepairOrders({
   if (keyword) filters.push(like(vehicles.licensePlate, `%${keyword}%`));
   if (status) filters.push(eq(repairOrders.status, status));
   if (unitId) filters.push(eq(vehicles.unitId, Number(unitId)));
+
+  if (startDate && endDate) {
+    const targetField =
+      status === "returned" ? repairOrders.exitTime : repairOrders.startTime;
+    filters.push(between(targetField, new Date(startDate), new Date(endDate)));
+  }
 
   const whereClause = filters.length > 0 ? and(...filters) : undefined;
 
@@ -66,6 +74,10 @@ export async function listRepairOrders({
       unitName: units.name,
       startTime: repairOrders.startTime,
       status: repairOrders.status,
+      exitTime: repairOrders.exitTime,
+      handoverPerson: repairOrders.handoverPerson,
+      receiverPerson: repairOrders.receiverPerson,
+      repairReason: repairOrders.repairReason,
       leaderName: sql`(
         SELECT ${repairTeamMembers.name}
         FROM ${repairTeamAssignments}
@@ -104,7 +116,6 @@ export async function listRepairOrders({
 |--------------------------------------------------------------------------
 */
 export async function getRepairDetail(id) {
-  console.log("id", id);
   const repairId = Number(id);
 
   const [repair] = await db

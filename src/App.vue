@@ -14,8 +14,9 @@
 }
 
 .title {
-    font-size: 22px;
-    font-weight: 600;
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 4px;
 }
 
 .subtitle {

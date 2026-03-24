@@ -55,7 +55,9 @@
                 </template>
 
                 <template v-if="column.key === 'startTime'">
-                    {{ formatDate(record.startTime) }}
+                    <span style="font-weight: 500; color: #1890ff">
+                        {{ formatDate(record.startTime) }}
+                    </span>
                 </template>
 
                 <template v-if="column.key === 'repairReason'">
@@ -260,8 +262,9 @@ onMounted(async () => {
 }
 
 .title {
-    font-size: 22px;
-    font-weight: 600;
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 4px;
 }
 
 .subtitle {
