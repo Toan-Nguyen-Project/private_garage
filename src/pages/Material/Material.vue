@@ -76,7 +76,8 @@
 
         </div>
 
-        <a-modal v-model:open="importModal" title="Nhập vật tư" @ok="submitImport" :confirm-loading="importLoading" ok-text="Lưu" cancel-text="Hủy">
+        <a-modal v-model:open="importModal" title="Nhập vật tư" @ok="submitImport" :confirm-loading="importLoading"
+            ok-text="Lưu" cancel-text="Hủy">
             <a-form layout="vertical" :model="importForm">
 
                 <a-form-item label="Số lượng">
@@ -286,5 +287,9 @@ onMounted(fetchData);
     flex-direction: row;
     justify-content: flex-end;
     gap: 1rem;
+}
+
+.mb-16 {
+    margin-bottom: 16px;
 }
 </style>

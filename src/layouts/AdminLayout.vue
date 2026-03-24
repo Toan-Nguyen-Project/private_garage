@@ -48,15 +48,19 @@
                     </router-link>
                 </a-menu-item>
 
-                <!-- Vật tư -->
                 <a-menu-item key="/histories">
                     <router-link to="/histories" class="menu-link">
-                        <AppstoreOutlined />
+                        <HistoryOutlined />
                         <span>Lịch sử</span>
                     </router-link>
                 </a-menu-item>
 
-
+                <a-menu-item key="/reports">
+                    <router-link to="/reports" class="menu-link">
+                        <PrinterOutlined />
+                        <span>Lập báo cáo</span>
+                    </router-link>
+                </a-menu-item>
 
             </a-menu>
         </a-layout-sider>
@@ -130,10 +134,11 @@ import {
     DashboardOutlined,
     CarOutlined,
     ToolOutlined,
-    AppstoreOutlined,
     TagsOutlined,
     UserOutlined,
-    TeamOutlined
+    TeamOutlined,
+    HistoryOutlined,
+    PrinterOutlined
 } from "@ant-design/icons-vue";
 
 const currentTime = ref("");

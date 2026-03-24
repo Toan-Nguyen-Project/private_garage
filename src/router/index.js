@@ -80,6 +80,13 @@ const routes = [
       { path: "", component: () => import("../pages/History/History.vue") },
     ],
   },
+   {
+    path: "/reports",
+    meta: { requiresAuth: true },
+    children: [
+      { path: "", component: () => import("../pages/Report/Report.vue") },
+    ],
+  },
   {
     path: "/vehicles",
     meta: { requiresAuth: true },
