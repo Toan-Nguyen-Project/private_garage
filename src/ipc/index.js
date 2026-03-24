@@ -4,6 +4,7 @@ import { registerUnitIpc } from "./unitIPC.js";
 import { registerVehicleIpc } from "./vehicleIPC.js";
 import { registerRepairIpc } from "./repairIPC.js";
 import { registerAuthIPC } from "./authIPC.js";
+import { registerDashboardIPC } from "./dashboardIPC.js";
 
 export function registerIpcHandlers() {
   registerTeamMemberIpc();
@@ -12,4 +13,5 @@ export function registerIpcHandlers() {
   registerVehicleIpc();
   registerRepairIpc();
   registerAuthIPC();
+  registerDashboardIPC();
 }

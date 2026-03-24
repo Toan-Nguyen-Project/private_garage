@@ -73,4 +73,7 @@ contextBridge.exposeInMainWorld("api", {
     updateHandover: (id, payload) =>
       ipcRenderer.invoke("repair:updateHandover", id, payload),
   },
+  dashboard: {
+    getStats: () => ipcRenderer.invoke("repair:getStats"),
+  },
 });
