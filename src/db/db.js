@@ -27,42 +27,28 @@ function detectElectron() {
 }
 
 function setupDatabaseFile() {
-  if (isElectron && app) {
-    if (isDev) {
-      // Môi trường Dev: Dùng file trong thư mục data của dự án
-      const devFolder = path.join(process.cwd(), "data");
-      if (!fs.existsSync(devFolder))
-        fs.mkdirSync(devFolder, { recursive: true });
-      dbPath = path.join(devFolder, "app.db");
-    } else {
-      // Môi trường Production (Build .exe)
-      // 1. Xác định nơi chứa file gốc (trong resources như hình bạn chụp)
-      const sourcePath = path.join(process.resourcesPath, "app.db");
+  const sourcePath = path.join(process.resourcesPath, "app.db");
+  const userDataPath = app.getPath("userData");
+  const destPath = path.join(userDataPath, "app.db");
 
-      // 2. Xác định nơi lưu file để chạy (trong AppData để có quyền Ghi)
-      const userDataPath = app.getPath("userData");
-      const destPath = path.join(userDataPath, "app.db");
+  if (isDev) {
+    dbPath = path.join(process.cwd(), "data", "app.db");
+  } else {
+    try {
+      if (fs.existsSync(sourcePath)) {
+        const sourceStats = fs.statSync(sourcePath);
+        const destExists = fs.existsSync(destPath);
 
-      // 3. Nếu chưa có file ở AppData, tiến hành copy từ resources qua
-      if (!fs.existsSync(destPath)) {
-        try {
-          if (fs.existsSync(sourcePath)) {
-            fs.copyFileSync(sourcePath, destPath);
-          } else {
-            // Nếu resources cũng không có, Better-SQLite3 sẽ tự tạo file mới trống
-            console.error("Source DB not found in resources!");
-          }
-        } catch (err) {
-          console.error("Failed to copy DB to userData:", err);
+        // LOGIC: Nếu chưa có file ở AppData HOẶC file ở Resources mới hơn (vừa build lại)
+        if (!destExists || sourceStats.mtime > fs.statSync(destPath).mtime) {
+          fs.copyFileSync(sourcePath, destPath);
+          fs.chmodSync(destPath, 0o666); // Cấp full quyền Đọc/Ghi cho file
         }
       }
-      dbPath = destPath;
+    } catch (err) {
+      console.error("Lỗi cập nhật DB:", err);
     }
-  } else {
-    // Môi trường Node thuần
-    dbPath = path.join(process.cwd(), "data", "app.db");
-    const dir = path.dirname(dbPath);
-    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+    dbPath = destPath;
   }
 }
 
