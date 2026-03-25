@@ -1,29 +1,26 @@
 import { ipcMain } from "electron";
-
 import {
-  createMaterial,
-  listMaterials,
-  getMaterialById,
-  updateMaterial,
-  deleteMaterial,
-  importMaterial,
-} from "../services/material.js";
+  addRepairMaterials,
+  getMaterialsByRepairOrder,
+  removeRepairMaterial,
+  updateRepairMaterial,
+} from "../services/repairMaterial.js";
 
 /*
 |--------------------------------------------------------------------------
-| REGISTER MATERIAL IPC
+| REGISTER REPAIR MATERIAL IPC
 |--------------------------------------------------------------------------
 */
 
-export function registerMaterialIPC() {
+export function registerRepairMaterialIPC() {
   /*
   |--------------------------------------------------------------------------
-  | CREATE
+  | ADD MATERIALS (bulk)
   |--------------------------------------------------------------------------
   */
-  ipcMain.handle("material:create", async (_, data) => {
+  ipcMain.handle("repair-material:add", async (_, repairOrderId, materials) => {
     try {
-      const result = await createMaterial(data);
+      const result = await addRepairMaterials(repairOrderId, materials);
 
       return {
         ok: true,
@@ -39,54 +36,12 @@ export function registerMaterialIPC() {
 
   /*
   |--------------------------------------------------------------------------
-  | LIST
+  | GET BY REPAIR ORDER
   |--------------------------------------------------------------------------
   */
-  ipcMain.handle("material:list", async (_, params) => {
+  ipcMain.handle("repair-material:list", async (_, repairOrderId) => {
     try {
-      const result = await listMaterials(params);
-
-      return {
-        ok: true,
-        data: result,
-      };
-    } catch (err) {
-      return {
-        ok: false,
-        error: err.message,
-      };
-    }
-  });
-
-  /*
-  |--------------------------------------------------------------------------
-  | GET BY ID
-  |--------------------------------------------------------------------------
-  */
-  ipcMain.handle("material:getById", async (_, id) => {
-    try {
-      const result = await getMaterialById(id);
-
-      return {
-        ok: true,
-        data: result,
-      };
-    } catch (err) {
-      return {
-        ok: false,
-        error: err.message,
-      };
-    }
-  });
-
-  /*
-  |--------------------------------------------------------------------------
-  | UPDATE
-  |--------------------------------------------------------------------------
-  */
-  ipcMain.handle("material:update", async (_, id, data) => {
-    try {
-      const result = await updateMaterial(id, data);
+      const result = await getMaterialsByRepairOrder(repairOrderId);
 
       return {
         ok: true,
@@ -105,9 +60,27 @@ export function registerMaterialIPC() {
   | DELETE
   |--------------------------------------------------------------------------
   */
-  ipcMain.handle("material:delete", async (_, id) => {
+  ipcMain.handle("repair-material:delete", async (_, id) => {
     try {
-      const result = await deleteMaterial(id);
+      await removeRepairMaterial(id);
+
+      return { ok: true };
+    } catch (err) {
+      return {
+        ok: false,
+        error: err.message,
+      };
+    }
+  });
+
+  /*
+  |--------------------------------------------------------------------------
+  | UPDATE
+  |--------------------------------------------------------------------------
+  */
+  ipcMain.handle("repair-material:update", async (_, id, data) => {
+    try {
+      const result = await updateRepairMaterial(id, data);
 
       return {
         ok: true,
@@ -121,24 +94,3 @@ export function registerMaterialIPC() {
     }
   });
 }
-
-/*
-|--------------------------------------------------------------------------
-| IMPORT MATERIAL
-|--------------------------------------------------------------------------
-*/
-ipcMain.handle("material:import", async (_, data) => {
-  try {
-    const result = await importMaterial(data);
-
-    return {
-      ok: true,
-      data: result,
-    };
-  } catch (err) {
-    return {
-      ok: false,
-      error: err.message,
-    };
-  }
-});

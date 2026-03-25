@@ -1,7 +1,5 @@
 <template>
     <AdminLayout>
-        <div class="container">
-
             <!-- HEADER -->
             <div class="top">
                 <div>
@@ -53,8 +51,6 @@
                     </template>
                 </template>
             </a-table>
-
-        </div>
     </AdminLayout>
 </template>
 
@@ -175,3 +171,9 @@ const handleChange = (pag, filters, sort) => {
 
 onMounted(fetchData);
 </script>
+
+<style scoped>
+.mb-16 {
+    margin-bottom: 16px;
+}
+</style>

@@ -38,9 +38,9 @@ const submit = async () => {
 <template>
     <AdminLayout>
 
-        <h2 class="page-title">
+        <h1 class="title">
             THÊM THỢ SỬA CHỮA
-        </h2>
+        </h1>
 
         <a-form :model="formState" layout="vertical" class="form" @finish="submit">
 

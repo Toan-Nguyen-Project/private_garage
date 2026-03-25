@@ -18,7 +18,8 @@ async function seedAdmin() {
   }
 
   const hashedPassword = await hashPassword(password);
-  console.log(hashedPassword);
+
+  // 🔥 tạo user
   await db.insert(users).values({
     username,
     passwordHash: hashedPassword,
@@ -26,16 +27,24 @@ async function seedAdmin() {
     role: "admin",
   });
 
-  const unit = await db.insert(units).values({
-    name: "Tiểu đoàn 1",
-  });
+  // 🔥 tạo đơn vị
+  const unitRes = await db
+    .insert(units)
+    .values({
+      name: "Tiểu đoàn 1",
+    })
+    .run();
 
+  const unitId = Number(unitRes.lastInsertRowid);
+
+  // 🔥 tạo xe
   await db.insert(vehicles).values({
     licensePlate: "43A-1243",
     vehicleType: "Xe tải",
-    unitId: unit.id,
+    unitId,
   });
 
+  // 🔥 tạo nhân sự sửa chữa
   await db.insert(repairTeamMembers).values({
     name: "Nguyễn Văn A",
     rank: "Thiếu tá",

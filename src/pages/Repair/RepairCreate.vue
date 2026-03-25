@@ -2,9 +2,9 @@
     <AdminLayout>
         <!-- HEADER -->
         <div class="header">
-            <h2 class="page-title">
+            <h1 class="title">
                 TIẾP NHẬN XE
-            </h2>
+            </h1>
 
             <a-button type="dashed" @click="openCreateVehicle">
                 + Thêm xe mới
@@ -37,45 +37,30 @@
                     </a-col>
 
                     <a-col :span="12">
-                        <a-form-item label="Người giao xe" name="deliveredBy"
-                            :rules="[{ required: true, message: 'Nhập người giao xe' }]">
-                            <a-input v-model:value="form.deliveredBy" placeholder="Nhập tên người giao" />
-                        </a-form-item>
-                    </a-col>
-
-                    <!-- START TIME -->
-                    <a-col :span="12">
-                        <a-form-item label="Thời gian tiếp nhận">
+                        <a-form-item label="Thời gian vào">
                             <a-date-picker v-model:value="form.startTime" show-time style="width:100%" />
                         </a-form-item>
-
                     </a-col>
 
+                    <a-col :span="12">
+                        <!-- REPAIR REASON -->
+                        <a-form-item label="Lý do" name="repairReason" :rules="[
+                            { required: true, message: 'Chọn lý do', trigger: 'change' }
+                        ]">
+                            <a-radio-group v-model:value="form.repairReason">
+                                <a-radio value="repair">Sửa chữa</a-radio>
+                                <a-radio value="maintenance">Bảo dưỡng</a-radio>
+                            </a-radio-group>
+                        </a-form-item>
+                    </a-col>
                 </a-row>
 
-                <!-- REPAIR REASON -->
-                <a-form-item label="Lý do" name="repairReason" :rules="[
-                    { required: true, message: 'Chọn lý do', trigger: 'change' }
-                ]">
-                    <a-radio-group v-model:value="form.repairReason">
-                        <a-radio value="repair">Sửa chữa</a-radio>
-                        <a-radio value="maintenance">Bảo dưỡng định kỳ</a-radio>
-                        <a-radio value="emergency">Đột xuất</a-radio>
-                    </a-radio-group>
-                </a-form-item>
-
-                <!-- INITIAL CONDITION -->
                 <a-form-item label="Tình trạng ban đầu">
 
                     <a-textarea v-model:value="form.initialCondition" :rows="3"
                         placeholder="Mô tả tình trạng xe khi vào xưởng" />
 
                 </a-form-item>
-
-                <!-- BUTTON -->
-
-
-
 
             </a-card>
             <div class="action-bar">
@@ -108,12 +93,6 @@ const vehicleLoading = ref(false)
 
 const vehicles = ref([])
 
-/*
-|--------------------------------------------------------------------------
-| FORM
-|--------------------------------------------------------------------------
-*/
-
 const form = reactive({
     vehicleId: null,
     repairReason: "",
@@ -122,12 +101,6 @@ const form = reactive({
     deliveredBy: "",
     startTime: dayjs()
 })
-
-/*
-|--------------------------------------------------------------------------
-| FETCH VEHICLES
-|--------------------------------------------------------------------------
-*/
 
 const fetchVehicles = async (keyword = "") => {
 
@@ -154,11 +127,6 @@ const fetchVehicles = async (keyword = "") => {
 
 }
 
-/*
-|--------------------------------------------------------------------------
-| DEBOUNCE SEARCH
-|--------------------------------------------------------------------------
-*/
 
 let timer
 
@@ -174,28 +142,13 @@ const debouncedSearch = (keyword) => {
 
 }
 
-/*
-|--------------------------------------------------------------------------
-| CREATE VEHICLE
-|--------------------------------------------------------------------------
-*/
-
 const openCreateVehicle = () => {
-
     router.push("/vehicles/create")
-
 }
 
-/*
-|--------------------------------------------------------------------------
-| SUBMIT
-|--------------------------------------------------------------------------
-*/
 
 const submitForm = async () => {
-
     loading.value = true
-
     try {
 
         const payload = {
@@ -205,7 +158,7 @@ const submitForm = async () => {
                 : undefined
         }
 
-        const res = await window.api.repair.createIntake(payload)
+        const res = await window.api.repair.create(payload)
 
         if (!res.ok) throw new Error(res.error)
 
@@ -222,13 +175,6 @@ const submitForm = async () => {
     loading.value = false
 
 }
-
-/*
-|--------------------------------------------------------------------------
-| RESET
-|--------------------------------------------------------------------------
-*/
-
 const resetForm = () => {
 
     form.vehicleId = null
@@ -240,11 +186,6 @@ const resetForm = () => {
 
 }
 
-/*
-|--------------------------------------------------------------------------
-| INIT
-|--------------------------------------------------------------------------
-*/
 
 onMounted(() => {
 

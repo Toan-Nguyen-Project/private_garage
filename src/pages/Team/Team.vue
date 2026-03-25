@@ -98,61 +98,63 @@ onMounted(fetchData);
 
 <template>
     <AdminLayout>
-        <div class="container">
-
-            <!-- HEADER -->
-            <div class="top">
-                <div>
-                    <h1 class="title">Thành viên tổ sửa chữa</h1>
-                    <p class="subtitle">
-                        Quản lý danh sách thợ sửa chữa
-                    </p>
-                </div>
-
-                <router-link to="/teams/create">
-                    <a-button type="primary">
-                        + Thêm thành viên
-                    </a-button>
-                </router-link>
+        <!-- HEADER -->
+        <div class="top">
+            <div>
+                <h1 class="title">Thành viên tổ sửa chữa</h1>
+                <p class="subtitle">
+                    Quản lý danh sách thợ sửa chữa
+                </p>
             </div>
 
-            <!-- SEARCH -->
-            <a-card class="mb-16">
-                <a-input-search v-model:value="keyword" placeholder="Tìm theo tên thợ..." enter-button allow-clear
-                    @search="fetchData" />
-            </a-card>
+            <router-link to="/teams/create">
+                <a-button type="primary">
+                    + Thêm thành viên
+                </a-button>
+            </router-link>
+        </div>
 
-            <!-- TABLE -->
-            <a-table :columns="columns" :data-source="tableData" :loading="loading" rowKey="id" bordered :pagination="{
-                total: total,
-                current: pagination.current,
-                pageSize: pagination.pageSize,
-                showSizeChanger: true
-            }" @change="handleChange">
+        <!-- SEARCH -->
+        <a-card class="mb-16">
+            <a-input-search v-model:value="keyword" placeholder="Tìm theo tên thợ..." enter-button allow-clear
+                @search="fetchData" />
+        </a-card>
 
-                <template #bodyCell="{ column, record }">
+        <!-- TABLE -->
+        <a-table :columns="columns" :data-source="tableData" :loading="loading" rowKey="id" bordered :pagination="{
+            total: total,
+            current: pagination.current,
+            pageSize: pagination.pageSize,
+            showSizeChanger: true
+        }" @change="handleChange">
 
-                    <template v-if="column.key === 'action'">
-                        <div class="action-wrapper">
+            <template #bodyCell="{ column, record }">
 
-                            <a-button type="primary" size="small" @click="goEdit(record.id)">
-                                Sửa
+                <template v-if="column.key === 'action'">
+                    <div class="action-wrapper">
+
+                        <a-button type="primary" size="small" @click="goEdit(record.id)">
+                            Sửa
+                        </a-button>
+
+                        <a-popconfirm title="Bạn chắc chắn muốn xoá tổ này?" ok-text="Xoá" cancel-text="Huỷ"
+                            ok-type="danger" @confirm="handleDelete(record.id)">
+                            <a-button danger size="small">
+                                Xoá
                             </a-button>
+                        </a-popconfirm>
 
-                            <a-popconfirm title="Bạn chắc chắn muốn xoá tổ này?" ok-text="Xoá" cancel-text="Huỷ"
-                                ok-type="danger" @confirm="handleDelete(record.id)">
-                                <a-button danger size="small">
-                                    Xoá
-                                </a-button>
-                            </a-popconfirm>
-
-                        </div>
-                    </template>
-
+                    </div>
                 </template>
 
-            </a-table>
+            </template>
 
-        </div>
+        </a-table>
     </AdminLayout>
 </template>
+
+<style scoped>
+.mb-16 {
+    margin-bottom: 16px;
+}
+</style>

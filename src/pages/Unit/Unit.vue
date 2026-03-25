@@ -175,16 +175,10 @@ onMounted(fetchData)
 </script>
 
 <style scoped>
-.top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 16px;
-}
-
 .title {
-    font-size: 20px;
-    font-weight: 600;
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 4px;
 }
 
 .subtitle {

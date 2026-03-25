@@ -97,9 +97,9 @@ onMounted(async () => {
 
 <template>
     <AdminLayout>
-        <h2 class="page-title">
+        <h1 class="title">
             CHỈNH SỬA XE
-        </h2>
+        </h1>
 
         <a-form :model="formState" layout="vertical" class="form" @finish="submit">
 

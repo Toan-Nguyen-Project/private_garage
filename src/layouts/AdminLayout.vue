@@ -3,7 +3,7 @@
         <!-- SIDEBAR -->
         <a-layout-sider v-model:collapsed="collapsed" collapsible breakpoint="lg">
             <div class="logo">
-                QUẢN LÍ XE
+                ADMIN
             </div>
 
             <a-menu theme="dark" mode="inline" :selectedKeys="selectedKeys">
@@ -48,15 +48,19 @@
                     </router-link>
                 </a-menu-item>
 
-                <!-- Vật tư -->
-                <a-menu-item key="/materials">
-                    <router-link to="/materials" class="menu-link">
-                        <AppstoreOutlined />
-                        <span>Quản lí Vật tư</span>
+                <a-menu-item key="/histories">
+                    <router-link to="/histories" class="menu-link">
+                        <HistoryOutlined />
+                        <span>Lịch sử</span>
                     </router-link>
                 </a-menu-item>
 
-
+                <a-menu-item key="/reports">
+                    <router-link to="/reports" class="menu-link">
+                        <PrinterOutlined />
+                        <span>Lập báo cáo</span>
+                    </router-link>
+                </a-menu-item>
 
             </a-menu>
         </a-layout-sider>
@@ -65,22 +69,33 @@
         <a-layout>
             <a-layout-header class="header-top">
                 <div class="header-inner">
-                    <div class="header-left">
-                        Admin
+
+                    <!-- LEFT (có thể để trống hoặc nút toggle sau này) -->
+                    <div class="header-left"></div>
+
+                    <!-- CENTER: TÊN PHẦN MỀM -->
+                    <div class="header-center">
+                        HỆ THỐNG QUẢN LÍ XE RA VÀO XƯỞNG
                     </div>
 
+                    <!-- RIGHT -->
                     <div class="header-right">
+
+                        <!-- TIME -->
+                        <div class="header-time">
+                            {{ currentTime }}
+                        </div>
+
+                        <!-- USER -->
                         <a-dropdown trigger="click">
                             <template #overlay>
                                 <a-menu class="user-menu">
-
                                     <a-menu-item disabled>
                                         <div class="user-info">
                                             <div class="name">Admin</div>
                                             <div class="role">Quản trị viên</div>
                                         </div>
                                     </a-menu-item>
-
 
                                     <a-menu-item @click="$router.push('/change-password')">
                                         Đổi mật khẩu
@@ -91,7 +106,6 @@
                                     <a-menu-item @click="handleLogout">
                                         <span class="logout">Đăng xuất</span>
                                     </a-menu-item>
-
                                 </a-menu>
                             </template>
 
@@ -112,7 +126,7 @@
 </template>
 
 <script setup>
-import { ref, computed } from "vue";
+import { ref, computed, onMounted, onUnmounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { Modal, message } from "ant-design-vue";
 
@@ -120,11 +134,34 @@ import {
     DashboardOutlined,
     CarOutlined,
     ToolOutlined,
-    AppstoreOutlined,
     TagsOutlined,
     UserOutlined,
-    TeamOutlined
+    TeamOutlined,
+    HistoryOutlined,
+    PrinterOutlined
 } from "@ant-design/icons-vue";
+
+const currentTime = ref("");
+
+let timer = null;
+
+function updateTime() {
+    const now = new Date();
+
+    const date = now.toLocaleDateString("vi-VN");
+    const time = now.toLocaleTimeString("vi-VN");
+
+    currentTime.value = `${date} ${time}`;
+}
+
+onMounted(() => {
+    updateTime();
+    timer = setInterval(updateTime, 1000);
+});
+
+onUnmounted(() => {
+    clearInterval(timer);
+});
 
 const route = useRoute();
 const router = useRouter();
@@ -184,31 +221,40 @@ function handleLogout() {
 }
 
 .header-inner {
-    display: flex;
-    justify-content: space-between;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
     align-items: center;
     height: 100%;
 }
 
-.header-left {
-    font-weight: 600;
-    font-size: 16px;
+/* CENTER TITLE */
+.header-center {
+    text-align: center;
+    font-weight: 700;
+    font-size: 20px;
 }
 
+/* RIGHT */
 .header-right {
     display: flex;
     align-items: center;
+    justify-content: flex-end;
+    gap: 16px;
+}
+
+/* TIME */
+.header-time {
+    font-size: 14px;
+    color: #555;
+    font-weight: 500;
 }
 
 /* USER */
 .user-trigger {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
     cursor: pointer;
-    padding: 6px 12px;
-    border-radius: 8px;
-    transition: 0.2s;
 }
 
 .user-trigger:hover {

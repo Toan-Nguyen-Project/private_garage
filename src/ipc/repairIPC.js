@@ -1,102 +1,116 @@
+import { ipcMain } from "electron";
+
 import {
   createVehicleIntake,
   listRepairOrders,
   getRepairDetail,
-  completeRepair,
   assignTeamMember,
   removeTeamMember,
   listTeamMembers,
-  addRequiredMaterial,
-  updateRequiredMaterialStatus,
-  removeRequiredMaterial,
-  addMaterialUsed,
-  removeUsedMaterial,
-  listMaterials,
   updateRepairStatus,
-  getHistory,
   updateMember,
+  addMaterial,
+  updateMaterial,
+  removeMaterial,
+  updateHandover,
 } from "../services/repair.js";
 
-import { ipcMain } from "electron";
+/*
+|--------------------------------------------------------------------------
+| HELPER
+|--------------------------------------------------------------------------
+*/
+
+function ok(data) {
+  return { ok: true, data };
+}
+
+function fail(err) {
+  return {
+    ok: false,
+    error: err?.message || "Unknown error",
+  };
+}
+
+/*
+|--------------------------------------------------------------------------
+| REGISTER IPC
+|--------------------------------------------------------------------------
+*/
 
 export function registerRepairIpc() {
   /*
   |--------------------------------------------------------------------------
-  | CREATE INTAKE
+  | CREATE
   |--------------------------------------------------------------------------
   */
-
-  ipcMain.handle("repair:createIntake", async (_, data) => {
+  ipcMain.handle("repair:create", async (_, data) => {
     try {
-      const result = await createVehicleIntake(data);
-      return { ok: true, data: result };
+      if (!data) throw new Error("Missing data");
+      return ok(await createVehicleIntake(data));
     } catch (err) {
-      return { ok: false, error: err.message };
+      return fail(err);
     }
   });
 
   /*
   |--------------------------------------------------------------------------
-  | LIST REPAIR ORDERS
+  | LIST
   |--------------------------------------------------------------------------
   */
-
   ipcMain.handle("repair:list", async (_, params) => {
     try {
-      const result = await listRepairOrders(params);
-      return { ok: true, data: result };
+      return ok(await listRepairOrders(params || {}));
     } catch (err) {
-      return { ok: false, error: err.message };
+      return fail(err);
     }
   });
 
   /*
   |--------------------------------------------------------------------------
-  | GET REPAIR DETAIL
+  | GET DETAIL
   |--------------------------------------------------------------------------
   */
-
-  ipcMain.handle("repair:getDetail", async (_, id) => {
+  ipcMain.handle("repair:get", async (_, id) => {
     try {
-      const result = await getRepairDetail(id);
-      return { ok: true, data: result };
+      if (!id) throw new Error("Missing id");
+      return ok(await getRepairDetail(id));
     } catch (err) {
-      return { ok: false, error: err.message };
+      return fail(err);
     }
   });
 
   /*
   |--------------------------------------------------------------------------
-  | COMPLETE REPAIR
+  | COMPLETE
   |--------------------------------------------------------------------------
   */
-
-  ipcMain.handle("repair:complete", async (_, id, payload) => {
+  ipcMain.handle("repair:updateHandover", async (_, id, payload) => {
     try {
-      const result = await completeRepair(id, payload);
-      return { ok: true, data: result };
+      if (!id) throw new Error("Missing id");
+      const result = await updateHandover(id, payload || {});
+      return ok(result);
     } catch (err) {
-      return { ok: false, error: err.message };
+      return fail(err);
     }
   });
 
   /*
   |--------------------------------------------------------------------------
-  | UPDATE REPAIR STATUS
+  | UPDATE STATUS (FIXED)
   |--------------------------------------------------------------------------
   */
-
-  ipcMain.handle(
-    "repair:updateStatus",
-    async (_, repairId, status, note, userId) => {
-      try {
-        const result = await updateRepairStatus(repairId, status, note, userId);
-        return { ok: true, data: result };
-      } catch (err) {
-        return { ok: false, error: err.message };
+  ipcMain.handle("repair:updateStatus", async (_, repairId, status) => {
+    try {
+      if (!repairId || !status) {
+        throw new Error("Missing repairId or status");
       }
-    },
-  );
+
+      return ok(await updateRepairStatus(repairId, status));
+    } catch (err) {
+      return fail(err);
+    }
+  });
 
   /*
   |--------------------------------------------------------------------------
@@ -106,127 +120,63 @@ export function registerRepairIpc() {
 
   ipcMain.handle("repair:listTeamMembers", async () => {
     try {
-      const result = await listTeamMembers();
-      return { ok: true, data: result };
+      return ok(await listTeamMembers());
     } catch (err) {
-      return { ok: false, error: err.message };
+      return fail(err);
     }
   });
 
   ipcMain.handle("repair:assignMember", async (_, payload) => {
     try {
-      const result = await assignTeamMember(payload);
-      return { ok: true, data: result };
+      if (!payload) throw new Error("Missing payload");
+      return ok(await assignTeamMember(payload));
     } catch (err) {
-      return { ok: false, error: err.message };
+      return fail(err);
     }
   });
 
   ipcMain.handle("repair:removeMember", async (_, id) => {
     try {
-      const result = await removeTeamMember(id);
-      return { ok: true, data: result };
+      if (!id) throw new Error("Missing id");
+      return ok(await removeTeamMember(id));
     } catch (err) {
-      return { ok: false, error: err.message };
+      return fail(err);
     }
   });
 
   ipcMain.handle("repair:updateMember", async (_, data) => {
     try {
-      const result = await updateMember(data);
-      return { ok: true, data: result };
+      if (!data) throw new Error("Missing data");
+      return ok(await updateMember(data));
     } catch (err) {
-      return { ok: false, error: err.message };
+      return fail(err);
     }
   });
 
-  /*
-  |--------------------------------------------------------------------------
-  | REQUIRED MATERIALS
-  |--------------------------------------------------------------------------
-  */
-
-  ipcMain.handle("repair:addRequiredMaterial", async (_, payload) => {
+  ipcMain.handle("repair:addMaterial", async (_, data) => {
     try {
-      const result = await addRequiredMaterial(payload);
-      return { ok: true, data: result };
+      if (!data) throw new Error("Missing data");
+      return ok(await addMaterial(data));
     } catch (err) {
-      return { ok: false, error: err.message };
+      return fail(err);
     }
   });
 
-  ipcMain.handle(
-    "repair:updateRequiredMaterialStatus",
-    async (_, { id, status }) => {
-      try {
-        const result = await updateRequiredMaterialStatus(id, status);
-        return { ok: true, data: result };
-      } catch (err) {
-        return { ok: false, error: err.message };
-      }
-    },
-  );
-
-  ipcMain.handle("repair:removeRequiredMaterial", async (_, id) => {
+  ipcMain.handle("repair:updateMaterial", async (_, id, data) => {
     try {
-      const result = await removeRequiredMaterial(id);
-      return { ok: true, data: result };
+      if (!id) throw new Error("Missing id");
+      return ok(await updateMaterial(id, data));
     } catch (err) {
-      return { ok: false, error: err.message };
+      return fail(err);
     }
   });
 
-  /*
-  |--------------------------------------------------------------------------
-  | USED MATERIALS
-  |--------------------------------------------------------------------------
-  */
-
-  ipcMain.handle("repair:addMaterialUsed", async (_, payload) => {
+  ipcMain.handle("repair:removeMaterial", async (_, id) => {
     try {
-      const result = await addMaterialUsed(payload);
-      return { ok: true, data: result };
+      if (!id) throw new Error("Missing id");
+      return ok(await removeMaterial(id));
     } catch (err) {
-      return { ok: false, error: err.message };
-    }
-  });
-
-  ipcMain.handle("repair:removeUsedMaterial", async (_, id) => {
-    try {
-      const result = await removeUsedMaterial(id);
-      return { ok: true, data: result };
-    } catch (err) {
-      return { ok: false, error: err.message };
-    }
-  });
-
-  /*
-  |--------------------------------------------------------------------------
-  | MATERIALS LIST
-  |--------------------------------------------------------------------------
-  */
-
-  ipcMain.handle("repair:listMaterials", async () => {
-    try {
-      const result = await listMaterials();
-      return { ok: true, data: result };
-    } catch (err) {
-      return { ok: false, error: err.message };
-    }
-  });
-
-  ipcMain.handle("repair:getHistory", async (_, repairId) => {
-    try {
-      const data = await getHistory(repairId);
-      return {
-        ok: true,
-        data,
-      };
-    } catch (err) {
-      return {
-        ok: false,
-        error: err.message,
-      };
+      return fail(err);
     }
   });
 }

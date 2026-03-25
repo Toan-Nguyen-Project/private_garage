@@ -78,8 +78,6 @@ export async function changePassword(userId, currentPassword, newPassword) {
     throw new Error("Mật khẩu mới không được trùng mật khẩu cũ");
   }
 
-  console.log(currentPassword, user.passwordHash);
-
   const isValid = verifyPassword(currentPassword, user.passwordHash);
 
   if (!isValid) {

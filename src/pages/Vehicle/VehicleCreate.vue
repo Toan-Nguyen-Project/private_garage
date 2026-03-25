@@ -64,9 +64,9 @@ onMounted(fetchUnits);
 
 <template>
     <AdminLayout>
-        <h2 class="page-title">
+        <h1 class="title">
             THÊM XE MỚI
-        </h2>
+        </h1>
 
         <a-form :model="formState" layout="vertical" class="form" @finish="submit">
 
