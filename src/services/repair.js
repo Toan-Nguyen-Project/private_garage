@@ -9,7 +9,7 @@ import {
   repairMaterials,
 } from "../db/schema.js";
 
-import { asc, desc, like, eq, sql, and, between } from "drizzle-orm";
+import { asc, desc, like, eq, sql, and, between, ne } from "drizzle-orm";
 
 /*
 |--------------------------------------------------------------------------
@@ -55,7 +55,15 @@ export async function listRepairOrders({
   const filters = [];
 
   if (keyword) filters.push(like(vehicles.licensePlate, `%${keyword}%`));
-  if (status) filters.push(eq(repairOrders.status, status));
+
+  if (status) {
+    if (status === "dashboard") {
+      filters.push(ne(repairOrders.status, "returned"));
+    } else {
+      filters.push(eq(repairOrders.status, status));
+    }
+  }
+
   if (unitId) filters.push(eq(vehicles.unitId, Number(unitId)));
 
   if (startDate && endDate) {

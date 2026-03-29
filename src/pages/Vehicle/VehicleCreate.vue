@@ -104,7 +104,7 @@ onMounted(fetchUnits);
                 </a-button>
 
                 <a-button type="primary" html-type="submit" :loading="loading">
-                    LƯU XE
+                    LƯU
                 </a-button>
 
             </div>

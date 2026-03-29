@@ -151,8 +151,10 @@ const fetchDataDashboard = async () => {
         page: 1,
         pageSize: 5,
         sortField: 'startTime',
-        sortOrder: 'desc'
+        sortOrder: 'desc',
+        status: 'dashboard'
     });
+
     if (resWorkshop.ok) workshopData.value = resWorkshop.data.data;
 
     const resHistory = await window.api.repair.list({
@@ -168,7 +170,6 @@ const fetchDataDashboard = async () => {
 const fetchDashboardStats = async () => {
     try {
         const res = await window.api.dashboard.getStats();
-        console.log("Thống kê:", res.data);
         if (res.ok) {
             stats.value = res.data;
         }

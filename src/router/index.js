@@ -33,23 +33,6 @@ const routes = [
       },
     ],
   },
-
-  {
-    path: "/materials",
-    meta: { requiresAuth: true },
-    children: [
-      { path: "", component: () => import("../pages/Material/Material.vue") },
-      {
-        path: "create",
-        component: () => import("../pages/Material/MaterialCreate.vue"),
-      },
-      {
-        path: ":id/edit",
-        component: () => import("../pages/Material/MaterialEdit.vue"),
-      },
-    ],
-  },
-
   {
     path: "/repairs",
     meta: { requiresAuth: true },
@@ -131,21 +114,16 @@ const router = createRouter({
   routes,
 });
 
-/* =========================
-   AUTH GUARD (FIXED)
-========================= */
 router.beforeEach((to) => {
   NProgress.start();
 
   const user = localStorage.getItem("user");
 
-  // chưa login mà vào trang cần auth
   if (to.meta.requiresAuth && !user) {
     NProgress.done();
     return "/login";
   }
 
-  // đã login mà vào login
   if (to.path === "/login" && user) {
     NProgress.done();
     return "/dashboard";
