@@ -1,5 +1,5 @@
 import db from "../db/db.js";
-import { vehicles, units } from "../db/schema.js";
+import { vehicles, units, repairOrders } from "../db/schema.js";
 import { asc, desc, like, sql, eq } from "drizzle-orm";
 
 /*
@@ -128,6 +128,17 @@ export async function updateVehicle(id, data) {
 |--------------------------------------------------------------------------
 */
 export async function deleteVehicle(id) {
+  const existingOrders = await db
+    .select({ count: sql`count(*)` })
+    .from(repairOrders)
+    .where(eq(repairOrders.vehicleId, id));
+
+  const count = Number(existingOrders[0].count);
+
+  if (count > 0) {
+    throw new Error(`Không thể xóa: Xe này đã có ${count} phiếu sửa chữa trong hệ thống.`);
+  }
+
   const [result] = await db
     .delete(vehicles)
     .where(eq(vehicles.id, id))

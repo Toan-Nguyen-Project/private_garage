@@ -1,5 +1,5 @@
 import db from "../db/db.js";
-import { repairTeamMembers } from "../db/schema.js";
+import { repairTeamAssignments, repairTeamMembers } from "../db/schema.js";
 import { asc, desc, like, sql, eq } from "drizzle-orm";
 
 export async function createTeamMember(data) {
@@ -84,6 +84,17 @@ export async function updateTeamMember(id, data) {
 }
 
 export async function deleteTeamMember(id) {
+  const existingAssignments = await db
+    .select({ count: sql`count(*)` })
+    .from(repairTeamAssignments)
+    .where(eq(repairTeamAssignments.memberId, id));
+
+  const count = Number(existingAssignments[0].count);
+
+  if (count > 0) {
+    throw new Error(`Không thể xóa: Thành viên này đã tham gia vào ${count} công việc sửa chữa. Hãy kiểm tra lại lịch sử.`);
+  }
+
   const [result] = await db
     .delete(repairTeamMembers)
     .where(eq(repairTeamMembers.id, id))

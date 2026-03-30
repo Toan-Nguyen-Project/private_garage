@@ -55,7 +55,7 @@
                             <template v-else-if="column.key === 'action'">
                                 <a-space>
                                     <a-button type="link" @click="openEditMember(record)">Sửa</a-button>
-                                    <a-popconfirm title="Xóa?" @confirm="removeTeamMember(record.id)">
+                                    <a-popconfirm title="Xóa?" @confirm="removeTeamMember(record.id)" ok-text="Xóa" cancel-text="Hủy">
                                         <a-button type="link" danger>Xóa</a-button>
                                     </a-popconfirm>
                                 </a-space>
@@ -76,7 +76,7 @@
                             <template v-if="column.key === 'action'">
                                 <a-space>
                                     <a-button type="link" @click="openEditMaterial(record)">Sửa</a-button>
-                                    <a-popconfirm title="Xóa vật tư?" @confirm="removeMaterial(record.id)">
+                                    <a-popconfirm title="Xóa vật tư?" @confirm="removeMaterial(record.id)" ok-text="Xóa" cancel-text="Hủy">
                                         <a-button type="link" danger>Xóa</a-button>
                                     </a-popconfirm>
                                 </a-space>

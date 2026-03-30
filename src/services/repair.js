@@ -210,25 +210,42 @@ export async function assignTeamMember(data) {
   const mId = Number(data.memberId);
   const isLeader = data.isLeader ? 1 : 0;
 
-  if (isLeader === 1) {
-    // Chạy tuần tự thay vì bọc transaction
-    await db
-      .update(repairTeamAssignments)
-      .set({ isLeader: 0 })
-      .where(eq(repairTeamAssignments.repairOrderId, rId));
+  const existing = await db
+    .select()
+    .from(repairTeamAssignments)
+    .where(
+      and(
+        eq(repairTeamAssignments.repairOrderId, rId),
+        eq(repairTeamAssignments.memberId, mId)
+      )
+    )
+    .limit(1);
+
+  if (existing.length > 0) {
+    throw new Error("Thành viên này đã có trong tổ sửa chữa!");
   }
 
-  const results = await db
-    .insert(repairTeamAssignments)
-    .values({
-      repairOrderId: rId,
-      memberId: mId,
-      isLeader: isLeader,
-      workDescription: data.workDescription || null,
-    })
-    .returning();
+  return db.transaction((tx) => {
+    if (isLeader === 1) {
+      tx.update(repairTeamAssignments)
+        .set({ isLeader: 0 })
+        .where(eq(repairTeamAssignments.repairOrderId, rId))
+        .run();
+    }
 
-  return results[0];
+    const results = tx
+      .insert(repairTeamAssignments)
+      .values({
+        repairOrderId: rId,
+        memberId: mId,
+        isLeader: isLeader,
+        workDescription: data.workDescription || null,
+      })
+      .returning()
+      .get();
+
+    return results;
+  });
 }
 
 export async function removeTeamMember(id) {
