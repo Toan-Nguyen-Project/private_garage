@@ -26,34 +26,45 @@ function detectElectron() {
 }
 
 function setupDatabaseFile() {
-  if (isDev || !app) {
-    dbPath = path.join(process.cwd(), "data", "app.db");
-
-    const dataDir = path.join(process.cwd(), "data");
-    if (!fs.existsSync(dataDir)) {
-      fs.mkdirSync(dataDir, { recursive: true });
-    }
-    return;
-  }
-
-  const sourcePath = path.join(process.resourcesPath, "app.db");
   const userDataPath = app.getPath("userData");
   const destPath = path.join(userDataPath, "app.db");
 
-  try {
-    if (fs.existsSync(sourcePath)) {
-      if (
-        !fs.existsSync(destPath) ||
-        fs.statSync(sourcePath).mtime > fs.statSync(destPath).mtime
-      ) {
-        fs.copyFileSync(sourcePath, destPath);
-        fs.chmodSync(destPath, 0o666);
+  if (isDev || !app) {
+    dbPath = path.join(process.cwd(), "data", "app.db");
+    const dataDir = path.dirname(dbPath);
+    if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true });
+  } else {
+    const sourcePath = path.join(process.resourcesPath, "app.db");
+
+    try {
+      if (fs.existsSync(sourcePath)) {
+        const sourceStats = fs.statSync(sourcePath);
+        let shouldCopy = !fs.existsSync(destPath);
+
+        if (!shouldCopy) {
+          const destStats = fs.statSync(destPath);
+          shouldCopy =
+            sourceStats.mtime > destStats.mtime ||
+            sourceStats.size > destStats.size;
+        }
+
+        if (shouldCopy) {
+          console.log("Đang đồng bộ Database từ resources sang AppData...");
+
+          if (fs.existsSync(`${destPath}-wal`))
+            fs.unlinkSync(`${destPath}-wal`);
+          if (fs.existsSync(`${destPath}-shm`))
+            fs.unlinkSync(`${destPath}-shm`);
+
+          fs.copyFileSync(sourcePath, destPath);
+          fs.chmodSync(destPath, 0o666);
+        }
       }
+    } catch (err) {
+      console.error("Lỗi cập nhật DB:", err);
     }
-  } catch (err) {
-    console.error("Lỗi cập nhật DB:", err);
+    dbPath = destPath;
   }
-  dbPath = destPath;
 }
 
 function initDB() {
