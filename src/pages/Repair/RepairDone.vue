@@ -114,7 +114,7 @@ async function handleSave() {
 
         if (res.ok) {
             message.success("Bàn giao xe thành công!");
-            router.push("/repairs");
+            router.push("/histories");
         } else {
             throw new Error(res.error);
         }

@@ -29,6 +29,7 @@ export async function createVehicleIntake(data) {
       initialCondition: data.initialCondition,
 
       receivedBy: data.receivedBy?.trim(),
+      senderPerson: data.senderPerson?.trim(),
     })
     .returning();
 
@@ -136,6 +137,7 @@ export async function getRepairDetail(id) {
       initialCondition: repairOrders.initialCondition,
       finalCondition: repairOrders.finalCondition,
       receivedBy: repairOrders.receivedBy,
+      senderPerson: repairOrders.senderPerson,
       handoverPerson: repairOrders.handoverPerson,
       receiverPerson: repairOrders.receiverPerson,
       licensePlate: vehicles.licensePlate,

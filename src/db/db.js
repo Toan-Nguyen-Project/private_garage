@@ -13,8 +13,6 @@ let dbPath;
 
 function detectElectron() {
   try {
-    // Sử dụng remote hoặc require tùy theo cách bạn setup,
-    // nhưng tốt nhất là check qua process.versions
     const electron = require("electron");
     app = electron.app || electron.remote?.app;
     if (app) {
@@ -23,33 +21,39 @@ function detectElectron() {
     }
   } catch (e) {
     isElectron = false;
+    isDev = true;
   }
 }
 
 function setupDatabaseFile() {
+  if (isDev || !app) {
+    dbPath = path.join(process.cwd(), "data", "app.db");
+
+    const dataDir = path.join(process.cwd(), "data");
+    if (!fs.existsSync(dataDir)) {
+      fs.mkdirSync(dataDir, { recursive: true });
+    }
+    return;
+  }
+
   const sourcePath = path.join(process.resourcesPath, "app.db");
   const userDataPath = app.getPath("userData");
   const destPath = path.join(userDataPath, "app.db");
 
-  if (isDev) {
-    dbPath = path.join(process.cwd(), "data", "app.db");
-  } else {
-    try {
-      if (fs.existsSync(sourcePath)) {
-        const sourceStats = fs.statSync(sourcePath);
-        const destExists = fs.existsSync(destPath);
-
-        // LOGIC: Nếu chưa có file ở AppData HOẶC file ở Resources mới hơn (vừa build lại)
-        if (!destExists || sourceStats.mtime > fs.statSync(destPath).mtime) {
-          fs.copyFileSync(sourcePath, destPath);
-          fs.chmodSync(destPath, 0o666); // Cấp full quyền Đọc/Ghi cho file
-        }
+  try {
+    if (fs.existsSync(sourcePath)) {
+      if (
+        !fs.existsSync(destPath) ||
+        fs.statSync(sourcePath).mtime > fs.statSync(destPath).mtime
+      ) {
+        fs.copyFileSync(sourcePath, destPath);
+        fs.chmodSync(destPath, 0o666);
       }
-    } catch (err) {
-      console.error("Lỗi cập nhật DB:", err);
     }
-    dbPath = destPath;
+  } catch (err) {
+    console.error("Lỗi cập nhật DB:", err);
   }
+  dbPath = destPath;
 }
 
 function initDB() {
@@ -58,15 +62,12 @@ function initDB() {
   detectElectron();
   setupDatabaseFile();
 
-  // Khởi tạo Better-SQLite3
   const sqlite = new Database(dbPath, {
     verbose: isDev ? console.log : null,
   });
 
-  // Tối ưu hóa hiệu năng
   sqlite.pragma("journal_mode = WAL");
 
-  // Khởi tạo Drizzle
   db = drizzle(sqlite, { schema });
 
   if (isDev) {

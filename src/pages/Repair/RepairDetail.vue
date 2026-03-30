@@ -33,6 +33,8 @@
                         <a-descriptions-item label="Thời gian vào">{{ formatDate(repair.startTime)
                             }}</a-descriptions-item>
                         <a-descriptions-item label="Người nhận">{{ repair.receivedBy || "—" }}</a-descriptions-item>
+                        <a-descriptions-item label="Người giao xe">{{ repair.senderPerson || "—" }}</a-descriptions-item>
+                        <a-descriptions-item label="Lý do sửa">{{ REPAIR_REASON_LABELS[repair?.repairReason] || repair?.repairReason }}</a-descriptions-item>
                         <a-descriptions-item label="Tình trạng ban đầu">{{ repair.initialCondition || "—"
                             }}</a-descriptions-item>
                     </a-descriptions>
@@ -211,6 +213,7 @@ import { useRoute } from "vue-router"
 import { message } from "ant-design-vue"
 import AdminLayout from "../../layouts/AdminLayout.vue"
 import { formatDate } from "../../helpers/format"
+import { REPAIR_REASON_LABELS } from "../../constant/enum"
 
 const route = useRoute()
 

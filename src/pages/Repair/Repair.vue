@@ -24,9 +24,11 @@
                 <a-col :span="6">
                     <a-select v-model:value="filterStatus" placeholder="Trạng thái" style="width: 100%" allow-clear
                         @change="() => fetchData(true)">
-                        <a-select-option v-for="(label, value) in REPAIR_STATUS_LABELS" :key="value" :value="value">
-                            {{ label }}
-                        </a-select-option>
+                        <template v-for="(label, value) in REPAIR_STATUS_LABELS" :key="value">
+                            <a-select-option v-if="value !== 'returned'" :value="value">
+                                {{ label }}
+                            </a-select-option>
+                        </template>
                     </a-select>
                 </a-col>
                 <a-col :span="6">
@@ -216,7 +218,7 @@ const fetchData = async (resetPage = false) => {
             sortField: sorter.value.field,
             sortOrder: sorter.value.order === "ascend" ? "asc" : "desc",
             keyword: keyword.value,
-            status: filterStatus.value,
+            status: filterStatus.value || "dashboard",
             unitId: filterUnit.value
         })
         if (!res.ok) throw new Error(res.error)

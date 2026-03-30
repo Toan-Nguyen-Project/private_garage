@@ -27,13 +27,19 @@
                         </a-form-item>
                     </a-col>
 
-                    <!-- RECEIVED BY -->
                     <a-col :span="12">
                         <a-form-item label="Người nhận xe" name="receivedBy"
                             :rules="[{ required: true, message: 'Nhập người nhận xe' }]">
                             <a-input v-model:value="form.receivedBy" placeholder="Nhập tên người nhận" />
                         </a-form-item>
+                    </a-col>
 
+                    <a-col :span="12">
+                        <a-form-item label="Người giao xe" name="senderPerson"
+                            :rules="[{ required: true, message: 'Nhập tên người giao xe' }]">
+                            <a-input v-model:value="form.senderPerson"
+                                placeholder="Nhập tên người trực tiếp đánh xe vào" />
+                        </a-form-item>
                     </a-col>
 
                     <a-col :span="12">
@@ -95,10 +101,10 @@ const vehicles = ref([])
 
 const form = reactive({
     vehicleId: null,
-    repairReason: "",
+    repairReason: "repair",
     initialCondition: "",
     receivedBy: "",
-    deliveredBy: "",
+    senderPerson: "",
     startTime: dayjs()
 })
 
@@ -175,17 +181,15 @@ const submitForm = async () => {
     loading.value = false
 
 }
-const resetForm = () => {
 
+const resetForm = () => {
     form.vehicleId = null
-    form.repairReason = ""
+    form.repairReason = "repair"
     form.initialCondition = ""
     form.receivedBy = ""
-    form.deliveredBy = ""
+    form.senderPerson = ""
     form.startTime = dayjs()
-
 }
-
 
 onMounted(() => {
 

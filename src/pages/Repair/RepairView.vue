@@ -31,16 +31,18 @@
                             <a-descriptions :column="1" bordered size="small">
                                 <a-descriptions-item label="Đơn vị">{{ repair?.unitName }}</a-descriptions-item>
                                 <a-descriptions-item label="Thời gian vào">{{ formatDate(repair?.startTime)
-                                }}</a-descriptions-item>
+                                    }}</a-descriptions-item>
                                 <a-descriptions-item label="Người nhận">{{ repair?.receivedBy || "—"
-                                }}</a-descriptions-item>
+                                    }}</a-descriptions-item>
+                                <a-descriptions-item label="Người gửi">{{ repair?.senderPerson || "—"
+                                    }}</a-descriptions-item>
                                 <a-descriptions-item label="Lý do sửa">
                                     <a-descriptions-item label="Lý do sửa">
                                         {{ REPAIR_REASON_LABELS[repair?.repairReason] || repair?.repairReason }}
                                     </a-descriptions-item>
                                 </a-descriptions-item>
                                 <a-descriptions-item label="Tình trạng vào">{{ repair?.initialCondition || "—"
-                                }}</a-descriptions-item>
+                                    }}</a-descriptions-item>
                             </a-descriptions>
                         </a-card>
                     </a-col>
@@ -49,13 +51,13 @@
                         <a-card title="Thông tin xuất xưởng" bordered size="small" v-if="repair?.status === 'returned'">
                             <a-descriptions :column="1" bordered size="small">
                                 <a-descriptions-item label="Thời gian ra">{{ formatDate(repair?.exitTime)
-                                }}</a-descriptions-item>
+                                    }}</a-descriptions-item>
                                 <a-descriptions-item label="Người giao">{{ repair?.handoverPerson
-                                }}</a-descriptions-item>
+                                    }}</a-descriptions-item>
                                 <a-descriptions-item label="Người nhận">{{ repair?.receiverPerson
-                                }}</a-descriptions-item>
+                                    }}</a-descriptions-item>
                                 <a-descriptions-item label="Tình trạng ra">{{ repair?.finalCondition || "—"
-                                }}</a-descriptions-item>
+                                    }}</a-descriptions-item>
                                 <a-descriptions-item label="Ghi chú">{{ repair?.notes || "—" }}</a-descriptions-item>
                             </a-descriptions>
                         </a-card>
@@ -135,3 +137,11 @@ async function fetchDetail() {
 
 onMounted(fetchDetail);
 </script>
+
+<style scoped>
+.section-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+</style>

@@ -77,6 +77,8 @@ export const repairOrders = sqliteTable("repair_orders", {
 
   receivedBy: text("received_by"),
 
+  senderPerson: text("sender_person"),
+
   initialCondition: text("initial_condition"),
 
   repairReason: text("repair_reason").default("repair"),
