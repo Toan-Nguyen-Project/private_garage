@@ -7,7 +7,7 @@
             </div>
         </div>
 
-        <a-card class="mb-16">
+        <!-- <a-card class="mb-16">
             <a-row :gutter="24" align="bottom">
                 <a-col :xs="24" :md="6">
                     <div class="filter-item">
@@ -47,9 +47,9 @@
                     </div>
                 </a-col>
             </a-row>
-        </a-card>
+        </a-card> -->
 
-        <a-card title="Xem trước dữ liệu" class="mt-24" :body-style="{ padding: '16px 24px' }">
+        <!-- <a-card title="Xem trước dữ liệu" class="mt-24" :body-style="{ padding: '16px 24px' }">
             <a-table :columns="columns" :data-source="reportData" :loading="loading" :pagination="{ pageSize: 10 }"
                 size="middle" rowKey="id">
                 <template #bodyCell="{ column, record }">
@@ -60,7 +60,7 @@
                     </template>
                 </template>
             </a-table>
-        </a-card>
+        </a-card> -->
     </AdminLayout>
 </template>
 

@@ -70,15 +70,12 @@
             <a-layout-header class="header-top">
                 <div class="header-inner">
 
-                    <!-- LEFT (có thể để trống hoặc nút toggle sau này) -->
                     <div class="header-left"></div>
 
-                    <!-- CENTER: TÊN PHẦN MỀM -->
                     <div class="header-center">
                         HỆ THỐNG QUẢN LÍ XE RA VÀO XƯỞNG
                     </div>
 
-                    <!-- RIGHT -->
                     <div class="header-right">
 
                         <!-- TIME -->
@@ -174,6 +171,8 @@ const selectedKeys = computed(() => {
     if (route.path.startsWith("/repairs")) return ["/repairs"]
     if (route.path.startsWith("/teams")) return ["/teams"];
     if (route.path.startsWith("/units")) return ["/units"];
+    if (route.path.startsWith("/histories")) return ["/histories"];
+    if (route.path.startsWith("/reports")) return ["/reports"];
     return [];
 });
 
@@ -292,7 +291,7 @@ function handleLogout() {
     display: flex;
     flex-direction: column;
     gap: 16px;
-    background: #f5f7fa;
+    background: #f4f4f2;
     min-height: calc(100vh - 64px);
 }
 
@@ -305,5 +304,39 @@ function handleLogout() {
     flex-direction: row;
     justify-content: flex-end;
     gap: 1rem;
+}
+
+:deep(.ant-layout-sider) {
+    background: #2B2F23 !important;
+}
+
+.logo {
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    color: white;
+    font-size: 16px;
+    background: #2B2F23;
+    /* Đảm bảo logo cùng màu nền */
+}
+
+:deep(.ant-layout-sider-trigger) {
+    background: #1F221A !important;
+    color: #fff;
+}
+
+:deep(.ant-menu.ant-menu-dark) {
+    background-color: #2B2F23 !important;
+}
+
+:deep(.ant-menu-dark .ant-menu-item:hover) {
+    background-color: #3C402E !important;
+}
+
+:deep(.ant-menu-dark.ant-menu-dark:not(.ant-menu-horizontal) .ant-menu-item-selected) {
+    background-color: #828A5E !important;
+    color: #fff !important;
 }
 </style>

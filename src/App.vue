@@ -17,6 +17,8 @@
     font-size: 24px;
     font-weight: 700;
     margin-bottom: 4px;
+    color: #4B5320;
+    text-transform: uppercase;
 }
 
 .subtitle {

@@ -21,11 +21,11 @@
             <div class="action-bar">
 
                 <a-button @click="router.back()">
-                    Hủy
+                    HUỶ
                 </a-button>
 
                 <a-button type="primary" html-type="submit" :loading="loading">
-                    Lưu đơn vị
+                    LƯU
                 </a-button>
 
             </div>
