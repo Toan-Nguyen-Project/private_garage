@@ -130,7 +130,7 @@
             <a-modal v-model:open="editMemberModal" title="Sửa thông tin thành viên" @ok="submitEditMember"
                 :confirm-loading="submitting" ok-text="Lưu" cancel-text="Hủy">
                 <a-form layout="vertical">
-                    <a-form-item label="Là tổ trưởng">
+                    <a-form-item label="Là người phụ trách">
                         <a-checkbox v-model:checked="editMemberForm.isLeader" />
                     </a-form-item>
                     <a-form-item label="Mô tả công việc">
@@ -267,7 +267,7 @@ const editMaterialForm = reactive({
 
 const teamColumns = [
     { title: "Tên", dataIndex: "name" },
-    { title: "Leader", dataIndex: "isLeader" },
+    { title: "Phụ trách", dataIndex: "isLeader" },
     { title: "Mô tả", dataIndex: "workDescription" },
     { title: "Hành động", key: "action" },
 ]
