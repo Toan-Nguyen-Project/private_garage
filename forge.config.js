@@ -5,7 +5,7 @@ export default {
   packagerConfig: {
     asar: true,
     prune: true,
-    extraResource: ["data/app.db"],
+    extraResource: ["drizzle"],
     ignore: (file) => {
       if (!file) return false;
       const keep =

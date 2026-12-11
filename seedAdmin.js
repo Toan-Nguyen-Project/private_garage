@@ -1,58 +1,47 @@
+import { sql } from "drizzle-orm";
 import db from "./src/db/db.js";
-import { repairTeamMembers, units, users, vehicles } from "./src/db/schema.js";
-import { eq } from "drizzle-orm";
-import { hashPassword } from "./src/services/auth.js";
+import { repairTeamMembers, units, vehicles } from "./src/db/schema.js";
+import { DEFAULT_ADMIN, ensureDefaultAdmin } from "./src/services/auth.js";
 
-async function seedAdmin() {
-  const username = "admin";
-  const password = "123456";
+async function seed() {
+  const createdAdmin = await ensureDefaultAdmin();
 
-  const existing = await db
-    .select()
-    .from(users)
-    .where(eq(users.username, username));
+  console.log(
+    createdAdmin
+      ? `Đã tạo tài khoản ${DEFAULT_ADMIN.username} / ${DEFAULT_ADMIN.password}`
+      : "Đã có người dùng, bỏ qua tạo tài khoản quản trị",
+  );
 
-  if (existing.length > 0) {
-    console.log("Admin đã tồn tại");
-    process.exit(0);
+  const [{ count }] = await db.select({ count: sql`count(*)` }).from(units);
+
+  if (Number(count) > 0) {
+    console.log("Đã có dữ liệu đơn vị, bỏ qua tạo dữ liệu mẫu");
+    return;
   }
 
-  const hashedPassword = await hashPassword(password);
-
-  // 🔥 tạo user
-  await db.insert(users).values({
-    username,
-    passwordHash: hashedPassword,
-    fullName: "Quản trị viên",
-    role: "admin",
-  });
-
-  // 🔥 tạo đơn vị
-  const unitRes = await db
+  const [unit] = await db
     .insert(units)
-    .values({
-      name: "Tiểu đoàn 1",
-    })
-    .run();
+    .values({ name: "Tiểu đoàn 1" })
+    .returning();
 
-  const unitId = Number(unitRes.lastInsertRowid);
-
-  // 🔥 tạo xe
   await db.insert(vehicles).values({
     licensePlate: "43A-1243",
     vehicleType: "Xe tải",
-    unitId,
+    unitId: unit.id,
   });
 
-  // 🔥 tạo nhân sự sửa chữa
   await db.insert(repairTeamMembers).values({
     name: "Nguyễn Văn A",
     rank: "Thiếu tá",
     position: "Kỹ thuật dầu máy",
   });
 
-  console.log("Tạo admin thành công!");
-  process.exit(0);
+  console.log("Đã tạo dữ liệu mẫu");
 }
 
-seedAdmin();
+seed()
+  .then(() => process.exit(0))
+  .catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });

@@ -94,3 +94,7 @@ out/
 # SQLite WAL files
 *.db-wal
 *.db-shm
+
+# Dữ liệu cục bộ: file SQLite được tạo và nâng cấp khi ứng dụng khởi động
+data/*.db
+*.bak

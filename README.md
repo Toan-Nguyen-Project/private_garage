@@ -33,13 +33,16 @@ File chạy của Electron được tải về ở lần chạy `npm start` đ�
 npm start
 ```
 
-### Tạo tài khoản quản trị
+### Tài khoản đăng nhập lần đầu
+
+Khi cơ sở dữ liệu chưa có người dùng nào, ứng dụng tự tạo tài khoản **admin / 123456**. Hãy đổi mật khẩu ngay sau lần đăng nhập đầu tiên.
+
+Khi phát triển, có thể tạo thêm dữ liệu mẫu (một đơn vị, một xe, một nhân sự):
 
 ```bash
 npm run seed
 ```
 
-Lệnh này tạo tài khoản **admin / 123456** cùng một đơn vị, một xe và một nhân sự mẫu. Nếu tài khoản admin đã tồn tại, lệnh sẽ dừng mà không thay đổi gì. Hãy đổi mật khẩu sau lần đăng nhập đầu tiên.
 
 ## Đóng gói
 
@@ -50,18 +53,23 @@ npm run package   # chỉ đóng gói, không tạo bộ cài
 
 ## Cơ sở dữ liệu
 
-- File dữ liệu: `data/app.db` (SQLite), được lưu trong git và đóng kèm vào bộ cài.
-- Schema: `src/db/schema.js`. Sau khi sửa schema, cập nhật vào `data/app.db`:
+Dữ liệu là một file SQLite, **không đi kèm bộ cài và không bao giờ bị bộ cài ghi đè**:
 
-  ```bash
-  npm run drizzle:push       # áp dụng schema trực tiếp vào data/app.db
-  npm run drizzle:generate   # tạo file migration SQL trong drizzle/
-  npm run drizzle:studio     # xem dữ liệu
-  ```
+- Khi phát triển: `data/app.db` (không lưu trong git).
+- Bản đã cài: `app.db` trong thư mục dữ liệu người dùng (`%APPDATA%\garage_cms` trên Windows).
 
-  Ứng dụng không tự chạy migration khi khởi động.
+Mỗi lần khởi động, ứng dụng tự tạo file nếu chưa có và tự nâng cấp cấu trúc bằng các file migration trong `drizzle/`. Trước khi nâng cấp một file đã có dữ liệu, ứng dụng sao lưu nó thành `app.db.truoc-nang-cap-<thời gian>.bak` ngay bên cạnh.
 
-- **Lưu ý khi cập nhật bản cài:** khi chạy, ứng dụng dùng bản sao `app.db` trong thư mục dữ liệu người dùng (`userData`). Nếu file `app.db` trong bộ cài mới hơn hoặc lớn hơn, nó sẽ **ghi đè** bản sao này. Hãy sao lưu dữ liệu trước khi cài bản mới.
+### Thay đổi cấu trúc dữ liệu
+
+1. Sửa `src/db/schema.js`.
+2. Chạy `npm run drizzle:generate` để tạo file migration mới trong `drizzle/`.
+3. Commit file migration đó. Lần khởi động tiếp theo, ứng dụng (cả bản phát triển lẫn bản đã cài sau khi cập nhật) sẽ tự áp dụng.
+
+Không dùng `drizzle-kit push` và không sửa các file migration đã phát hành: cấu trúc trong file dữ liệu sẽ lệch với lịch sử migration và lần nâng cấp sau sẽ lỗi.
+
+`npm run drizzle:studio` mở công cụ xem dữ liệu.
+
 
 ## Cấu trúc thư mục
 
@@ -77,6 +85,6 @@ src/
   layouts/       # khung giao diện quản trị
   router/        # định tuyến, kiểm tra đăng nhập
 drizzle/         # file migration
-data/app.db      # cơ sở dữ liệu
-seedAdmin.js     # tạo dữ liệu ban đầu
+data/app.db      # cơ sở dữ liệu khi phát triển (không lưu trong git, tự tạo khi chạy)
+seedAdmin.js     # tạo dữ liệu mẫu cho môi trường phát triển
 ```

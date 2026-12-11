@@ -95,3 +95,23 @@ export async function changePassword(userId, currentPassword, newPassword) {
 
   return true;
 }
+
+export const DEFAULT_ADMIN = {
+  username: "admin",
+  password: "123456",
+};
+
+export async function ensureDefaultAdmin() {
+  const [existing] = await db.select({ id: users.id }).from(users).limit(1);
+
+  if (existing) return false;
+
+  await db.insert(users).values({
+    username: DEFAULT_ADMIN.username,
+    passwordHash: hashPassword(DEFAULT_ADMIN.password),
+    fullName: "Quản trị viên",
+    role: "admin",
+  });
+
+  return true;
+}

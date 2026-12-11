@@ -13,7 +13,6 @@
     "publish": "electron-forge publish",
     "lint": "echo \"No linting configured\"",
     "drizzle:generate": "drizzle-kit generate",
-    "drizzle:push": "drizzle-kit push",
     "drizzle:studio": "drizzle-kit studio",
     "seed": "node seedAdmin.js"
   },
