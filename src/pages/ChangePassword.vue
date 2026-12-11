@@ -22,10 +22,7 @@ const submit = async () => {
     loading.value = true;
 
     try {
-        const user = JSON.parse(localStorage.getItem("user") || "{}");
-
         const res = await window.api.changePassword({
-            userId: user.id,
             currentPassword: formState.currentPassword,
             newPassword: formState.newPassword,
         });

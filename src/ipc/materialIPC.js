@@ -1,4 +1,4 @@
-import { ipcMain } from "electron";
+import { handle } from "./session.js";
 import {
   addRepairMaterials,
   getMaterialsByRepairOrder,
@@ -18,7 +18,7 @@ export function registerRepairMaterialIPC() {
   | ADD MATERIALS (bulk)
   |--------------------------------------------------------------------------
   */
-  ipcMain.handle("repair-material:add", async (_, repairOrderId, materials) => {
+  handle("repair-material:add", async (_, repairOrderId, materials) => {
     try {
       const result = await addRepairMaterials(repairOrderId, materials);
 
@@ -39,7 +39,7 @@ export function registerRepairMaterialIPC() {
   | GET BY REPAIR ORDER
   |--------------------------------------------------------------------------
   */
-  ipcMain.handle("repair-material:list", async (_, repairOrderId) => {
+  handle("repair-material:list", async (_, repairOrderId) => {
     try {
       const result = await getMaterialsByRepairOrder(repairOrderId);
 
@@ -60,7 +60,7 @@ export function registerRepairMaterialIPC() {
   | DELETE
   |--------------------------------------------------------------------------
   */
-  ipcMain.handle("repair-material:delete", async (_, id) => {
+  handle("repair-material:delete", async (_, id) => {
     try {
       await removeRepairMaterial(id);
 
@@ -78,7 +78,7 @@ export function registerRepairMaterialIPC() {
   | UPDATE
   |--------------------------------------------------------------------------
   */
-  ipcMain.handle("repair-material:update", async (_, id, data) => {
+  handle("repair-material:update", async (_, id, data) => {
     try {
       const result = await updateRepairMaterial(id, data);
 

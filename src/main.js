@@ -1,7 +1,7 @@
-import { app, BrowserWindow, ipcMain } from "electron";
+import { app, BrowserWindow, Menu } from "electron";
 import path from "node:path";
 import started from "electron-squirrel-startup";
-import { login, getUserById, ensureDefaultAdmin } from "./services/auth";
+import { ensureDefaultAdmin } from "./services/auth";
 import { registerIpcHandlers } from "./ipc";
 import { runAutoBackup } from "./services/backup";
 
@@ -18,8 +18,24 @@ const createWindow = () => {
       preload: path.join(__dirname, "preload.cjs"),
       contextIsolation: true,
       nodeIntegration: false,
+      devTools: !app.isPackaged,
     },
   });
+
+  const appUrl = MAIN_WINDOW_VITE_DEV_SERVER_URL
+    ? new URL(MAIN_WINDOW_VITE_DEV_SERVER_URL)
+    : null;
+
+  mainWindow.webContents.on("will-navigate", (event, url) => {
+    const target = new URL(url);
+    const allowed = appUrl
+      ? target.origin === appUrl.origin
+      : target.protocol === "file:";
+
+    if (!allowed) event.preventDefault();
+  });
+
+  mainWindow.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
 
   // mở full màn hình
   mainWindow.maximize();
@@ -39,6 +55,14 @@ const createWindow = () => {
 // initialization and is ready to create browser windows.
 // Some APIs can only be used after this event occurs.
 app.whenReady().then(async () => {
+  if (app.isPackaged) {
+    Menu.setApplicationMenu(
+      process.platform === "darwin"
+        ? Menu.buildFromTemplate([{ role: "appMenu" }, { role: "editMenu" }])
+        : null,
+    );
+  }
+
   await ensureDefaultAdmin();
 
   runAutoBackup().catch((err) => {
@@ -62,25 +86,6 @@ app.whenReady().then(async () => {
 app.on("window-all-closed", () => {
   if (process.platform !== "darwin") {
     app.quit();
-  }
-});
-
-// In this file you can include the rest of your app's specific main process
-// code. You can also put them in separate files and import them here.
-ipcMain.handle("auth:login", async (_, data) => {
-  try {
-    const user = await login(data.username, data.password);
-    return { ok: true, user };
-  } catch (err) {
-    return { ok: false, error: err.message };
-  }
-});
-
-ipcMain.handle("auth:getUserById", async (_, userId) => {
-  try {
-    return await getUserById(userId);
-  } catch (err) {
-    return null;
   }
 });
 

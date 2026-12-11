@@ -1,8 +1,8 @@
-import { ipcMain } from "electron";
+import { handle } from "./session.js";
 import { getDashboardStats } from "../services/dashboard.js";
 
 export function registerDashboardIPC() {
-  ipcMain.handle("repair:getStats", async () => {
+  handle("repair:getStats", async () => {
     try {
       const result = await getDashboardStats();
       return {

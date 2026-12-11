@@ -6,7 +6,7 @@ import {
   deleteVehicle,
   getVehicles,
 } from "../services/vehicle.js";
-import { ipcMain } from "electron";
+import { handle } from "./session.js";
 
 /*
 |--------------------------------------------------------------------------
@@ -20,7 +20,7 @@ export function registerVehicleIpc() {
   | CREATE
   |--------------------------------------------------------------------------
   */
-  ipcMain.handle("vehicle:create", async (_, data) => {
+  handle("vehicle:create", async (_, data) => {
     try {
       const result = await createVehicle(data);
 
@@ -35,7 +35,7 @@ export function registerVehicleIpc() {
   | LIST
   |--------------------------------------------------------------------------
   */
-  ipcMain.handle("vehicle:list", async (_, params) => {
+  handle("vehicle:list", async (_, params) => {
     try {
       const result = await listVehicles(params);
 
@@ -50,7 +50,7 @@ export function registerVehicleIpc() {
   | GET BY ID
   |--------------------------------------------------------------------------
   */
-  ipcMain.handle("vehicle:getById", async (_, id) => {
+  handle("vehicle:getById", async (_, id) => {
     try {
       const result = await getVehicleById(id);
 
@@ -65,7 +65,7 @@ export function registerVehicleIpc() {
   | UPDATE
   |--------------------------------------------------------------------------
   */
-  ipcMain.handle("vehicle:update", async (_, id, data) => {
+  handle("vehicle:update", async (_, id, data) => {
     try {
       const result = await updateVehicle(id, data);
 
@@ -80,7 +80,7 @@ export function registerVehicleIpc() {
   | DELETE
   |--------------------------------------------------------------------------
   */
-  ipcMain.handle("vehicle:delete", async (_, id) => {
+  handle("vehicle:delete", async (_, id) => {
     try {
       const result = await deleteVehicle(id);
 
@@ -95,7 +95,7 @@ export function registerVehicleIpc() {
   | GET ALL (dropdown)
   |--------------------------------------------------------------------------
   */
-  ipcMain.handle("vehicle:getAll", async () => {
+  handle("vehicle:getAll", async () => {
     try {
       const result = await getVehicles();
 

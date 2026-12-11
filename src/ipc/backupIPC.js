@@ -1,4 +1,5 @@
-import { app, BrowserWindow, dialog, ipcMain, shell } from "electron";
+import { app, BrowserWindow, dialog, shell } from "electron";
+import { handle } from "./session.js";
 import {
   backupTo,
   defaultExportName,
@@ -27,7 +28,7 @@ function restartApp() {
 }
 
 export function registerBackupIPC() {
-  ipcMain.handle("backup:list", async () => {
+  handle("backup:list", async () => {
     try {
       return ok({ dir: getBackupDir(), items: listBackups() });
     } catch (err) {
@@ -35,7 +36,7 @@ export function registerBackupIPC() {
     }
   });
 
-  ipcMain.handle("backup:export", async (event) => {
+  handle("backup:export", async (event) => {
     try {
       const win = BrowserWindow.fromWebContents(event.sender);
       const { canceled, filePath } = await dialog.showSaveDialog(win, {
@@ -52,7 +53,7 @@ export function registerBackupIPC() {
     }
   });
 
-  ipcMain.handle("backup:restoreFromFile", async (event) => {
+  handle("backup:restoreFromFile", async (event) => {
     try {
       const win = BrowserWindow.fromWebContents(event.sender);
       const { canceled, filePaths } = await dialog.showOpenDialog(win, {
@@ -71,7 +72,7 @@ export function registerBackupIPC() {
     }
   });
 
-  ipcMain.handle("backup:restoreStored", async (_, name) => {
+  handle("backup:restoreStored", async (_, name) => {
     try {
       const result = await restoreFrom(resolveStoredBackup(name));
       restartApp();
@@ -81,7 +82,7 @@ export function registerBackupIPC() {
     }
   });
 
-  ipcMain.handle("backup:delete", async (_, name) => {
+  handle("backup:delete", async (_, name) => {
     try {
       return ok(deleteStoredBackup(name));
     } catch (err) {
@@ -89,7 +90,7 @@ export function registerBackupIPC() {
     }
   });
 
-  ipcMain.handle("backup:openFolder", async () => {
+  handle("backup:openFolder", async () => {
     try {
       const error = await shell.openPath(getBackupDir());
       if (error) throw new Error(error);

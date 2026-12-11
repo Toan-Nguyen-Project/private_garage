@@ -1,4 +1,4 @@
-import { ipcMain } from "electron";
+import { handle } from "./session.js";
 
 import {
   createVehicleIntake,
@@ -44,7 +44,7 @@ export function registerRepairIpc() {
   | CREATE
   |--------------------------------------------------------------------------
   */
-  ipcMain.handle("repair:create", async (_, data) => {
+  handle("repair:create", async (_, data) => {
     try {
       if (!data) throw new Error("Missing data");
       return ok(await createVehicleIntake(data));
@@ -58,7 +58,7 @@ export function registerRepairIpc() {
   | LIST
   |--------------------------------------------------------------------------
   */
-  ipcMain.handle("repair:list", async (_, params) => {
+  handle("repair:list", async (_, params) => {
     try {
       return ok(await listRepairOrders(params || {}));
     } catch (err) {
@@ -71,7 +71,7 @@ export function registerRepairIpc() {
   | GET DETAIL
   |--------------------------------------------------------------------------
   */
-  ipcMain.handle("repair:get", async (_, id) => {
+  handle("repair:get", async (_, id) => {
     try {
       if (!id) throw new Error("Missing id");
       return ok(await getRepairDetail(id));
@@ -85,7 +85,7 @@ export function registerRepairIpc() {
   | COMPLETE
   |--------------------------------------------------------------------------
   */
-  ipcMain.handle("repair:updateHandover", async (_, id, payload) => {
+  handle("repair:updateHandover", async (_, id, payload) => {
     try {
       if (!id) throw new Error("Missing id");
       const result = await updateHandover(id, payload || {});
@@ -100,7 +100,7 @@ export function registerRepairIpc() {
   | UPDATE STATUS (FIXED)
   |--------------------------------------------------------------------------
   */
-  ipcMain.handle("repair:updateStatus", async (_, repairId, status) => {
+  handle("repair:updateStatus", async (_, repairId, status) => {
     try {
       if (!repairId || !status) {
         throw new Error("Missing repairId or status");
@@ -118,7 +118,7 @@ export function registerRepairIpc() {
   |--------------------------------------------------------------------------
   */
 
-  ipcMain.handle("repair:listTeamMembers", async () => {
+  handle("repair:listTeamMembers", async () => {
     try {
       return ok(await listTeamMembers());
     } catch (err) {
@@ -126,7 +126,7 @@ export function registerRepairIpc() {
     }
   });
 
-  ipcMain.handle("repair:assignMember", async (_, payload) => {
+  handle("repair:assignMember", async (_, payload) => {
     try {
       if (!payload) throw new Error("Missing payload");
       return ok(await assignTeamMember(payload));
@@ -135,7 +135,7 @@ export function registerRepairIpc() {
     }
   });
 
-  ipcMain.handle("repair:removeMember", async (_, id) => {
+  handle("repair:removeMember", async (_, id) => {
     try {
       if (!id) throw new Error("Missing id");
       return ok(await removeTeamMember(id));
@@ -144,7 +144,7 @@ export function registerRepairIpc() {
     }
   });
 
-  ipcMain.handle("repair:updateMember", async (_, data) => {
+  handle("repair:updateMember", async (_, data) => {
     try {
       if (!data) throw new Error("Missing data");
       return ok(await updateMember(data));
@@ -153,7 +153,7 @@ export function registerRepairIpc() {
     }
   });
 
-  ipcMain.handle("repair:addMaterial", async (_, data) => {
+  handle("repair:addMaterial", async (_, data) => {
     try {
       if (!data) throw new Error("Missing data");
       return ok(await addMaterial(data));
@@ -162,7 +162,7 @@ export function registerRepairIpc() {
     }
   });
 
-  ipcMain.handle("repair:updateMaterial", async (_, id, data) => {
+  handle("repair:updateMaterial", async (_, id, data) => {
     try {
       if (!id) throw new Error("Missing id");
       return ok(await updateMaterial(id, data));
@@ -171,7 +171,7 @@ export function registerRepairIpc() {
     }
   });
 
-  ipcMain.handle("repair:removeMaterial", async (_, id) => {
+  handle("repair:removeMaterial", async (_, id) => {
     try {
       if (!id) throw new Error("Missing id");
       return ok(await removeMaterial(id));

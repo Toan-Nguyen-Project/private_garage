@@ -7,7 +7,7 @@ import {
   getUnits,
 } from "../services/unit.js";
 
-import { ipcMain } from "electron";
+import { handle } from "./session.js";
 
 /*
 |--------------------------------------------------------------------------
@@ -21,7 +21,7 @@ export function registerUnitIpc() {
   | CREATE UNIT
   |--------------------------------------------------------------------------
   */
-  ipcMain.handle("unit:create", async (_, data) => {
+  handle("unit:create", async (_, data) => {
     try {
       const result = await createUnit(data);
 
@@ -36,7 +36,7 @@ export function registerUnitIpc() {
   | LIST UNITS
   |--------------------------------------------------------------------------
   */
-  ipcMain.handle("unit:list", async (_, params) => {
+  handle("unit:list", async (_, params) => {
     try {
       const result = await listUnits(params);
 
@@ -51,7 +51,7 @@ export function registerUnitIpc() {
   | GET UNIT BY ID
   |--------------------------------------------------------------------------
   */
-  ipcMain.handle("unit:getById", async (_, id) => {
+  handle("unit:getById", async (_, id) => {
     try {
       const result = await getUnitById(id);
 
@@ -66,7 +66,7 @@ export function registerUnitIpc() {
   | UPDATE UNIT
   |--------------------------------------------------------------------------
   */
-  ipcMain.handle("unit:update", async (_, id, data) => {
+  handle("unit:update", async (_, id, data) => {
     try {
       const result = await updateUnit(id, data);
 
@@ -81,7 +81,7 @@ export function registerUnitIpc() {
   | DELETE UNIT
   |--------------------------------------------------------------------------
   */
-  ipcMain.handle("unit:delete", async (_, id) => {
+  handle("unit:delete", async (_, id) => {
     try {
       const result = await deleteUnit(id);
 
@@ -91,7 +91,7 @@ export function registerUnitIpc() {
     }
   });
 
-  ipcMain.handle("unit:getAll", async () => {
+  handle("unit:getAll", async () => {
     try {
       const data = await getUnits();
 

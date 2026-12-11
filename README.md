@@ -10,7 +10,7 @@
 - **Báo cáo.**
 - **Danh mục:** đơn vị, xe, nhân sự tổ sửa chữa.
 - **Sao lưu dữ liệu:** sao lưu ra file, khôi phục từ file, tự sao lưu hằng ngày.
-- **Tài khoản:** đăng nhập, đổi mật khẩu.
+- **Tài khoản:** đăng nhập, đổi mật khẩu. Mỗi lần mở phần mềm đều phải đăng nhập lại.
 
 ## Công nghệ
 

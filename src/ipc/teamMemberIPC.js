@@ -1,4 +1,4 @@
-import { ipcMain } from "electron";
+import { handle } from "./session.js";
 
 import {
   listTeamMembers,
@@ -9,7 +9,7 @@ import {
 } from "../services/teamMember.js";
 
 export function registerTeamMemberIpc() {
-  ipcMain.handle("teamMember:list", async (_, params) => {
+  handle("teamMember:list", async (_, params) => {
     try {
       const data = await listTeamMembers(params);
       return { ok: true, data };
@@ -18,7 +18,7 @@ export function registerTeamMemberIpc() {
     }
   });
 
-  ipcMain.handle("teamMember:create", async (_, payload) => {
+  handle("teamMember:create", async (_, payload) => {
     try {
       const data = await createTeamMember(payload);
       return { ok: true, data };
@@ -27,7 +27,7 @@ export function registerTeamMemberIpc() {
     }
   });
 
-  ipcMain.handle("teamMember:get", async (_, id) => {
+  handle("teamMember:get", async (_, id) => {
     try {
       const data = await getTeamMemberById(id);
       return { ok: true, data };
@@ -36,7 +36,7 @@ export function registerTeamMemberIpc() {
     }
   });
 
-  ipcMain.handle("teamMember:update", async (_, { id, data }) => {
+  handle("teamMember:update", async (_, { id, data }) => {
     try {
       const result = await updateTeamMember(id, data);
       return { ok: true, data: result };
@@ -45,7 +45,7 @@ export function registerTeamMemberIpc() {
     }
   });
 
-  ipcMain.handle("teamMember:delete", async (_, id) => {
+  handle("teamMember:delete", async (_, id) => {
     try {
       const result = await deleteTeamMember(id);
       return { ok: true, data: result };

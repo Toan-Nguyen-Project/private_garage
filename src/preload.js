@@ -5,6 +5,8 @@ contextBridge.exposeInMainWorld("api", {
   login: (data) => ipcRenderer.invoke("auth:login", data),
   getUserById: (id) => ipcRenderer.invoke("auth:getUserById", id),
   changePassword: (data) => ipcRenderer.invoke("auth:change-password", data),
+  logout: () => ipcRenderer.invoke("auth:logout"),
+  getSession: () => ipcRenderer.invoke("auth:session"),
 
   teamMember: {
     list: (params) => ipcRenderer.invoke("teamMember:list", params),

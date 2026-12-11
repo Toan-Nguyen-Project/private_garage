@@ -120,10 +120,17 @@ const router = createRouter({
   routes,
 });
 
-router.beforeEach((to) => {
+router.beforeEach(async (to) => {
   NProgress.start();
 
-  const user = localStorage.getItem("user");
+  const res = await window.api.getSession();
+  const user = res?.user ?? null;
+
+  if (user) {
+    localStorage.setItem("user", JSON.stringify(user));
+  } else {
+    localStorage.removeItem("user");
+  }
 
   if (to.meta.requiresAuth && !user) {
     NProgress.done();

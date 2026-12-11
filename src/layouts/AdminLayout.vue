@@ -193,7 +193,8 @@ function handleLogout() {
         okText: "Đăng xuất",
         cancelText: "Hủy",
 
-        onOk() {
+        async onOk() {
+            await window.api.logout();
             localStorage.clear();
             message.success("Đã đăng xuất");
             router.push("/login");
