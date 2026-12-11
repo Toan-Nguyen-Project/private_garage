@@ -1,43 +1,42 @@
 <template>
     <AdminLayout>
-        <div class="top">
-            <div>
-                <h1 class="title">Sao lưu dữ liệu</h1>
-                <p class="subtitle">
-                    Sao lưu và khôi phục toàn bộ dữ liệu của phần mềm
-                </p>
-            </div>
-        </div>
+        <PageHeader title="Sao lưu dữ liệu" subtitle="Sao lưu và khôi phục toàn bộ dữ liệu của phần mềm" />
 
-        <a-row :gutter="16" class="mb-16">
-            <a-col :span="12">
-                <a-card title="Sao lưu ra file">
-                    <p class="hint">
-                        Lưu toàn bộ dữ liệu hiện tại thành một file. Nên cất file này ở USB
-                        hoặc một máy khác để phòng khi máy tính hỏng.
-                    </p>
-                    <a-button type="primary" :loading="exporting" @click="handleExport">
-                        <template #icon>
-                            <SaveOutlined />
-                        </template>
-                        Sao lưu ngay
-                    </a-button>
-                </a-card>
+        <a-row :gutter="[16, 16]" class="mb-16">
+            <a-col :xs="24" :lg="12">
+                <div class="action-tile">
+                    <div class="action-tile__icon action-tile__icon--save">
+                        <SaveOutlined />
+                    </div>
+                    <div class="action-tile__body">
+                        <h3 class="action-tile__title">Sao lưu ra file</h3>
+                        <p class="action-tile__text">
+                            Lưu toàn bộ dữ liệu hiện tại thành một file. Nên cất file này ở USB
+                            hoặc một máy khác để phòng khi máy tính hỏng.
+                        </p>
+                        <a-button type="primary" :loading="exporting" @click="handleExport">
+                            Sao lưu ngay
+                        </a-button>
+                    </div>
+                </div>
             </a-col>
 
-            <a-col :span="12">
-                <a-card title="Khôi phục từ file">
-                    <p class="hint">
-                        Thay toàn bộ dữ liệu hiện tại bằng dữ liệu trong một file sao lưu.
-                        Phần mềm sẽ khởi động lại sau khi khôi phục.
-                    </p>
-                    <a-button danger :loading="restoring" @click="confirmRestoreFromFile">
-                        <template #icon>
-                            <UploadOutlined />
-                        </template>
-                        Chọn file để khôi phục
-                    </a-button>
-                </a-card>
+            <a-col :xs="24" :lg="12">
+                <div class="action-tile">
+                    <div class="action-tile__icon action-tile__icon--restore">
+                        <UploadOutlined />
+                    </div>
+                    <div class="action-tile__body">
+                        <h3 class="action-tile__title">Khôi phục từ file</h3>
+                        <p class="action-tile__text">
+                            Thay toàn bộ dữ liệu hiện tại bằng dữ liệu trong một file sao lưu.
+                            Phần mềm sẽ khởi động lại sau khi khôi phục.
+                        </p>
+                        <a-button danger :loading="restoring" @click="confirmRestoreFromFile">
+                            Chọn file để khôi phục
+                        </a-button>
+                    </div>
+                </div>
             </a-col>
         </a-row>
 
@@ -51,49 +50,54 @@
                 </a-button>
             </template>
 
-            <p class="hint">
-                Phần mềm tự sao lưu mỗi ngày một lần khi khởi động và giữ lại
-                14 bản gần nhất. Trước mỗi lần khôi phục, dữ liệu đang dùng cũng được giữ lại ở đây.
-            </p>
+            <a-alert class="mb-16" type="info" show-icon
+                message="Phần mềm tự sao lưu mỗi ngày một lần khi khởi động và giữ lại 14 bản gần nhất. Trước mỗi lần khôi phục, dữ liệu đang dùng cũng được giữ lại ở đây." />
 
-            <a-table :columns="columns" :data-source="items" :loading="loading" rowKey="name" bordered
+            <a-table :columns="columns" :data-source="items" :loading="loading" rowKey="name"
                 :pagination="{ pageSize: 10, hideOnSinglePage: true }"
                 :locale="{ emptyText: 'Chưa có bản sao lưu nào' }">
 
                 <template #bodyCell="{ column, record }">
-
                     <template v-if="column.key === 'createdAt'">
                         {{ formatDate(record.createdAt) }}
                     </template>
 
-                    <template v-if="column.key === 'type'">
-                        <a-tag :color="typeMap[record.type].color">
+                    <template v-else-if="column.key === 'type'">
+                        <a-tag :color="typeMap[record.type].color" :bordered="false">
                             {{ typeMap[record.type].text }}
                         </a-tag>
                     </template>
 
-                    <template v-if="column.key === 'size'">
+                    <template v-else-if="column.key === 'name'">
+                        <span class="file-name">{{ record.name }}</span>
+                    </template>
+
+                    <template v-else-if="column.key === 'size'">
                         {{ formatSize(record.size) }}
                     </template>
 
-                    <template v-if="column.key === 'action'">
-                        <div class="action-wrapper">
-                            <a-button type="primary" size="small" :disabled="restoring"
+                    <template v-else-if="column.key === 'action'">
+                        <div class="table-actions">
+                            <a-button type="link" size="small" :disabled="restoring"
                                 @click="confirmRestoreStored(record)">
+                                <template #icon>
+                                    <HistoryOutlined />
+                                </template>
                                 Khôi phục
                             </a-button>
 
                             <a-popconfirm title="Xóa bản sao lưu này?" ok-text="Xóa" cancel-text="Hủy"
                                 @confirm="deleteBackup(record.name)">
-                                <a-button danger size="small">
+                                <a-button type="link" size="small" danger>
+                                    <template #icon>
+                                        <DeleteOutlined />
+                                    </template>
                                     Xóa
                                 </a-button>
                             </a-popconfirm>
                         </div>
                     </template>
-
                 </template>
-
             </a-table>
         </a-card>
     </AdminLayout>
@@ -101,9 +105,16 @@
 
 <script setup>
 import AdminLayout from "../../layouts/AdminLayout.vue"
+import PageHeader from "../../components/PageHeader.vue"
 import { ref, onMounted } from "vue"
 import { Modal, message } from "ant-design-vue"
-import { SaveOutlined, UploadOutlined, FolderOpenOutlined } from "@ant-design/icons-vue"
+import {
+    SaveOutlined,
+    UploadOutlined,
+    FolderOpenOutlined,
+    HistoryOutlined,
+    DeleteOutlined,
+} from "@ant-design/icons-vue"
 import { formatDate } from "../../helpers/format"
 
 const loading = ref(false)
@@ -120,9 +131,9 @@ const typeMap = {
 const columns = [
     { title: "Thời gian", dataIndex: "createdAt", key: "createdAt", width: 200 },
     { title: "Loại", dataIndex: "type", key: "type", width: 180 },
-    { title: "Tên file", dataIndex: "name" },
+    { title: "Tên file", dataIndex: "name", key: "name" },
     { title: "Dung lượng", dataIndex: "size", key: "size", width: 130 },
-    { title: "Hành động", key: "action", width: 180 },
+    { title: "", key: "action", width: 200 },
 ]
 
 const formatSize = (bytes) => {
@@ -241,8 +252,55 @@ onMounted(fetchData)
 </script>
 
 <style scoped>
-.hint {
-    color: #888;
+.mb-16 {
     margin-bottom: 16px;
+}
+
+.action-tile {
+    display: flex;
+    gap: 16px;
+    height: 100%;
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+}
+
+.action-tile__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    font-size: 22px;
+}
+
+.action-tile__icon--save {
+    color: var(--brand);
+    background: var(--brand-soft);
+}
+
+.action-tile__icon--restore {
+    color: #c0392b;
+    background: #fdecea;
+}
+
+.action-tile__title {
+    margin: 0 0 6px;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.action-tile__text {
+    margin: 0 0 16px;
+    color: var(--text-secondary);
+}
+
+.file-name {
+    font-family: Consolas, "Cascadia Mono", monospace;
+    font-size: 13px;
+    color: var(--text-secondary);
 }
 </style>

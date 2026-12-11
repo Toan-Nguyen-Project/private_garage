@@ -1,103 +1,97 @@
 <template>
     <AdminLayout>
-        <!-- HEADER -->
-        <div class="header">
-            <h1 class="title">
-                TIẾP NHẬN XE
-            </h1>
+        <PageHeader title="Tiếp nhận xe" subtitle="Lập phiếu sửa chữa khi xe vào xưởng" back="/repairs" />
 
-            <a-button type="dashed" @click="openCreateVehicle">
-                + Thêm xe mới
-            </a-button>
-        </div>
-        <a-form layout="vertical" :model="form" @finish="submitForm">
-            <a-card title="Thông tin tiếp nhận" class="section-card">
-                <a-row :gutter="16">
-                    <!-- VEHICLE -->
+        <a-form ref="formRef" class="form-page" layout="vertical" :model="form" @finish="submitForm">
+            <a-card title="Thông tin tiếp nhận">
+                <a-row :gutter="20">
                     <a-col :span="12">
-                        <a-form-item label="Xe" name="vehicleId" :rules="[
-                            { required: true, message: 'Chọn xe', trigger: 'change' }
-                        ]">
-                            <a-select v-model:value="form.vehicleId" show-search placeholder="Chọn xe"
-                                :filter-option="false" :loading="vehicleLoading" @search="debouncedSearch">
+                        <a-form-item label="Xe" name="vehicleId" :rules="[{ required: true, message: 'Vui lòng chọn xe', trigger: 'change' }]">
+                            <a-select v-model:value="form.vehicleId" show-search placeholder="Tìm theo biển số"
+                                :filter-option="false" :loading="vehicleLoading" @search="debouncedSearch"
+                                :not-found-content="vehicleLoading ? 'Đang tìm...' : 'Không tìm thấy xe'">
                                 <a-select-option v-for="v in vehicles" :key="v.id" :value="v.id">
-                                    {{ v.licensePlate }} - {{ v.vehicleType }}
+                                    <span class="vehicle-option">
+                                        <strong>{{ v.licensePlate }}</strong>
+                                        <span class="text-secondary">{{ v.vehicleType || "—" }} · {{ v.unitName || "—" }}</span>
+                                    </span>
                                 </a-select-option>
                             </a-select>
+                            <template #extra>
+                                Xe chưa có trong danh sách?
+                                <router-link to="/vehicles/create">Thêm xe mới</router-link>
+                            </template>
                         </a-form-item>
                     </a-col>
 
                     <a-col :span="12">
-                        <a-form-item label="Người nhận xe" name="receivedBy"
-                            :rules="[{ required: true, message: 'Nhập người nhận xe' }]">
-                            <a-input v-model:value="form.receivedBy" placeholder="Nhập tên người nhận" />
+                        <a-form-item label="Thời gian vào" name="startTime">
+                            <a-date-picker v-model:value="form.startTime" show-time format="DD/MM/YYYY HH:mm"
+                                style="width: 100%" />
                         </a-form-item>
                     </a-col>
 
                     <a-col :span="12">
                         <a-form-item label="Người giao xe" name="senderPerson"
-                            :rules="[{ required: true, message: 'Nhập tên người giao xe' }]">
-                            <a-input v-model:value="form.senderPerson"
-                                placeholder="Nhập tên người trực tiếp đánh xe vào" />
+                            :rules="[{ required: true, message: 'Vui lòng nhập tên người giao xe' }]">
+                            <a-input v-model:value="form.senderPerson" placeholder="Người trực tiếp đưa xe vào xưởng" />
                         </a-form-item>
                     </a-col>
 
                     <a-col :span="12">
-                        <a-form-item label="Thời gian vào">
-                            <a-date-picker v-model:value="form.startTime" show-time style="width:100%" />
+                        <a-form-item label="Người nhận xe" name="receivedBy"
+                            :rules="[{ required: true, message: 'Vui lòng nhập tên người nhận xe' }]">
+                            <a-input v-model:value="form.receivedBy" placeholder="Người của xưởng nhận xe" />
                         </a-form-item>
                     </a-col>
 
-                    <a-col :span="12">
-                        <!-- REPAIR REASON -->
-                        <a-form-item label="Lý do" name="repairReason" :rules="[
-                            { required: true, message: 'Chọn lý do', trigger: 'change' }
-                        ]">
-                            <a-radio-group v-model:value="form.repairReason">
-                                <a-radio value="repair">Sửa chữa</a-radio>
-                                <a-radio value="maintenance">Bảo dưỡng</a-radio>
+                    <a-col :span="24">
+                        <a-form-item label="Lý do vào xưởng" name="repairReason"
+                            :rules="[{ required: true, message: 'Vui lòng chọn lý do', trigger: 'change' }]">
+                            <a-radio-group v-model:value="form.repairReason" button-style="solid">
+                                <a-radio-button value="repair">Sửa chữa</a-radio-button>
+                                <a-radio-button value="maintenance">Bảo dưỡng</a-radio-button>
                             </a-radio-group>
+                        </a-form-item>
+                    </a-col>
+
+                    <a-col :span="24">
+                        <a-form-item label="Tình trạng ban đầu" name="initialCondition">
+                            <a-textarea v-model:value="form.initialCondition" :rows="4"
+                                placeholder="Mô tả tình trạng xe khi vào xưởng: hư hỏng, triệu chứng, phụ kiện kèm theo..." />
                         </a-form-item>
                     </a-col>
                 </a-row>
 
-                <a-form-item label="Tình trạng ban đầu">
-
-                    <a-textarea v-model:value="form.initialCondition" :rows="3"
-                        placeholder="Mô tả tình trạng xe khi vào xưởng" />
-
-                </a-form-item>
-
+                <div class="form-actions">
+                    <a-button @click="resetForm">Làm lại</a-button>
+                    <a-button type="primary" html-type="submit" :loading="loading">
+                        <template #icon>
+                            <CheckOutlined />
+                        </template>
+                        Tạo phiếu sửa chữa
+                    </a-button>
+                </div>
             </a-card>
-            <div class="action-bar">
-
-                <a-button @click="resetForm">
-                    Làm lại
-                </a-button>
-
-                <a-button type="primary" html-type="submit" :loading="loading">
-                    Tạo phiếu sửa
-                </a-button>
-            </div>
         </a-form>
     </AdminLayout>
 </template>
 
 <script setup>
+import { ref, onMounted, reactive } from "vue";
+import { useRouter } from "vue-router";
+import { message } from "ant-design-vue";
+import { CheckOutlined } from "@ant-design/icons-vue";
+import dayjs from "dayjs";
+import AdminLayout from "../../layouts/AdminLayout.vue";
+import PageHeader from "../../components/PageHeader.vue";
 
-import { ref, onMounted, reactive } from "vue"
-import { useRouter } from "vue-router"
-import { message } from "ant-design-vue"
-import dayjs from "dayjs"
+const router = useRouter();
 
-import AdminLayout from "../../layouts/AdminLayout.vue"
-
-const router = useRouter()
-
-const loading = ref(false)
-const vehicleLoading = ref(false)
-
-const vehicles = ref([])
+const formRef = ref();
+const loading = ref(false);
+const vehicleLoading = ref(false);
+const vehicles = ref([]);
 
 const form = reactive({
     vehicleId: null,
@@ -105,119 +99,66 @@ const form = reactive({
     initialCondition: "",
     receivedBy: "",
     senderPerson: "",
-    startTime: dayjs()
-})
+    startTime: dayjs(),
+});
 
 const fetchVehicles = async (keyword = "") => {
-
-    vehicleLoading.value = true
+    vehicleLoading.value = true;
 
     try {
+        const res = await window.api.vehicle.list({ keyword, pageSize: 20 });
 
-        const res = await window.api.vehicle.list({
-            keyword,
-            pageSize: 20
-        })
+        if (!res.ok) throw new Error(res.error);
 
-        if (!res.ok) throw new Error(res.error)
-
-        vehicles.value = res.data.data
-
+        vehicles.value = res.data.data;
     } catch (err) {
-
-        message.error(err.message)
-
+        message.error(err.message);
+    } finally {
+        vehicleLoading.value = false;
     }
+};
 
-    vehicleLoading.value = false
-
-}
-
-
-let timer
+let timer;
 
 const debouncedSearch = (keyword) => {
-
-    clearTimeout(timer)
-
-    timer = setTimeout(() => {
-
-        fetchVehicles(keyword)
-
-    }, 400)
-
-}
-
-const openCreateVehicle = () => {
-    router.push("/vehicles/create")
-}
-
+    clearTimeout(timer);
+    timer = setTimeout(() => fetchVehicles(keyword), 300);
+};
 
 const submitForm = async () => {
-    loading.value = true
-    try {
+    loading.value = true;
 
+    try {
         const payload = {
             ...form,
-            startTime: form.startTime
-                ? form.startTime.toDate()
-                : undefined
-        }
+            startTime: form.startTime ? form.startTime.toDate() : undefined,
+        };
 
-        const res = await window.api.repair.create(payload)
+        const res = await window.api.repair.create(payload);
 
-        if (!res.ok) throw new Error(res.error)
+        if (!res.ok) throw new Error(res.error);
 
-        message.success("Tạo phiếu sửa thành công")
-
-        router.push(`/repairs/${res.data.id}`)
-
+        message.success("Đã tạo phiếu sửa chữa");
+        router.push(`/repairs/${res.data.id}`);
     } catch (err) {
-
-        message.error(err.message)
-
+        message.error(err.message);
+    } finally {
+        loading.value = false;
     }
-
-    loading.value = false
-
-}
+};
 
 const resetForm = () => {
-    form.vehicleId = null
-    form.repairReason = "repair"
-    form.initialCondition = ""
-    form.receivedBy = ""
-    form.senderPerson = ""
-    form.startTime = dayjs()
-}
+    formRef.value?.resetFields();
+    form.startTime = dayjs();
+};
 
-onMounted(() => {
-
-    fetchVehicles()
-
-})
-
+onMounted(() => fetchVehicles());
 </script>
 
 <style scoped>
-.header {
+.vehicle-option {
     display: flex;
     justify-content: space-between;
-    margin-bottom: 20px;
-}
-
-.subtitle {
-    color: #888;
-}
-
-.section-card {
-    margin-bottom: 1rem;
-}
-
-.action-bar {
-    display: flex;
-    flex-direction: row;
-    justify-content: flex-end;
-    gap: 1rem;
+    gap: 12px;
 }
 </style>

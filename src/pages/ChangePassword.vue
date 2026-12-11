@@ -1,8 +1,43 @@
+<template>
+    <AdminLayout>
+        <PageHeader title="Đổi mật khẩu" subtitle="Sau khi đổi mật khẩu, bạn cần đăng nhập lại" back="/dashboard" />
+
+        <a-form class="form-page form-page--narrow" :model="formState" layout="vertical" @finish="submit">
+            <a-card title="Mật khẩu đăng nhập">
+                <a-form-item label="Mật khẩu hiện tại" name="currentPassword"
+                    :rules="[{ required: true, message: 'Vui lòng nhập mật khẩu hiện tại' }]">
+                    <a-input-password v-model:value="formState.currentPassword" autofocus />
+                </a-form-item>
+
+                <a-form-item label="Mật khẩu mới" name="newPassword" :rules="[
+                    { required: true, message: 'Vui lòng nhập mật khẩu mới' },
+                    { min: 6, message: 'Mật khẩu cần tối thiểu 6 ký tự' },
+                ]">
+                    <a-input-password v-model:value="formState.newPassword" />
+                </a-form-item>
+
+                <a-form-item label="Nhập lại mật khẩu mới" name="confirmPassword" :rules="[
+                    { required: true, message: 'Vui lòng nhập lại mật khẩu mới' },
+                    { validator: matchNewPassword },
+                ]">
+                    <a-input-password v-model:value="formState.confirmPassword" />
+                </a-form-item>
+
+                <div class="form-actions">
+                    <a-button @click="router.push('/dashboard')">Hủy</a-button>
+                    <a-button type="primary" html-type="submit" :loading="loading">Đổi mật khẩu</a-button>
+                </div>
+            </a-card>
+        </a-form>
+    </AdminLayout>
+</template>
+
 <script setup>
 import { reactive, ref } from "vue";
 import { message } from "ant-design-vue";
 import { useRouter } from "vue-router";
 import AdminLayout from "../layouts/AdminLayout.vue";
+import PageHeader from "../components/PageHeader.vue";
 
 const router = useRouter();
 const loading = ref(false);
@@ -13,12 +48,14 @@ const formState = reactive({
     confirmPassword: "",
 });
 
-const submit = async () => {
-    if (formState.newPassword !== formState.confirmPassword) {
-        message.error("Mật khẩu xác nhận không khớp");
-        return;
+const matchNewPassword = (_rule, value) => {
+    if (value && value !== formState.newPassword) {
+        return Promise.reject("Mật khẩu nhập lại không khớp");
     }
+    return Promise.resolve();
+};
 
+const submit = async () => {
     loading.value = true;
 
     try {
@@ -29,94 +66,19 @@ const submit = async () => {
 
         if (!res.ok) throw new Error(res.error);
 
-        message.success("Đổi mật khẩu thành công");
-
-        formState.oldPassword = "";
-        formState.newPassword = "";
-        formState.confirmPassword = "";
-
-        localStorage.clear();
+        message.success("Đã đổi mật khẩu. Vui lòng đăng nhập lại.");
+        localStorage.removeItem("user");
         router.push("/login");
-
     } catch (err) {
         message.error(err.message || "Đổi mật khẩu thất bại");
+    } finally {
+        loading.value = false;
     }
-
-    loading.value = false;
 };
 </script>
 
-<template>
-    <AdminLayout>
-
-        <h2 class="page-title">
-            ĐỔI MẬT KHẨU
-        </h2>
-
-        <a-form :model="formState" layout="vertical" class="form" @finish="submit">
-
-            <a-card title="Thông tin bảo mật" class="section-card">
-
-                <!-- Mật khẩu cũ -->
-                <a-form-item label="Mật khẩu hiện tại" name="currentPassword" :rules="[
-                    { required: true, message: 'Vui lòng nhập mật khẩu hiện tại' }
-                ]">
-                    <a-input-password v-model:value="formState.currentPassword" />
-                </a-form-item>
-
-                <!-- Mật khẩu mới -->
-                <a-form-item label="Mật khẩu mới" name="newPassword" :rules="[
-                    { required: true, message: 'Vui lòng nhập mật khẩu mới' },
-                    { min: 6, message: 'Tối thiểu 6 ký tự' }
-                ]">
-                    <a-input-password v-model:value="formState.newPassword" />
-                </a-form-item>
-
-                <!-- Xác nhận -->
-                <a-form-item label="Xác nhận mật khẩu" name="confirmPassword" :rules="[
-                    { required: true, message: 'Vui lòng xác nhận mật khẩu' }
-                ]">
-                    <a-input-password v-model:value="formState.confirmPassword" />
-                </a-form-item>
-
-            </a-card>
-
-            <div class="action-bar">
-
-                <a-button @click="$router.back()">
-                    HUỶ
-                </a-button>
-
-                <a-button type="primary" html-type="submit" :loading="loading">
-                    ĐỔI MẬT KHẨU
-                </a-button>
-
-            </div>
-
-        </a-form>
-
-    </AdminLayout>
-</template>
-
 <style scoped>
-.page-title {
-    font-size: 20px;
-    font-weight: 600;
-}
-
-.form {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-}
-
-.section-card {
-    border-radius: 12px;
-}
-
-.action-bar {
-    display: flex;
-    justify-content: flex-end;
-    gap: 12px;
+.form-page--narrow {
+    max-width: 520px;
 }
 </style>

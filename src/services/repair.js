@@ -151,7 +151,7 @@ export async function getRepairDetail(id) {
     .where(eq(repairOrders.id, repairId));
 
   if (!repair) {
-    throw new Error("Repair order not found");
+    throw new Error("Không tìm thấy phiếu sửa chữa");
   }
 
   const teamMembers = await db

@@ -1,139 +1,92 @@
+<template>
+    <AdminLayout>
+        <PageHeader title="Sửa thông tin thợ" back="/teams" />
+
+        <a-form class="form-page" :model="formState" layout="vertical" @finish="submit">
+            <a-card title="Thông tin thợ" :loading="fetching">
+                <a-row :gutter="20">
+                    <a-col :span="24">
+                        <a-form-item label="Họ và tên" name="name"
+                            :rules="[{ required: true, whitespace: true, message: 'Vui lòng nhập họ tên' }]">
+                            <a-input v-model:value="formState.name" />
+                        </a-form-item>
+                    </a-col>
+
+                    <a-col :span="12">
+                        <a-form-item label="Cấp bậc" name="rank">
+                            <a-input v-model:value="formState.rank" placeholder="VD: Thượng sĩ" />
+                        </a-form-item>
+                    </a-col>
+
+                    <a-col :span="12">
+                        <a-form-item label="Chức vụ / chuyên môn" name="position">
+                            <a-input v-model:value="formState.position" placeholder="VD: Kỹ thuật động cơ" />
+                        </a-form-item>
+                    </a-col>
+                </a-row>
+
+                <div class="form-actions">
+                    <a-button @click="router.push('/teams')">Hủy</a-button>
+                    <a-button type="primary" html-type="submit" :loading="loading">Lưu thay đổi</a-button>
+                </div>
+            </a-card>
+        </a-form>
+    </AdminLayout>
+</template>
+
 <script setup>
-import { reactive, ref, onMounted } from "vue"
-import { message } from "ant-design-vue"
-import { useRouter, useRoute } from "vue-router"
-import AdminLayout from "../../layouts/AdminLayout.vue"
+import { reactive, ref, onMounted } from "vue";
+import { message } from "ant-design-vue";
+import { useRouter, useRoute } from "vue-router";
+import AdminLayout from "../../layouts/AdminLayout.vue";
+import PageHeader from "../../components/PageHeader.vue";
 
-const router = useRouter()
-const route = useRoute()
+const router = useRouter();
+const route = useRoute();
 
-const memberId = Number(route.params.id)
-
-const loading = ref(false)
+const memberId = Number(route.params.id);
+const loading = ref(false);
+const fetching = ref(true);
 
 const formState = reactive({
     name: "",
     rank: "",
-    position: ""
-})
-
-
-/* ================================
-FETCH MEMBER
-================================ */
+    position: "",
+});
 
 const fetchMember = async () => {
     try {
+        const res = await window.api.teamMember.get(memberId);
 
-        const res = await window.api.teamMember.get(memberId)
+        if (!res.ok) throw new Error(res.error);
 
-        if (!res.ok) throw new Error(res.error)
-
-        Object.assign(formState, res.data)
-
+        formState.name = res.data.name ?? "";
+        formState.rank = res.data.rank ?? "";
+        formState.position = res.data.position ?? "";
     } catch (err) {
-
-        message.error(err.message || "Không tải được dữ liệu")
-
+        message.error(err.message || "Không tải được dữ liệu");
+        router.push("/teams");
+    } finally {
+        fetching.value = false;
     }
-}
-
-
-/* ================================
-UPDATE MEMBER
-================================ */
+};
 
 const submit = async () => {
-
-    loading.value = true
+    loading.value = true;
 
     try {
+        const res = await window.api.teamMember.update(memberId, { ...formState });
 
-        const payload = { ...formState }
+        if (!res.ok) throw new Error(res.error);
 
-        const res = await window.api.teamMember.update(memberId, payload)
-
-        if (!res.ok) throw new Error(res.error)
-
-        message.success("Cập nhật thành công")
-
-        router.push("/teams")
-
+        message.success("Đã cập nhật thông tin thợ");
+        router.push("/teams");
     } catch (err) {
-
-        message.error(err.message || "Cập nhật thất bại")
-
+        message.error(err.message || "Cập nhật thất bại");
+    } finally {
+        loading.value = false;
     }
+};
 
-    loading.value = false
-
-}
-
-
-/* ================================
-INIT
-================================ */
-
-onMounted(fetchMember)
-
+onMounted(fetchMember);
 </script>
-
-<template>
-
-    <AdminLayout>
-
-        <h1 class="title">
-            CHỈNH SỬA THỢ SỬA CHỮA
-        </h1>
-
-        <a-form :model="formState" layout="vertical" class="form" @finish="submit">
-
-            <a-card title="Thông tin thợ sửa chữa" class="section-card">
-
-                <a-form-item label="Tên thợ" name="name" :rules="[{ required: true, message: 'Nhập tên thợ' }]">
-                    <a-input v-model:value="formState.name" />
-                </a-form-item>
-
-
-                <a-form-item label="Cấp bậc">
-                    <a-input v-model:value="formState.rank" placeholder="Ví dụ: Thượng sĩ" />
-                </a-form-item>
-
-
-                <a-form-item label="Chức vụ / chuyên môn">
-                    <a-input v-model:value="formState.position" placeholder="Ví dụ: Kỹ thuật động cơ" />
-                </a-form-item>
-
-            </a-card>
-
-
-            <div class="action-bar">
-
-                <a-button @click="router.push('/teams')">
-                    HUỶ
-                </a-button>
-
-                <a-button type="primary" html-type="submit" :loading="loading">
-                    CẬP NHẬT
-                </a-button>
-
-            </div>
-
-        </a-form>
-
-    </AdminLayout>
-
-</template>
-
-<style scoped>
-.section-card {
-    margin-bottom: 1rem;
-}
-
-.action-bar {
-    display: flex;
-    flex-direction: row;
-    justify-content: flex-end;
-    gap: 1rem;
-}
-</style>

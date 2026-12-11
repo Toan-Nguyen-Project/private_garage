@@ -1,8 +1,72 @@
+<template>
+    <AdminLayout>
+        <PageHeader title="Thợ sửa chữa" subtitle="Danh sách thợ có thể phân công vào các phiếu sửa chữa">
+            <template #extra>
+                <a-button type="primary" @click="router.push('/teams/create')">
+                    <template #icon>
+                        <PlusOutlined />
+                    </template>
+                    Thêm thợ
+                </a-button>
+            </template>
+        </PageHeader>
+
+        <a-card>
+            <div class="toolbar">
+                <a-input-search v-model:value="keyword" class="toolbar__search" placeholder="Tìm theo tên thợ"
+                    allow-clear @search="() => fetchData(true)" />
+            </div>
+
+            <a-table :columns="columns" :data-source="tableData" :loading="loading" rowKey="id"
+                :pagination="paginationConfig(total, pagination)" @change="handleChange"
+                :locale="{ emptyText: 'Chưa có thợ nào' }">
+                <template #bodyCell="{ column, record }">
+                    <template v-if="column.key === 'name'">
+                        <div class="member">
+                            <a-avatar :size="30" class="member__avatar">{{ record.name?.trim().split(" ").pop()?.charAt(0) }}</a-avatar>
+                            <span class="member__name">{{ record.name }}</span>
+                        </div>
+                    </template>
+
+                    <template v-else-if="column.key === 'rank' || column.key === 'position'">
+                        <span v-if="record[column.key]">{{ record[column.key] }}</span>
+                        <span v-else class="muted">—</span>
+                    </template>
+
+                    <template v-else-if="column.key === 'action'">
+                        <div class="table-actions">
+                            <a-button type="link" size="small" @click="router.push(`/teams/${record.id}/edit`)">
+                                <template #icon>
+                                    <EditOutlined />
+                                </template>
+                                Sửa
+                            </a-button>
+
+                            <a-popconfirm :title="`Xóa thợ ${record.name}?`" ok-text="Xóa" cancel-text="Hủy"
+                                :ok-button-props="{ danger: true }" @confirm="handleDelete(record.id)">
+                                <a-button type="link" size="small" danger>
+                                    <template #icon>
+                                        <DeleteOutlined />
+                                    </template>
+                                    Xóa
+                                </a-button>
+                            </a-popconfirm>
+                        </div>
+                    </template>
+                </template>
+            </a-table>
+        </a-card>
+    </AdminLayout>
+</template>
+
 <script setup>
 import { ref, onMounted } from "vue";
 import { message } from "ant-design-vue";
 import { useRouter } from "vue-router";
+import { PlusOutlined, EditOutlined, DeleteOutlined } from "@ant-design/icons-vue";
 import AdminLayout from "../../layouts/AdminLayout.vue";
+import PageHeader from "../../components/PageHeader.vue";
+import { paginationConfig } from "../../helpers/table";
 
 const router = useRouter();
 
@@ -11,58 +75,38 @@ const tableData = ref([]);
 const total = ref(0);
 const keyword = ref("");
 
-const pagination = ref({
-    current: 1,
-    pageSize: 10,
-});
-
-const sorter = ref({
-    field: "name",
-    order: "asc",
-});
+const pagination = ref({ current: 1, pageSize: 10 });
+const sorter = ref({ field: "name", order: "ascend" });
 
 const columns = [
-    {
-        title: "Tên",
-        dataIndex: "name",
-        sorter: true,
-    },
-    {
-        title: "Cấp bậc",
-        dataIndex: "rank",
-    },
-    {
-        title: "Chức vụ",
-        dataIndex: "position",
-    },
-    {
-        title: "Hành động",
-        key: "action",
-        width: 160,
-    },
+    { title: "Họ và tên", dataIndex: "name", key: "name", sorter: true, defaultSortOrder: "ascend" },
+    { title: "Cấp bậc", dataIndex: "rank", key: "rank" },
+    { title: "Chức vụ / chuyên môn", dataIndex: "position", key: "position" },
+    { title: "", key: "action", width: 170 },
 ];
 
-const fetchData = async () => {
+const fetchData = async (resetPage = false) => {
+    if (resetPage) pagination.value.current = 1;
     loading.value = true;
 
-    const res = await window.api.teamMember.list({
-        page: pagination.value.current,
-        pageSize: pagination.value.pageSize,
-        sortField: sorter.value.field,
-        sortOrder: sorter.value.order === "ascend" ? "asc" : "desc",
-        keyword: keyword.value,
-    });
+    try {
+        const res = await window.api.teamMember.list({
+            page: pagination.value.current,
+            pageSize: pagination.value.pageSize,
+            sortField: sorter.value.field,
+            sortOrder: sorter.value.order === "ascend" ? "asc" : "desc",
+            keyword: keyword.value,
+        });
 
-    if (!res.ok) {
-        message.error(res.error);
+        if (!res.ok) throw new Error(res.error);
+
+        tableData.value = res.data.data;
+        total.value = res.data.total;
+    } catch (err) {
+        message.error(err.message || "Không tải được dữ liệu");
+    } finally {
         loading.value = false;
-        return;
     }
-
-    tableData.value = res.data.data;
-    total.value = res.data.total;
-
-    loading.value = false;
 };
 
 const handleChange = (pag, filters, sort) => {
@@ -77,10 +121,6 @@ const handleChange = (pag, filters, sort) => {
     fetchData();
 };
 
-const goEdit = (id) => {
-    router.push(`/teams/${id}/edit`);
-};
-
 const handleDelete = async (id) => {
     const res = await window.api.teamMember.delete(id);
 
@@ -89,72 +129,28 @@ const handleDelete = async (id) => {
         return;
     }
 
-    message.success("Đã xoá tổ sửa chữa");
+    message.success("Đã xóa thợ");
     fetchData();
 };
 
-onMounted(fetchData);
+onMounted(() => fetchData());
 </script>
 
-<template>
-    <AdminLayout>
-        <!-- HEADER -->
-        <div class="top">
-            <div>
-                <h1 class="title">Thành viên tổ sửa chữa</h1>
-                <p class="subtitle">
-                    Quản lý danh sách thợ sửa chữa
-                </p>
-            </div>
-
-            <router-link to="/teams/create">
-                <a-button type="primary">
-                    + Thêm thành viên
-                </a-button>
-            </router-link>
-        </div>
-
-        <!-- SEARCH -->
-        <a-card class="mb-16">
-            <a-input-search v-model:value="keyword" placeholder="Tìm theo tên thợ..." enter-button allow-clear
-                @search="fetchData" />
-        </a-card>
-
-        <!-- TABLE -->
-        <a-table :columns="columns" :data-source="tableData" :loading="loading" rowKey="id" bordered :pagination="{
-            total: total,
-            current: pagination.current,
-            pageSize: pagination.pageSize,
-            showSizeChanger: true
-        }" @change="handleChange">
-
-            <template #bodyCell="{ column, record }">
-
-                <template v-if="column.key === 'action'">
-                    <div class="action-wrapper">
-
-                        <a-button type="primary" size="small" @click="goEdit(record.id)">
-                            Sửa
-                        </a-button>
-
-                        <a-popconfirm title="Bạn chắc chắn muốn xoá tổ này?" ok-text="Xoá" cancel-text="Huỷ"
-                            ok-type="danger" @confirm="handleDelete(record.id)">
-                            <a-button danger size="small">
-                                Xoá
-                            </a-button>
-                        </a-popconfirm>
-
-                    </div>
-                </template>
-
-            </template>
-
-        </a-table>
-    </AdminLayout>
-</template>
-
 <style scoped>
-.mb-16 {
-    margin-bottom: 16px;
+.member {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.member__avatar {
+    flex-shrink: 0;
+    color: var(--brand-dark);
+    background: var(--brand-soft);
+    font-weight: 600;
+}
+
+.member__name {
+    font-weight: 500;
 }
 </style>

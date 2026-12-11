@@ -4,13 +4,16 @@ import "nprogress/nprogress.css";
 
 import Login from "../pages/Login.vue";
 import Dashboard from "../pages/Dashboard.vue";
+import { findMenuEntry } from "../layouts/menu";
+
+const APP_TITLE = "Quản lý xe ra vào xưởng";
 
 NProgress.configure({ showSpinner: false });
 
 const routes = [
   { path: "/", redirect: "/login" },
 
-  { path: "/login", component: Login },
+  { path: "/login", component: Login, meta: { title: "Đăng nhập" } },
 
   {
     path: "/dashboard",
@@ -26,10 +29,12 @@ const routes = [
       {
         path: "create",
         component: () => import("../pages/Unit/UnitCreate.vue"),
+        meta: { title: "Thêm đơn vị" },
       },
       {
         path: ":id/edit",
         component: () => import("../pages/Unit/UnitEdit.vue"),
+        meta: { title: "Sửa đơn vị" },
       },
     ],
   },
@@ -41,18 +46,22 @@ const routes = [
       {
         path: "create",
         component: () => import("../pages/Repair/RepairCreate.vue"),
+        meta: { title: "Tiếp nhận xe" },
       },
       {
         path: ":id/done",
         component: () => import("../pages/Repair/RepairDone.vue"),
+        meta: { title: "Bàn giao xe" },
       },
       {
         path: ":id/view",
         component: () => import("../pages/Repair/RepairView.vue"),
+        meta: { title: "Hồ sơ sửa chữa" },
       },
       {
         path: ":id",
         component: () => import("../pages/Repair/RepairDetail.vue"),
+        meta: { title: "Cập nhật sửa chữa" },
       },
     ],
   },
@@ -63,7 +72,7 @@ const routes = [
       { path: "", component: () => import("../pages/History/History.vue") },
     ],
   },
-   {
+  {
     path: "/reports",
     meta: { requiresAuth: true },
     children: [
@@ -78,10 +87,12 @@ const routes = [
       {
         path: "create",
         component: () => import("../pages/Vehicle/VehicleCreate.vue"),
+        meta: { title: "Thêm xe" },
       },
       {
         path: ":id/edit",
         component: () => import("../pages/Vehicle/VehicleEdit.vue"),
+        meta: { title: "Sửa thông tin xe" },
       },
     ],
   },
@@ -95,7 +106,7 @@ const routes = [
   {
     path: "/change-password",
     component: () => import("../pages/ChangePassword.vue"),
-    meta: { requiresAuth: true },
+    meta: { requiresAuth: true, title: "Đổi mật khẩu" },
   },
 
   {
@@ -106,10 +117,12 @@ const routes = [
       {
         path: "create",
         component: () => import("../pages/Team/TeamCreate.vue"),
+        meta: { title: "Thêm thợ sửa chữa" },
       },
       {
         path: ":id/edit",
         component: () => import("../pages/Team/TeamEdit.vue"),
+        meta: { title: "Sửa thợ sửa chữa" },
       },
     ],
   },
@@ -145,8 +158,11 @@ router.beforeEach(async (to) => {
   return true;
 });
 
-router.afterEach(() => {
+router.afterEach((to) => {
   NProgress.done();
+
+  const pageTitle = to.meta.title || findMenuEntry(to.path)?.item.label;
+  document.title = pageTitle ? `${pageTitle} · ${APP_TITLE}` : APP_TITLE;
 });
 
 export default router;

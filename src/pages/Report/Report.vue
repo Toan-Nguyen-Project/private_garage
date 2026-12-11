@@ -1,131 +1,131 @@
 <template>
     <AdminLayout>
-        <div class="top">
-            <div>
-                <h1 class="title">Lập báo cáo thống kê</h1>
-                <p class="subtitle">Thống kê xe ra vào xưởng và vật tư sử dụng theo khoảng thời gian</p>
-            </div>
-        </div>
+        <PageHeader title="Báo cáo thống kê" subtitle="Thống kê xe ra vào xưởng và vật tư sử dụng theo khoảng thời gian">
+            <template #extra>
+                <a-button :loading="exporting" :disabled="!report" @click="exportExcel">
+                    <template #icon>
+                        <FileExcelOutlined />
+                    </template>
+                    Xuất Excel
+                </a-button>
+            </template>
+        </PageHeader>
 
         <a-card class="mb-16">
-            <a-row :gutter="16" align="bottom">
-                <a-col :span="9">
-                    <div class="filter-label">Khoảng thời gian</div>
-                    <a-range-picker v-model:value="range" style="width: 100%" format="DD/MM/YYYY"
-                        :placeholder="['Từ ngày', 'Đến ngày']" :presets="presets" />
-                </a-col>
+            <div class="report-filter">
+                <div class="report-filter__field">
+                    <label class="report-filter__label">Khoảng thời gian</label>
+                    <a-range-picker v-model:value="range" class="toolbar__range" format="DD/MM/YYYY"
+                        :placeholder="['Từ ngày', 'Đến ngày']" :presets="presets" :allow-clear="false" />
+                </div>
 
-                <a-col :span="7">
-                    <div class="filter-label">Đơn vị</div>
-                    <a-select v-model:value="unitId" placeholder="Tất cả đơn vị" style="width: 100%" allow-clear
+                <div class="report-filter__field">
+                    <label class="report-filter__label">Đơn vị</label>
+                    <a-select v-model:value="unitId" class="toolbar__select" placeholder="Tất cả đơn vị" allow-clear
                         show-search option-filter-prop="label">
                         <a-select-option v-for="u in units" :key="u.id" :value="u.id" :label="u.name">
                             {{ u.name }}
                         </a-select-option>
                     </a-select>
-                </a-col>
+                </div>
 
-                <a-col :span="8">
-                    <a-space>
-                        <a-button type="primary" :loading="loading" @click="generateReport">
-                            <template #icon>
-                                <FileSearchOutlined />
-                            </template>
-                            Xem báo cáo
-                        </a-button>
-                        <a-button :loading="exporting" :disabled="!report" @click="exportExcel">
-                            <template #icon>
-                                <FileExcelOutlined />
-                            </template>
-                            Xuất Excel
-                        </a-button>
-                    </a-space>
-                </a-col>
-            </a-row>
+                <a-button type="primary" :loading="loading" @click="generateReport">
+                    <template #icon>
+                        <FileSearchOutlined />
+                    </template>
+                    Xem báo cáo
+                </a-button>
+
+                <span v-if="periodLabel" class="report-filter__period">
+                    Đang xem: <strong>{{ periodLabel }}</strong>
+                </span>
+            </div>
         </a-card>
 
-        <a-empty v-if="!report && !loading" description="Chọn khoảng thời gian rồi bấm &quot;Xem báo cáo&quot;" />
+        <a-card v-if="!report && !loading">
+            <a-empty description="Chọn khoảng thời gian rồi bấm &quot;Xem báo cáo&quot;" />
+        </a-card>
 
-        <template v-if="report">
-            <a-row :gutter="16" class="mb-16">
-                <a-col :span="8">
-                    <a-card>
-                        <a-statistic title="Xe vào xưởng trong kỳ" :value="report.summary.received" />
-                    </a-card>
-                </a-col>
-                <a-col :span="8">
-                    <a-card>
-                        <a-statistic title="Xe bàn giao trong kỳ" :value="report.summary.returned" />
-                    </a-card>
-                </a-col>
-                <a-col :span="8">
-                    <a-card>
-                        <a-statistic title="Xe còn trong xưởng cuối kỳ" :value="report.summary.remaining" />
-                    </a-card>
+        <a-skeleton v-if="!report && loading" active :paragraph="{ rows: 8 }" />
+
+        <div v-if="report" class="section-stack">
+            <a-row :gutter="[16, 16]">
+                <a-col v-for="tile in summaryTiles" :key="tile.key" :xs="24" :md="8">
+                    <div class="summary-tile" :style="{ borderTopColor: tile.color }">
+                        <div class="summary-tile__label">{{ tile.label }}</div>
+                        <div class="summary-tile__value">{{ report.summary[tile.key] }}</div>
+                        <div class="summary-tile__hint">{{ tile.hint }}</div>
+                    </div>
                 </a-col>
             </a-row>
 
-            <a-row :gutter="16" class="mb-16">
-                <a-col :span="8">
-                    <a-card title="Xe vào xưởng theo lý do" size="small">
+            <a-row :gutter="[16, 16]">
+                <a-col :xs="24" :xl="8">
+                    <a-card title="Xe vào xưởng theo lý do" class="full-height">
                         <a-table :columns="reasonColumns" :data-source="report.byReason" rowKey="key"
-                            :pagination="false" size="small" bordered />
+                            :pagination="false" size="small">
+                            <template #bodyCell="{ column, record }">
+                                <template v-if="column.key === 'label'">
+                                    <ReasonTag :reason="record.key" />
+                                </template>
+                            </template>
+                        </a-table>
                     </a-card>
                 </a-col>
-                <a-col :span="16">
-                    <a-card title="Theo đơn vị" size="small">
+                <a-col :xs="24" :xl="16">
+                    <a-card title="Theo đơn vị" class="full-height">
                         <a-table :columns="unitColumns" :data-source="report.byUnit" rowKey="unitName"
-                            :pagination="false" size="small" bordered
-                            :locale="{ emptyText: 'Không có xe trong kỳ' }" />
+                            :pagination="false" size="small" :locale="{ emptyText: 'Không có xe trong kỳ' }" />
                     </a-card>
                 </a-col>
             </a-row>
 
-            <a-card title="Chi tiết xe trong kỳ" class="mb-16">
-                <a-table :columns="orderColumns" :data-source="report.orders" rowKey="id" bordered size="middle"
-                    :pagination="{ pageSize: 10, showSizeChanger: true }" :scroll="{ x: 1300 }"
-                    :locale="{ emptyText: 'Không có xe trong kỳ' }">
+            <a-card title="Chi tiết xe trong kỳ">
+                <a-table :columns="orderColumns" :data-source="report.orders" rowKey="id" size="middle"
+                    :pagination="{ pageSize: 10, showSizeChanger: true, showTotal: (t) => `Tổng ${t} xe` }"
+                    :scroll="{ x: 1300 }" :locale="{ emptyText: 'Không có xe trong kỳ' }">
                     <template #bodyCell="{ column, record }">
-                        <template v-if="column.key === 'reason'">
-                            <a-tag :color="reasonMap[record.repairReason]?.color">
-                                {{ record.reasonLabel }}
-                            </a-tag>
+                        <template v-if="column.key === 'licensePlate'">
+                            <span class="plate">{{ record.licensePlate }}</span>
                         </template>
-                        <template v-if="column.key === 'status'">
-                            <a-tag :color="record.status === 'returned' ? 'green' : 'blue'">
-                                {{ record.statusLabel }}
-                            </a-tag>
+                        <template v-else-if="column.key === 'reason'">
+                            <ReasonTag :reason="record.repairReason" />
                         </template>
-                        <template v-if="column.key === 'startTime'">
+                        <template v-else-if="column.key === 'status'">
+                            <StatusTag :status="record.status" />
+                        </template>
+                        <template v-else-if="column.key === 'startTime'">
                             {{ formatDate(record.startTime) }}
                         </template>
-                        <template v-if="column.key === 'exitTime'">
+                        <template v-else-if="column.key === 'exitTime'">
                             {{ formatDate(record.exitTime) }}
                         </template>
-                        <template v-if="column.key === 'leaderName'">
-                            {{ record.leaderName || '—' }}
+                        <template v-else-if="column.key === 'leaderName'">
+                            {{ record.leaderName || "—" }}
                         </template>
                     </template>
                 </a-table>
             </a-card>
 
             <a-card title="Vật tư sử dụng trong kỳ">
-                <a-table :columns="materialColumns" :data-source="report.materials" rowKey="name" bordered
-                    size="middle" :pagination="{ pageSize: 10, hideOnSinglePage: true }"
+                <a-table :columns="materialColumns" :data-source="report.materials" rowKey="name" size="middle"
+                    :pagination="{ pageSize: 10, hideOnSinglePage: true }"
                     :locale="{ emptyText: 'Không có vật tư được ghi nhận trong kỳ' }" />
             </a-card>
-        </template>
+        </div>
     </AdminLayout>
 </template>
 
 <script setup>
-import { ref, onMounted } from "vue";
+import { computed, ref, onMounted } from "vue";
 import dayjs from "dayjs";
 import { message } from "ant-design-vue";
 import { FileSearchOutlined, FileExcelOutlined } from "@ant-design/icons-vue";
 import AdminLayout from "../../layouts/AdminLayout.vue";
+import PageHeader from "../../components/PageHeader.vue";
+import StatusTag from "../../components/StatusTag.vue";
+import ReasonTag from "../../components/ReasonTag.vue";
 import { formatDate } from "../../helpers/format";
-import { reasonMap } from "../../constant/enum";
 
 const range = ref([dayjs().startOf("month"), dayjs()]);
 const unitId = ref(null);
@@ -142,8 +142,22 @@ const presets = [
     { label: "Năm nay", value: [dayjs().startOf("year"), dayjs()] },
 ];
 
+const summaryTiles = [
+    { key: "received", label: "Xe vào xưởng trong kỳ", hint: "Có mặt trong xưởng ít nhất một lúc trong kỳ", color: "#556b2f" },
+    { key: "returned", label: "Xe bàn giao trong kỳ", hint: "Đã xuất xưởng trong khoảng thời gian này", color: "#2f8a3e" },
+    { key: "remaining", label: "Xe còn trong xưởng cuối kỳ", hint: "Chưa bàn giao tại ngày cuối của kỳ", color: "#c96a00" },
+];
+
+const periodLabel = computed(() => {
+    if (!reportParams.value) return "";
+    const from = dayjs(reportParams.value.startDate).format("DD/MM/YYYY");
+    const to = dayjs(reportParams.value.endDate).format("DD/MM/YYYY");
+    const unit = units.value.find((u) => u.id === reportParams.value.unitId)?.name;
+    return `${from} – ${to}${unit ? ` · ${unit}` : ""}`;
+});
+
 const reasonColumns = [
-    { title: "Lý do", dataIndex: "label" },
+    { title: "Lý do", dataIndex: "label", key: "label" },
     { title: "Số xe", dataIndex: "count", width: 90, align: "right" },
 ];
 
@@ -155,14 +169,14 @@ const unitColumns = [
 ];
 
 const orderColumns = [
-    { title: "Biển số", dataIndex: "licensePlate", width: 120, fixed: "left" },
+    { title: "Biển số", dataIndex: "licensePlate", key: "licensePlate", width: 130, fixed: "left" },
     { title: "Loại xe", dataIndex: "vehicleType", width: 120 },
     { title: "Đơn vị", dataIndex: "unitName", width: 160 },
     { title: "Lý do", key: "reason", width: 110 },
     { title: "Trạng thái", key: "status", width: 150 },
     { title: "Ngày vào", key: "startTime", width: 170 },
     { title: "Ngày ra", key: "exitTime", width: 170 },
-    { title: "Tổ trưởng", key: "leaderName", width: 160 },
+    { title: "Phụ trách", key: "leaderName", width: 160 },
     { title: "Người bàn giao", dataIndex: "handoverPerson", width: 150 },
     { title: "Người nhận xe", dataIndex: "receiverPerson", width: 150 },
 ];
@@ -233,8 +247,62 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.filter-label {
-    margin-bottom: 6px;
-    color: #555;
+.mb-16 {
+    margin-bottom: 16px;
+}
+
+.report-filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 16px;
+}
+
+.report-filter__field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.report-filter__label {
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.report-filter__period {
+    margin-left: auto;
+    color: var(--text-secondary);
+}
+
+.summary-tile {
+    height: 100%;
+    padding: 18px 20px;
+    border: 1px solid var(--border);
+    border-top: 3px solid;
+    border-radius: 10px;
+    background: var(--surface);
+}
+
+.summary-tile__label {
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+.summary-tile__value {
+    margin: 4px 0;
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+}
+
+.summary-tile__hint {
+    color: var(--text-tertiary);
+    font-size: 12px;
+}
+
+.full-height {
+    height: 100%;
 }
 </style>

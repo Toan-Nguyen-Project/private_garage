@@ -1,196 +1,141 @@
 <template>
     <AdminLayout>
-        <!-- HEADER -->
-        <div class="top">
-            <div>
-                <h1 class="title">Đơn vị</h1>
-                <p class="subtitle">
-                    Danh sách đơn vị quản lý xe
-                </p>
+        <PageHeader title="Đơn vị" subtitle="Các đơn vị quản lý xe gửi vào xưởng">
+            <template #extra>
+                <a-button type="primary" @click="router.push('/units/create')">
+                    <template #icon>
+                        <PlusOutlined />
+                    </template>
+                    Thêm đơn vị
+                </a-button>
+            </template>
+        </PageHeader>
+
+        <a-card>
+            <div class="toolbar">
+                <a-input-search v-model:value="keyword" class="toolbar__search" placeholder="Tìm theo tên đơn vị"
+                    allow-clear @search="() => fetchData(true)" />
             </div>
 
-            <router-link to="/units/create">
-                <a-button type="primary">
-                    + Thêm đơn vị
-                </a-button>
-            </router-link>
-        </div>
+            <a-table :columns="columns" :data-source="tableData" :pagination="paginationConfig(total, pagination)"
+                :loading="loading" rowKey="id" @change="handleChange"
+                :locale="{ emptyText: 'Chưa có đơn vị nào' }">
+                <template #bodyCell="{ column, record }">
+                    <template v-if="column.key === 'name'">
+                        <span class="strong">{{ record.name }}</span>
+                    </template>
 
-        <!-- SEARCH -->
-        <a-card class="mb-16">
-            <a-input-search v-model:value="keyword" placeholder="Tìm đơn vị..." enter-button allow-clear
-                @search="fetchData" />
-        </a-card>
+                    <template v-else-if="column.key === 'createdAt'">
+                        {{ formatDate(record.createdAt) }}
+                    </template>
 
-        <!-- TABLE -->
-        <a-table :columns="columns" :data-source="tableData" :pagination="{
-            total: total,
-            current: pagination.current,
-            pageSize: pagination.pageSize,
-            showSizeChanger: true
-        }" :loading="loading" rowKey="id" bordered @change="handleChange">
-
-            <template #bodyCell="{ column, record }">
-
-                <!-- CREATED -->
-                <template v-if="column.key === 'createdAt'">
-                    {{ formatDate(record.createdAt) }}
-                </template>
-
-                <!-- ACTION -->
-                <template v-if="column.key === 'action'">
-                    <div class="action-wrapper">
-
-                        <a-button type="primary" size="small" @click="goEdit(record.id)">
-                            Sửa
-                        </a-button>
-
-                        <a-popconfirm title="Xóa đơn vị?" ok-text="Xóa" cancel-text="Hủy"
-                            @confirm="deleteUnit(record.id)">
-                            <a-button danger size="small">
-                                Xóa
+                    <template v-else-if="column.key === 'action'">
+                        <div class="table-actions">
+                            <a-button type="link" size="small" @click="router.push(`/units/${record.id}/edit`)">
+                                <template #icon>
+                                    <EditOutlined />
+                                </template>
+                                Sửa
                             </a-button>
-                        </a-popconfirm>
 
-                    </div>
+                            <a-popconfirm :title="`Xóa đơn vị &quot;${record.name}&quot;?`" ok-text="Xóa"
+                                cancel-text="Hủy" :ok-button-props="{ danger: true }" @confirm="deleteUnit(record.id)">
+                                <a-button type="link" size="small" danger>
+                                    <template #icon>
+                                        <DeleteOutlined />
+                                    </template>
+                                    Xóa
+                                </a-button>
+                            </a-popconfirm>
+                        </div>
+                    </template>
                 </template>
-
-            </template>
-
-        </a-table>
-
+            </a-table>
+        </a-card>
     </AdminLayout>
 </template>
 
 <script setup>
-import AdminLayout from "../../layouts/AdminLayout.vue"
-import { ref, onMounted } from "vue"
-import { message } from "ant-design-vue"
-import { useRouter } from "vue-router"
-import { formatDate } from "../../helpers/format"
+import { ref, onMounted } from "vue";
+import { message } from "ant-design-vue";
+import { useRouter } from "vue-router";
+import { PlusOutlined, EditOutlined, DeleteOutlined } from "@ant-design/icons-vue";
+import AdminLayout from "../../layouts/AdminLayout.vue";
+import PageHeader from "../../components/PageHeader.vue";
+import { formatDate } from "../../helpers/format";
+import { paginationConfig } from "../../helpers/table";
 
-const router = useRouter()
+const router = useRouter();
 
-const loading = ref(false)
-const tableData = ref([])
-const total = ref(0)
+const loading = ref(false);
+const tableData = ref([]);
+const total = ref(0);
+const keyword = ref("");
 
-const keyword = ref("")
-
-const pagination = ref({
-    current: 1,
-    pageSize: 10
-})
-
-const sorter = ref({
-    field: "createdAt",
-    order: "desc"
-})
+const pagination = ref({ current: 1, pageSize: 10 });
+const sorter = ref({ field: "createdAt", order: "desc" });
 
 const columns = [
-    {
-        title: "ID",
-        dataIndex: "id",
-        sorter: true,
-        width: 80
-    },
-    {
-        title: "Tên đơn vị",
-        dataIndex: "name",
-        sorter: true
-    },
-    {
-        title: "Ngày tạo",
-        dataIndex: "createdAt",
-        key: "createdAt",
-        sorter: true
-    },
-    {
-        title: "Hành động",
-        key: "action",
-        width: 160
-    }
-]
+    { title: "Mã", dataIndex: "id", key: "id", sorter: true, width: 90 },
+    { title: "Tên đơn vị", dataIndex: "name", key: "name", sorter: true },
+    { title: "Ngày tạo", dataIndex: "createdAt", key: "createdAt", sorter: true, defaultSortOrder: "descend", width: 220 },
+    { title: "", key: "action", width: 170 },
+];
 
-const fetchData = async () => {
-    loading.value = true
+const fetchData = async (resetPage = false) => {
+    if (resetPage) pagination.value.current = 1;
+    loading.value = true;
 
     try {
-
         const res = await window.api.unit.list({
             page: pagination.value.current,
             pageSize: pagination.value.pageSize,
             sortField: sorter.value.field,
             sortOrder: sorter.value.order === "ascend" ? "asc" : "desc",
-            keyword: keyword.value
-        })
+            keyword: keyword.value,
+        });
 
-        if (!res.ok) throw new Error(res.error)
+        if (!res.ok) throw new Error(res.error);
 
-        tableData.value = res.data.data
-        total.value = res.data.total
-
+        tableData.value = res.data.data;
+        total.value = res.data.total;
     } catch (err) {
-        message.error(err.message || "Không tải được dữ liệu")
+        message.error(err.message || "Không tải được dữ liệu");
+    } finally {
+        loading.value = false;
     }
-
-    loading.value = false
-}
+};
 
 const handleChange = (pag, filters, sort) => {
-
-    pagination.value.current = pag.current
-    pagination.value.pageSize = pag.pageSize
+    pagination.value.current = pag.current;
+    pagination.value.pageSize = pag.pageSize;
 
     if (sort.field) {
-        sorter.value.field = sort.field
-        sorter.value.order = sort.order
+        sorter.value.field = sort.field;
+        sorter.value.order = sort.order;
     }
 
-    fetchData()
-}
-
-const goEdit = (id) => {
-    router.push(`/units/${id}/edit`)
-}
+    fetchData();
+};
 
 const deleteUnit = async (id) => {
-
     try {
+        const res = await window.api.unit.delete(id);
 
-        const res = await window.api.unit.delete(id)
+        if (!res.ok) throw new Error(res.error);
 
-        if (!res.ok) throw new Error(res.error)
-
-        message.success("Xóa thành công")
-
-        fetchData()
-
+        message.success("Đã xóa đơn vị");
+        fetchData();
     } catch (err) {
-        message.error(err.message)
+        message.error(err.message);
     }
-}
+};
 
-onMounted(fetchData)
+onMounted(() => fetchData());
 </script>
 
 <style scoped>
-.title {
-    font-size: 24px;
-    font-weight: 700;
-    margin-bottom: 4px;
-}
-
-.subtitle {
-    color: #888;
-}
-
-.mb-16 {
-    margin-bottom: 16px;
-}
-
-.action-wrapper {
-    display: flex;
-    gap: 8px;
+.strong {
+    font-weight: 500;
 }
 </style>

@@ -1,290 +1,281 @@
 <template>
     <AdminLayout>
-        <div class="mb-24">
-            <h1 class="title">Bảng điều khiển</h1>
-            <p class="subtitle">Thống kê hoạt động sửa chữa trong hệ thống</p>
-        </div>
+        <PageHeader title="Bảng điều khiển" subtitle="Tình hình xe trong xưởng tại thời điểm hiện tại">
+            <template #extra>
+                <a-button type="primary" @click="router.push('/repairs/create')">
+                    <template #icon>
+                        <PlusOutlined />
+                    </template>
+                    Tiếp nhận xe
+                </a-button>
+            </template>
+        </PageHeader>
 
         <a-row :gutter="[16, 16]">
-            <a-col :xs="24" :sm="12" :md="6">
-                <a-card class="stat-card car-in-workshop">
-                    <a-statistic title="Xe trong xưởng" :value="stats.total" :value-style="{ color: '#1890ff' }">
-                        <template #prefix>
-                            <CarOutlined />
-                        </template>
-                    </a-statistic>
-                    <div class="stat-footer">Tổng số xe hiện có</div>
-                </a-card>
-            </a-col>
-
-            <a-col :xs="24" :sm="12" :md="6">
-                <a-card class="stat-card car-repairing">
-                    <a-statistic title="Xe đang sửa" :value="stats.repairing" :value-style="{ color: '#faad14' }">
-                        <template #prefix>
-                            <SettingOutlined />
-                        </template>
-                    </a-statistic>
-                    <div class="stat-footer">Đang thực hiện sửa chữa</div>
-                </a-card>
-            </a-col>
-
-            <a-col :xs="24" :sm="12" :md="6">
-                <a-card class="stat-card car-waiting">
-                    <a-statistic title="Xe chờ vật tư" :value="stats.waiting" :value-style="{ color: '#ff4d4f' }">
-                        <template #prefix>
-                            <InboxOutlined />
-                        </template>
-                    </a-statistic>
-                    <div class="stat-footer">Tạm dừng do thiếu linh kiện</div>
-                </a-card>
-            </a-col>
-
-            <a-col :xs="24" :sm="12" :md="6">
-                <a-card class="stat-card car-completed">
-                    <a-statistic title="Xe đã hoàn thành" :value="stats.completed" :value-style="{ color: '#52c41a' }">
-                        <template #prefix>
-                            <CheckCircleOutlined />
-                        </template>
-                    </a-statistic>
-                    <div class="stat-footer">Sẵn sàng bàn giao</div>
-                </a-card>
+            <a-col v-for="tile in tiles" :key="tile.key" :xs="24" :sm="12" :xl="6">
+                <div class="stat-tile">
+                    <div class="stat-tile__icon" :style="{ color: tile.color, background: tile.bg }">
+                        <component :is="tile.icon" />
+                    </div>
+                    <div class="stat-tile__body">
+                        <div class="stat-tile__label">{{ tile.label }}</div>
+                        <div class="stat-tile__value">
+                            <a-skeleton-button v-if="statsLoading" active size="small" />
+                            <template v-else>{{ stats[tile.key] }}</template>
+                        </div>
+                        <div class="stat-tile__hint">{{ tile.hint }}</div>
+                    </div>
+                </div>
             </a-col>
         </a-row>
 
-        <a-row :gutter="[16, 16]" class="mt-24">
-            <a-col :span="16">
-                <a-card title="Danh sách xe đang trong xưởng">
+        <a-row :gutter="[16, 16]" class="dashboard-lists">
+            <a-col :xs="24" :xl="16">
+                <a-card title="Xe đang trong xưởng" class="panel">
                     <template #extra>
-                        <a-button type="link" @click="router.push('/repairs')">Xem tất cả</a-button>
+                        <router-link to="/repairs">Xem tất cả <RightOutlined /></router-link>
                     </template>
 
-                    <a-table :columns="workshopColumns" :data-source="workshopData" :pagination="false" size="small"
-                        rowKey="id">
+                    <a-table :columns="workshopColumns" :data-source="workshopData" :pagination="false"
+                        :loading="listLoading" rowKey="id" :custom-row="workshopRow" class="clickable-table"
+                        :locale="{ emptyText: 'Hiện không có xe nào trong xưởng' }">
                         <template #bodyCell="{ column, record }">
-                            <template v-if="column.key === 'status'">
-                                <a-tag :color="statusColor(record.status)">{{ statusLabel(record.status) }}</a-tag>
+                            <template v-if="column.key === 'licensePlate'">
+                                <span class="plate">{{ record.licensePlate }}</span>
+                            </template>
+                            <template v-else-if="column.key === 'status'">
+                                <StatusTag :status="record.status" />
+                            </template>
+                            <template v-else-if="column.key === 'leaderName'">
+                                <span v-if="record.leaderName">{{ record.leaderName }}</span>
+                                <span v-else class="muted">Chưa phân công</span>
                             </template>
                         </template>
                     </a-table>
                 </a-card>
             </a-col>
 
-            <a-col :span="8">
-                <a-card title="Xe đã bàn giao gần đây">
+            <a-col :xs="24" :xl="8">
+                <a-card title="Bàn giao gần đây" class="panel">
                     <template #extra>
-                        <a-button type="link" @click="router.push('/histories')">Xem tất cả</a-button>
+                        <router-link to="/histories">Xem tất cả <RightOutlined /></router-link>
                     </template>
 
-                    <a-list :data-source="recentHistoryData" size="small">
+                    <a-list :data-source="recentHistoryData" :loading="listLoading"
+                        :locale="{ emptyText: 'Chưa có xe nào được bàn giao' }">
                         <template #renderItem="{ item }">
-                            <a-list-item class="history-item" @click="goDetail(item)">
-                                <div class="history-content">
-                                    <div class="history-header">
-                                        <span class="license-plate">{{ item.licensePlate }}</span>
-                                        <span class="exit-time">{{ formatDate(item.exitTime) }}</span>
-                                    </div>
-                                    <div class="history-footer">
-                                        <span class="vehicle-type">{{ item.vehicleType }}</span>
-                                        <span class="unit-name">{{ item.unitName }}</span>
-                                    </div>
+                            <a-list-item class="history-item" @click="router.push(`/repairs/${item.id}/view`)">
+                                <div class="history-item__main">
+                                    <span class="plate">{{ item.licensePlate }}</span>
+                                    <span class="history-item__meta">
+                                        {{ item.vehicleType || "—" }} · {{ item.unitName || "—" }}
+                                    </span>
                                 </div>
+                                <span class="history-item__time">{{ formatDate(item.exitTime) }}</span>
                             </a-list-item>
                         </template>
                     </a-list>
                 </a-card>
             </a-col>
         </a-row>
-
     </AdminLayout>
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue';
-import AdminLayout from "../layouts/AdminLayout.vue";
+import { ref, onMounted } from "vue";
+import { useRouter } from "vue-router";
 import {
     CarOutlined,
-    SettingOutlined,
+    ToolOutlined,
     InboxOutlined,
-    CheckCircleOutlined
-} from '@ant-design/icons-vue';
+    CheckCircleOutlined,
+    PlusOutlined,
+    RightOutlined,
+} from "@ant-design/icons-vue";
+import AdminLayout from "../layouts/AdminLayout.vue";
+import PageHeader from "../components/PageHeader.vue";
+import StatusTag from "../components/StatusTag.vue";
 import { formatDate } from "../helpers/format";
-import { REPAIR_STATUS_LABELS } from '../constant/enum';
-import { useRouter } from 'vue-router';
-
-const stats = ref({
-    total: 0,
-    repairing: 0,
-    waiting: 0,
-    completed: 0
-});
 
 const router = useRouter();
+
+const stats = ref({ total: 0, repairing: 0, waiting: 0, completed: 0 });
+const statsLoading = ref(true);
+const listLoading = ref(true);
 const workshopData = ref([]);
 const recentHistoryData = ref([]);
 
-const statusColor = (status) => {
-    const map = {
-        pending: "orange",
-        repairing: "blue",
-        maintenancing: "cyan",
-        waiting_parts: "red",
-        completed: "green",
-        returned: "default",
-    }
-    return map[status] || "default"
-}
-
-const statusLabel = (status) => {
-    return REPAIR_STATUS_LABELS[status] || status
-}
+const tiles = [
+    {
+        key: "total",
+        label: "Xe trong xưởng",
+        hint: "Tổng số xe chưa bàn giao",
+        icon: CarOutlined,
+        color: "#556b2f",
+        bg: "#eef1e4",
+    },
+    {
+        key: "repairing",
+        label: "Đang sửa chữa",
+        hint: "Gồm cả xe đang bảo dưỡng",
+        icon: ToolOutlined,
+        color: "#1d6fd1",
+        bg: "#e8f1fc",
+    },
+    {
+        key: "waiting",
+        label: "Chờ vật tư",
+        hint: "Tạm dừng do thiếu linh kiện",
+        icon: InboxOutlined,
+        color: "#c96a00",
+        bg: "#fdf1e2",
+    },
+    {
+        key: "completed",
+        label: "Hoàn thành",
+        hint: "Sẵn sàng bàn giao cho đơn vị",
+        icon: CheckCircleOutlined,
+        color: "#2f8a3e",
+        bg: "#e7f5e9",
+    },
+];
 
 const workshopColumns = [
-    { title: "Thời gian vào", dataIndex: "startTime", key: "startTime", customRender: ({ text }) => formatDate(text) },
-    { title: "Biển số", dataIndex: "licensePlate", key: "licensePlate" },
+    { title: "Biển số", dataIndex: "licensePlate", key: "licensePlate", width: 130 },
     { title: "Loại xe", dataIndex: "vehicleType", key: "vehicleType" },
-    { title: "Trạng thái", dataIndex: "status", key: "status" },
+    { title: "Thời gian vào", dataIndex: "startTime", key: "startTime", customRender: ({ text }) => formatDate(text) },
+    { title: "Trạng thái", dataIndex: "status", key: "status", width: 150 },
     { title: "Phụ trách", dataIndex: "leaderName", key: "leaderName" },
 ];
 
-const fetchDataDashboard = async () => {
-    const resWorkshop = await window.api.repair.list({
-        page: 1,
-        pageSize: 5,
-        sortField: 'startTime',
-        sortOrder: 'desc',
-        status: 'dashboard'
-    });
+const workshopRow = (record) => ({
+    onClick: () => router.push(`/repairs/${record.id}`),
+});
 
-    if (resWorkshop.ok) workshopData.value = resWorkshop.data.data;
+const fetchLists = async () => {
+    listLoading.value = true;
 
-    const resHistory = await window.api.repair.list({
-        page: 1,
-        pageSize: 5,
-        status: 'returned',
-        sortField: 'exitTime',
-        sortOrder: 'desc'
-    });
-    if (resHistory.ok) recentHistoryData.value = resHistory.data.data;
+    try {
+        const [workshop, history] = await Promise.all([
+            window.api.repair.list({
+                page: 1,
+                pageSize: 6,
+                sortField: "startTime",
+                sortOrder: "desc",
+                status: "dashboard",
+            }),
+            window.api.repair.list({
+                page: 1,
+                pageSize: 6,
+                status: "returned",
+                sortField: "exitTime",
+                sortOrder: "desc",
+            }),
+        ]);
+
+        if (workshop.ok) workshopData.value = workshop.data.data;
+        if (history.ok) recentHistoryData.value = history.data.data;
+    } finally {
+        listLoading.value = false;
+    }
 };
 
-const fetchDashboardStats = async () => {
+const fetchStats = async () => {
     try {
         const res = await window.api.dashboard.getStats();
-        if (res.ok) {
-            stats.value = res.data;
-        }
-    } catch (error) {
-        console.error("Lỗi lấy thống kê:", error);
+        if (res.ok) stats.value = res.data;
+    } finally {
+        statsLoading.value = false;
     }
 };
 
 onMounted(() => {
-    fetchDashboardStats();
-    fetchDataDashboard();
+    fetchStats();
+    fetchLists();
 });
 </script>
 
 <style scoped>
-.title {
-    font-size: 24px;
+.stat-tile {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    height: 100%;
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+}
+
+.stat-tile__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    font-size: 22px;
+}
+
+.stat-tile__label {
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+.stat-tile__value {
+    margin: 2px 0;
+    font-size: 30px;
     font-weight: 700;
-    margin-bottom: 4px;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
 }
 
-.subtitle {
-    color: #666;
-}
-
-.mb-24 {
-    margin-bottom: 24px;
-}
-
-.stat-card {
-    border-radius: 16px;
-    border: none;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-    transition: all 0.3s;
-}
-
-.stat-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
-}
-
-.car-in-workshop {
-    background-color: #f0f2ff;
-}
-
-.car-repairing {
-    background-color: #fffbe6;
-}
-
-.car-waiting {
-    background-color: #fff1f0;
-}
-
-.car-completed {
-    background-color: #f6ffed;
-}
-
-.stat-footer {
-    margin-top: 12px;
+.stat-tile__hint {
+    color: var(--text-tertiary);
     font-size: 12px;
-    color: #8c8c8c;
-    border-top: 1px solid rgba(0, 0, 0, 0.05);
-    padding-top: 8px;
 }
 
-:deep(.ant-statistic-title) {
-    font-weight: 600;
-    font-size: 16px;
-    color: #262626;
+.dashboard-lists {
+    margin-top: 16px;
 }
 
-:deep(.ant-statistic-content-value) {
-    font-size: 28px;
-    font-weight: 800;
+.panel {
+    height: 100%;
 }
 
-.mt-24 {
-    margin-top: 24px;
+.clickable-table :deep(.ant-table-tbody > tr) {
+    cursor: pointer;
 }
 
 .history-item {
+    gap: 12px;
+    padding: 12px 4px !important;
     cursor: pointer;
-    padding: 12px !important;
-    border-bottom: 1px solid #f0f0f0;
-    transition: background 0.3s;
+    transition: background 0.2s;
 }
 
 .history-item:hover {
-    background-color: #fafafa;
+    background: #f7f8f3;
 }
 
-.history-content {
-    width: 100%;
-}
-
-.history-header {
+.history-item__main {
     display: flex;
-    justify-content: space-between;
-    margin-bottom: 4px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    min-width: 0;
 }
 
-.license-plate {
-    font-weight: 700;
-    color: #1890ff;
-}
-
-.exit-time {
-    font-size: 12px;
-    color: #8c8c8c;
-}
-
-.history-footer {
-    display: flex;
-    justify-content: space-between;
+.history-item__meta {
+    color: var(--text-secondary);
     font-size: 13px;
-    color: #595959;
+}
+
+.history-item__time {
+    flex-shrink: 0;
+    color: var(--text-tertiary);
+    font-size: 12px;
 }
 </style>

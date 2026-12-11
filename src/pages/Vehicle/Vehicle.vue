@@ -1,135 +1,94 @@
 <template>
     <AdminLayout>
-            <!-- HEADER -->
-            <div class="top">
-                <div>
-                    <h1 class="title">Danh Sách Xe</h1>
-                    <p class="subtitle">
-                        Quản lý xe trong hệ thống garage
-                    </p>
-                </div>
+        <PageHeader title="Xe" subtitle="Danh mục xe của các đơn vị">
+            <template #extra>
+                <a-button type="primary" @click="router.push('/vehicles/create')">
+                    <template #icon>
+                        <PlusOutlined />
+                    </template>
+                    Thêm xe
+                </a-button>
+            </template>
+        </PageHeader>
 
-                <router-link to="/vehicles/create">
-                    <a-button type="primary">
-                        + Thêm xe mới
-                    </a-button>
-                </router-link>
+        <a-card>
+            <div class="toolbar">
+                <a-input-search v-model:value="keyword" class="toolbar__search" placeholder="Tìm theo biển số"
+                    allow-clear @search="() => fetchData(true)" />
             </div>
 
-            <!-- SEARCH -->
-            <a-card class="mb-16">
-                <a-input-search v-model:value="keyword" placeholder="Tìm theo biển số..." enter-button allow-clear
-                    @search="fetchData" />
-            </a-card>
-
-            <!-- TABLE -->
-            <a-table :columns="columns" :data-source="tableData" :pagination="{
-                total: total,
-                current: pagination.current,
-                pageSize: pagination.pageSize,
-                showSizeChanger: true,
-            }" :loading="loading" rowKey="id" bordered @change="handleChange">
+            <a-table :columns="columns" :data-source="tableData" :pagination="paginationConfig(total, pagination)"
+                :loading="loading" rowKey="id" @change="handleChange" :locale="{ emptyText: 'Chưa có xe nào' }">
                 <template #bodyCell="{ column, record }">
+                    <template v-if="column.key === 'licensePlate'">
+                        <span class="plate">{{ record.licensePlate }}</span>
+                    </template>
 
-                    <template v-if="column.key === 'createdAt'">
+                    <template v-else-if="column.key === 'vehicleType'">
+                        <span v-if="record.vehicleType">{{ record.vehicleType }}</span>
+                        <span v-else class="muted">—</span>
+                    </template>
+
+                    <template v-else-if="column.key === 'createdAt'">
                         {{ formatDate(record.createdAt) }}
                     </template>
 
-                    <template v-if="column.key === 'action'">
-                        <div class="action-wrapper">
-                            <a-button type="primary" size="small" @click="goEdit(record.id)">
+                    <template v-else-if="column.key === 'action'">
+                        <div class="table-actions">
+                            <a-button type="link" size="small" @click="router.push(`/vehicles/${record.id}/edit`)">
+                                <template #icon>
+                                    <EditOutlined />
+                                </template>
                                 Sửa
                             </a-button>
 
-                            <a-popconfirm title="Bạn chắc chắn muốn xoá xe này?" ok-text="Xoá" cancel-text="Huỷ"
-                                ok-type="danger" @confirm="handleDelete(record.id)">
-                                <a-button danger size="small">
-                                    Xoá
+                            <a-popconfirm :title="`Xóa xe ${record.licensePlate}?`" ok-text="Xóa" cancel-text="Hủy"
+                                :ok-button-props="{ danger: true }" @confirm="handleDelete(record.id)">
+                                <a-button type="link" size="small" danger>
+                                    <template #icon>
+                                        <DeleteOutlined />
+                                    </template>
+                                    Xóa
                                 </a-button>
                             </a-popconfirm>
                         </div>
                     </template>
                 </template>
             </a-table>
+        </a-card>
     </AdminLayout>
 </template>
 
 <script setup>
-import AdminLayout from "../../layouts/AdminLayout.vue";
 import { ref, onMounted } from "vue";
 import { message } from "ant-design-vue";
 import { useRouter } from "vue-router";
+import { PlusOutlined, EditOutlined, DeleteOutlined } from "@ant-design/icons-vue";
+import AdminLayout from "../../layouts/AdminLayout.vue";
+import PageHeader from "../../components/PageHeader.vue";
 import { formatDate } from "../../helpers/format";
+import { paginationConfig } from "../../helpers/table";
+
+const router = useRouter();
 
 const loading = ref(false);
 const tableData = ref([]);
 const total = ref(0);
 const keyword = ref("");
 
-const router = useRouter();
+const pagination = ref({ current: 1, pageSize: 10 });
+const sorter = ref({ field: "createdAt", order: "desc" });
 
-const pagination = ref({
-    current: 1,
-    pageSize: 10,
-});
-
-const sorter = ref({
-    field: "createdAt",
-    order: "desc",
-});
-
-const goEdit = (id) => {
-    router.push(`/vehicles/${id}/edit`);
-};
-
-/**
- * Columns theo schema vehicles
- */
 const columns = [
-    {
-        title: "Biển số",
-        dataIndex: "licensePlate",
-        sorter: true,
-    },
-    {
-        title: "Loại xe",
-        dataIndex: "vehicleType",
-    },
-    {
-        title: "Đơn vị quản lý",
-        dataIndex: "unitName",
-    },
-    {
-        title: "Ngày tạo",
-        dataIndex: "createdAt",
-        key: "createdAt",
-        sorter: true,
-        responsive: ["lg"],
-    },
-    {
-        title: "Hành động",
-        key: "action",
-        width: 160,
-    },
+    { title: "Biển số", dataIndex: "licensePlate", key: "licensePlate", sorter: true, width: 160 },
+    { title: "Loại xe", dataIndex: "vehicleType", key: "vehicleType" },
+    { title: "Đơn vị quản lý", dataIndex: "unitName", key: "unitName" },
+    { title: "Ngày tạo", dataIndex: "createdAt", key: "createdAt", sorter: true, defaultSortOrder: "descend", width: 220 },
+    { title: "", key: "action", width: 170 },
 ];
 
-const handleDelete = async (id) => {
-    try {
-        const res = await window.api.vehicle.delete(id);
-
-        if (!res.ok) throw new Error(res.error);
-
-        message.success("Đã xoá thành công");
-        fetchData();
-    } catch (err) {
-        message.error(err.message || "Xoá thất bại");
-    }
-};
-
-/**
- * Fetch data từ IPC
- */
-const fetchData = async () => {
+const fetchData = async (resetPage = false) => {
+    if (resetPage) pagination.value.current = 1;
     loading.value = true;
 
     try {
@@ -137,8 +96,7 @@ const fetchData = async () => {
             page: pagination.value.current,
             pageSize: pagination.value.pageSize,
             sortField: sorter.value.field,
-            sortOrder:
-                sorter.value.order === "ascend" ? "asc" : "desc",
+            sortOrder: sorter.value.order === "ascend" ? "asc" : "desc",
             keyword: keyword.value,
         });
 
@@ -146,17 +104,13 @@ const fetchData = async () => {
 
         tableData.value = res.data.data;
         total.value = res.data.total;
-
     } catch (err) {
         message.error(err.message || "Không tải được dữ liệu");
+    } finally {
+        loading.value = false;
     }
-
-    loading.value = false;
 };
 
-/**
- * Table change (paginate + sort)
- */
 const handleChange = (pag, filters, sort) => {
     pagination.value.current = pag.current;
     pagination.value.pageSize = pag.pageSize;
@@ -169,11 +123,18 @@ const handleChange = (pag, filters, sort) => {
     fetchData();
 };
 
-onMounted(fetchData);
-</script>
+const handleDelete = async (id) => {
+    try {
+        const res = await window.api.vehicle.delete(id);
 
-<style scoped>
-.mb-16 {
-    margin-bottom: 16px;
-}
-</style>
+        if (!res.ok) throw new Error(res.error);
+
+        message.success("Đã xóa xe");
+        fetchData();
+    } catch (err) {
+        message.error(err.message || "Xóa thất bại");
+    }
+};
+
+onMounted(() => fetchData());
+</script>

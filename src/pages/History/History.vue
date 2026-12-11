@@ -1,70 +1,55 @@
 <template>
     <AdminLayout>
-        <div class="top">
-            <div>
-                <h1 class="title">Lịch Sử Bàn Giao</h1>
-                <p class="subtitle">Danh sách xe đã hoàn thành sửa chữa và xuất xưởng</p>
+        <PageHeader title="Lịch sử bàn giao" subtitle="Các xe đã sửa chữa xong và bàn giao cho đơn vị" />
+
+        <a-card>
+            <div class="toolbar">
+                <a-input-search v-model:value="keyword" class="toolbar__search" placeholder="Tìm theo biển số"
+                    allow-clear @search="() => fetchData(true)" />
+
+                <a-range-picker v-model:value="dateRange" class="toolbar__range" format="DD/MM/YYYY"
+                    :placeholder="['Bàn giao từ ngày', 'Đến ngày']" @change="() => fetchData(true)" />
+
+                <a-select v-model:value="filterUnit" class="toolbar__select" placeholder="Tất cả đơn vị" allow-clear
+                    show-search option-filter-prop="label" @change="() => fetchData(true)">
+                    <a-select-option v-for="u in units" :key="u.id" :value="u.id" :label="u.name">
+                        {{ u.name }}
+                    </a-select-option>
+                </a-select>
             </div>
-        </div>
 
-        <a-card class="mb-16">
-            <a-row :gutter="16">
-                <a-col :span="6">
-                    <a-input-search v-model:value="keyword" placeholder="Tìm biển số, loại xe..." enter-button
-                        allow-clear @search="() => fetchData(true)" />
-                </a-col>
+            <a-table :columns="columns" :data-source="tableData" :pagination="paginationConfig(total, pagination)"
+                :loading="loading" rowKey="id" :scroll="{ x: 960 }" @change="handleChange"
+                :locale="{ emptyText: 'Không có xe nào phù hợp' }">
 
-                <a-col :span="10">
-                    <a-range-picker v-model:value="dateRange" style="width: 100%"
-                        :placeholder="['Từ ngày nhập/xuất', 'Đến ngày']" @change="() => fetchData(true)" />
-                </a-col>
+                <template #bodyCell="{ column, record }">
+                    <template v-if="column.key === 'licensePlate'">
+                        <span class="plate">{{ record.licensePlate }}</span>
+                    </template>
 
-                <a-col :span="8">
-                    <a-select v-model:value="filterUnit" placeholder="Lọc theo đơn vị" style="width: 100%" allow-clear
-                        show-search option-filter-prop="label" @change="() => fetchData(true)">
-                        <a-select-option v-for="u in units" :key="u.id" :value="u.id" :label="u.name">
-                            {{ u.name }}
-                        </a-select-option>
-                    </a-select>
-                </a-col>
-            </a-row>
-        </a-card>
-
-        <a-table :columns="columns" :data-source="tableData" :pagination="{
-            total: total,
-            current: pagination.current,
-            pageSize: pagination.pageSize,
-            showSizeChanger: true,
-        }" :loading="loading" rowKey="id" bordered :scroll="{ x: 1200 }" @change="handleChange">
-
-            <template #bodyCell="{ column, record }">
-                <template v-if="column.key === 'exitTime'">
-                    <span style="font-weight: 500; color: #1890ff">
+                    <template v-else-if="column.key === 'exitTime'">
                         {{ formatDate(record.exitTime) }}
-                    </span>
-                </template>
+                    </template>
 
-                <template v-if="column.key === 'status'">
-                    <a-tag color="green">Đã bàn giao</a-tag>
-                </template>
+                    <template v-else-if="column.key === 'handoverPerson'">
+                        {{ record.handoverPerson || "—" }}
+                    </template>
 
-                <template v-if="column.key === 'handoverPerson'">
-                    {{ record.handoverPerson || '—' }}
-                </template>
+                    <template v-else-if="column.key === 'receiverPerson'">
+                        {{ record.receiverPerson || "—" }}
+                    </template>
 
-                <template v-if="column.key === 'receiverPerson'">
-                    {{ record.receiverPerson || '—' }}
-                </template>
-
-                <template v-if="column.key === 'action'">
-                    <div class="action-wrapper">
-                        <a-button type="default" size="small" @click="goDetail(record)">
-                            Xem chi tiết
+                    <template v-else-if="column.key === 'action'">
+                        <a-button type="link" size="small" @click="router.push(`/repairs/${record.id}/view`)">
+                            <template #icon>
+                                <EyeOutlined />
+                            </template>
+                            Xem hồ sơ
                         </a-button>
-                    </div>
+                    </template>
                 </template>
-            </template>
-        </a-table>
+            </a-table>
+        </a-card>
     </AdminLayout>
 </template>
 
@@ -72,8 +57,11 @@
 import { ref, onMounted } from "vue";
 import { useRouter } from "vue-router";
 import { message } from "ant-design-vue";
+import { EyeOutlined } from "@ant-design/icons-vue";
 import AdminLayout from "../../layouts/AdminLayout.vue";
+import PageHeader from "../../components/PageHeader.vue";
 import { formatDate } from "../../helpers/format";
+import { paginationConfig } from "../../helpers/table";
 
 const router = useRouter();
 const loading = ref(false);
@@ -84,78 +72,26 @@ const filterUnit = ref(null);
 const units = ref([]);
 const dateRange = ref([]);
 
-const pagination = ref({
-    current: 1,
-    pageSize: 10,
-});
-
-const sorter = ref({
-    field: "exitTime",
-    order: "desc",
-});
+const pagination = ref({ current: 1, pageSize: 10 });
+const sorter = ref({ field: "exitTime", order: "desc" });
 
 const columns = [
-    {
-        title: "Thời gian bàn giao",
-        dataIndex: "exitTime",
-        key: "exitTime",
-        sorter: true,
-        width: 170,
-    },
-    {
-        title: "Biển số",
-        dataIndex: "licensePlate",
-        key: "licensePlate",
-        sorter: true,
-        width: 120,
-    },
-    {
-        title: "Loại xe",
-        dataIndex: "vehicleType",
-        key: "vehicleType",
-        width: 120,
-    },
-    {
-        title: "Đơn vị",
-        dataIndex: "unitName",
-        key: "unitName",
-    },
-    {
-        title: "Trạng thái",
-        dataIndex: "status",
-        key: "status",
-        width: 130,
-        align: 'center'
-    },
-    {
-        title: "Người giao xe",
-        dataIndex: "handoverPerson",
-        key: "handoverPerson",
-    },
-    {
-        title: "Người nhận xe",
-        dataIndex: "receiverPerson",
-        key: "receiverPerson",
-    },
-    {
-        title: "Hành động",
-        key: "action",
-        width: 110,
-        fixed: 'right',
-        align: 'center'
-    },
+    { title: "Biển số", dataIndex: "licensePlate", key: "licensePlate", width: 140 },
+    { title: "Loại xe", dataIndex: "vehicleType", key: "vehicleType", width: 140 },
+    { title: "Đơn vị", dataIndex: "unitName", key: "unitName" },
+    { title: "Thời gian bàn giao", dataIndex: "exitTime", key: "exitTime", sorter: true, defaultSortOrder: "descend", width: 190 },
+    { title: "Người giao xe", dataIndex: "handoverPerson", key: "handoverPerson" },
+    { title: "Người nhận xe", dataIndex: "receiverPerson", key: "receiverPerson" },
+    { title: "", key: "action", width: 130, fixed: "right" },
 ];
-
-const goDetail = (record) => {
-    router.push(`/repairs/${record.id}/view`);
-};
 
 const fetchData = async (resetPage = false) => {
     if (resetPage) pagination.value.current = 1;
     loading.value = true;
+
     try {
-        const startDate = dateRange.value?.[0] ? dateRange.value[0].startOf('day').valueOf() : null;
-        const endDate = dateRange.value?.[1] ? dateRange.value[1].endOf('day').valueOf() : null;
+        const startDate = dateRange.value?.[0] ? dateRange.value[0].startOf("day").valueOf() : null;
+        const endDate = dateRange.value?.[1] ? dateRange.value[1].endOf("day").valueOf() : null;
 
         const res = await window.api.repair.list({
             page: pagination.value.current,
@@ -163,17 +99,18 @@ const fetchData = async (resetPage = false) => {
             sortField: sorter.value.field,
             sortOrder: sorter.value.order === "ascend" ? "asc" : "desc",
             keyword: keyword.value,
-            status: 'returned',
+            status: "returned",
             unitId: filterUnit.value,
             startDate,
-            endDate
+            endDate,
         });
 
         if (!res.ok) throw new Error(res.error);
+
         tableData.value = res.data.data;
         total.value = res.data.total;
     } catch (err) {
-        message.error(err.message || "Lỗi tải lịch sử");
+        message.error(err.message || "Không tải được lịch sử");
     } finally {
         loading.value = false;
     }
@@ -182,10 +119,12 @@ const fetchData = async (resetPage = false) => {
 const handleChange = (pag, filters, sort) => {
     pagination.value.current = pag.current;
     pagination.value.pageSize = pag.pageSize;
+
     if (sort.field) {
         sorter.value.field = sort.field;
         sorter.value.order = sort.order;
     }
+
     fetchData();
 };
 
@@ -195,35 +134,3 @@ onMounted(async () => {
     if (res.ok) units.value = res.data;
 });
 </script>
-
-<style scoped>
-.top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 20px;
-}
-
-.title {
-    font-size: 24px;
-    font-weight: 700;
-    margin-bottom: 4px;
-}
-
-.subtitle {
-    color: #666;
-    margin-bottom: 0;
-}
-
-.mb-16 {
-    margin-bottom: 16px;
-}
-
-.action-wrapper {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 8px;
-    width: 100%;
-}
-</style>

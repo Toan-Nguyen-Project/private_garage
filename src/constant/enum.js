@@ -5,21 +5,34 @@ export const REPAIR_REASON_LABELS = {
 
 export const REPAIR_STATUS_LABELS = {
   pending: "Mới tiếp nhận",
-  waiting_parts: "Chờ vật tư",
-  repairing: "Đang sửa chửa",
+  repairing: "Đang sửa chữa",
   maintenancing: "Đang bảo dưỡng",
+  waiting_parts: "Chờ vật tư",
   completed: "Hoàn thành",
-  returned: "Bàn giao",
+  returned: "Đã bàn giao",
 };
+
+export const REPAIR_STATUS_COLORS = {
+  pending: "purple",
+  repairing: "blue",
+  maintenancing: "cyan",
+  waiting_parts: "orange",
+  completed: "green",
+  returned: "default",
+};
+
+export const ACTIVE_REPAIR_STATUSES = Object.keys(REPAIR_STATUS_LABELS).filter(
+  (status) => status !== "returned",
+);
 
 export const reasonMap = {
   repair: {
     text: "Sửa chữa",
-    color: "yellow",
+    color: "gold",
   },
   maintenance: {
     text: "Bảo dưỡng",
-    color: "blue",
+    color: "geekblue",
   },
   emergency: {
     text: "Đột xuất",

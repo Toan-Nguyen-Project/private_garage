@@ -1,135 +1,118 @@
 <template>
     <AdminLayout>
-        <a-skeleton v-if="loading" active :paragraph="{ rows: 10 }" />
+        <a-skeleton v-if="loading" active :paragraph="{ rows: 12 }" />
 
-        <div class="container" v-else-if="repair">
-            <div class="header" style="margin-bottom: 24px;">
-                <div>
-                    <a-button type="link" @click="$router.go(-1)" style="padding: 0">
-                        <template #icon>
-                            <ArrowLeftOutlined />
-                        </template> Quay lại
-                    </a-button>
-                    <h1 class="title">CHI TIẾT HỒ SƠ SỬA CHỬA</h1>
-                    <p class="subtitle">
-                        Mã số: #{{ repair?.id }} — {{ repair?.licensePlate }} ({{ repair?.vehicleType }})
-                    </p>
-                </div>
+        <a-result v-else-if="!repair" status="404" title="Không tìm thấy hồ sơ"
+            sub-title="Hồ sơ có thể đã bị xóa hoặc đường dẫn không đúng.">
+            <template #extra>
+                <a-button type="primary" @click="router.push('/histories')">Về lịch sử bàn giao</a-button>
+            </template>
+        </a-result>
 
-                <div class="header-status">
-                    <a-tag :color="statusColor(repair?.status)"
-                        style="padding: 6px 16px; font-size: 14px; margin-bottom: 8px;">
-                        {{ REPAIR_STATUS_LABELS[repair?.status] || 'Không xác định' }}
-                    </a-tag>
-                </div>
-            </div>
+        <template v-else>
+            <PageHeader :title="`Hồ sơ sửa chữa #${repair.id}`" back="/histories">
+                <template #tags>
+                    <StatusTag :status="repair.status" />
+                </template>
+                <template #subtitle>
+                    <span class="plate">{{ repair.licensePlate }}</span>
+                    <span class="header-meta">{{ repair.vehicleType || "—" }} · {{ repair.unitName || "—" }}</span>
+                </template>
+            </PageHeader>
 
             <div class="section-stack">
-                <a-row :gutter="16">
-                    <a-col :span="12">
-                        <a-card title="Thông tin tiếp nhận" bordered size="small">
-                            <a-descriptions :column="1" bordered size="small">
-                                <a-descriptions-item label="Đơn vị">{{ repair?.unitName }}</a-descriptions-item>
-                                <a-descriptions-item label="Thời gian vào">{{ formatDate(repair?.startTime)
-                                    }}</a-descriptions-item>
-                                <a-descriptions-item label="Người nhận">{{ repair?.receivedBy || "—"
-                                    }}</a-descriptions-item>
-                                <a-descriptions-item label="Người gửi">{{ repair?.senderPerson || "—"
-                                    }}</a-descriptions-item>
-                                <a-descriptions-item label="Lý do sửa">
-                                    <a-descriptions-item label="Lý do sửa">
-                                        {{ REPAIR_REASON_LABELS[repair?.repairReason] || repair?.repairReason }}
-                                    </a-descriptions-item>
+                <a-row :gutter="[16, 16]">
+                    <a-col :xs="24" :lg="12">
+                        <a-card title="Tiếp nhận" class="full-height">
+                            <a-descriptions :column="1" size="small" :colon="false" class="info-list">
+                                <a-descriptions-item label="Thời gian vào">{{ formatDate(repair.startTime) }}</a-descriptions-item>
+                                <a-descriptions-item label="Lý do">
+                                    <ReasonTag :reason="repair.repairReason" />
                                 </a-descriptions-item>
-                                <a-descriptions-item label="Tình trạng vào">{{ repair?.initialCondition || "—"
-                                    }}</a-descriptions-item>
+                                <a-descriptions-item label="Người giao xe">{{ repair.senderPerson || "—" }}</a-descriptions-item>
+                                <a-descriptions-item label="Người nhận xe">{{ repair.receivedBy || "—" }}</a-descriptions-item>
+                                <a-descriptions-item label="Tình trạng vào">
+                                    <span class="pre-wrap">{{ repair.initialCondition || "—" }}</span>
+                                </a-descriptions-item>
                             </a-descriptions>
                         </a-card>
                     </a-col>
 
-                    <a-col :span="12">
-                        <a-card title="Thông tin xuất xưởng" bordered size="small" v-if="repair?.status === 'returned'">
-                            <a-descriptions :column="1" bordered size="small">
-                                <a-descriptions-item label="Thời gian ra">{{ formatDate(repair?.exitTime)
-                                    }}</a-descriptions-item>
-                                <a-descriptions-item label="Người giao">{{ repair?.handoverPerson
-                                    }}</a-descriptions-item>
-                                <a-descriptions-item label="Người nhận">{{ repair?.receiverPerson
-                                    }}</a-descriptions-item>
-                                <a-descriptions-item label="Tình trạng ra">{{ repair?.finalCondition || "—"
-                                    }}</a-descriptions-item>
-                                <a-descriptions-item label="Ghi chú">{{ repair?.notes || "—" }}</a-descriptions-item>
+                    <a-col :xs="24" :lg="12">
+                        <a-card title="Xuất xưởng" class="full-height">
+                            <a-descriptions v-if="repair.status === 'returned'" :column="1" size="small" :colon="false"
+                                class="info-list">
+                                <a-descriptions-item label="Thời gian ra">{{ formatDate(repair.exitTime) }}</a-descriptions-item>
+                                <a-descriptions-item label="Người giao xe">{{ repair.handoverPerson || "—" }}</a-descriptions-item>
+                                <a-descriptions-item label="Người nhận xe">{{ repair.receiverPerson || "—" }}</a-descriptions-item>
+                                <a-descriptions-item label="Tình trạng ra">
+                                    <span class="pre-wrap">{{ repair.finalCondition || "—" }}</span>
+                                </a-descriptions-item>
+                                <a-descriptions-item label="Ghi chú">
+                                    <span class="pre-wrap">{{ repair.notes || "—" }}</span>
+                                </a-descriptions-item>
                             </a-descriptions>
+                            <a-empty v-else :image="Empty.PRESENTED_IMAGE_SIMPLE" description="Xe chưa bàn giao xuất xưởng" />
                         </a-card>
-                        <a-empty v-else description="Xe chưa bàn giao xuất xưởng" />
                     </a-col>
                 </a-row>
 
-                <a-card title="Tổ thợ thực hiện" bordered>
-                    <a-table :columns="teamColumns" :data-source="repair?.teamMembers || []" :pagination="false"
-                        rowKey="id" size="middle">
+                <a-card title="Tổ thợ thực hiện">
+                    <a-table :columns="teamColumns" :data-source="repair.teamMembers" :pagination="false" rowKey="id"
+                        size="middle" :locale="{ emptyText: 'Không có thợ được phân công' }">
                         <template #bodyCell="{ column, record }">
-                            <template v-if="column.dataIndex === 'isLeader'">
-                                <a-tag v-if="record.isLeader" color="green">Người phụ trách</a-tag>
-                                <span v-else>Thành viên</span>
+                            <template v-if="column.key === 'isLeader'">
+                                <a-tag v-if="record.isLeader" color="green" :bordered="false">
+                                    <StarFilled /> Phụ trách
+                                </a-tag>
+                                <span v-else class="muted">Thành viên</span>
                             </template>
                         </template>
                     </a-table>
                 </a-card>
 
-                <a-card title="Vật tư & Phụ tùng đã dùng" bordered>
-                    <a-table :columns="materialColumns" :data-source="repair?.materials || []" :pagination="false"
-                        rowKey="id" size="middle" />
+                <a-card title="Vật tư, phụ tùng đã dùng">
+                    <a-table :columns="materialColumns" :data-source="repair.materials" :pagination="false"
+                        rowKey="id" size="middle" :locale="{ emptyText: 'Không ghi nhận vật tư' }" />
                 </a-card>
             </div>
-        </div>
-
-        <a-result v-else status="404" title="Không tìm thấy dữ liệu" sub-title="Có lỗi xảy ra khi tải hồ sơ sửa chữa.">
-            <template #extra>
-                <a-button type="primary" @click="$router.push('/repairs')">Về danh sách</a-button>
-            </template>
-        </a-result>
+        </template>
     </AdminLayout>
 </template>
 
 <script setup>
 import { ref, onMounted } from "vue";
-import { useRoute } from "vue-router";
-import { ArrowLeftOutlined } from "@ant-design/icons-vue";
+import { useRoute, useRouter } from "vue-router";
+import { Empty } from "ant-design-vue";
+import { StarFilled } from "@ant-design/icons-vue";
 import AdminLayout from "../../layouts/AdminLayout.vue";
-import { REPAIR_REASON_LABELS, REPAIR_STATUS_LABELS } from "../../constant/enum";
+import PageHeader from "../../components/PageHeader.vue";
+import StatusTag from "../../components/StatusTag.vue";
+import ReasonTag from "../../components/ReasonTag.vue";
 import { formatDate } from "../../helpers/format";
 
 const route = useRoute();
+const router = useRouter();
 const repair = ref(null);
 const loading = ref(true);
 
 const teamColumns = [
     { title: "Họ và tên", dataIndex: "name" },
-    { title: "Cấp bậc", dataIndex: "rank" },
-    { title: "Vai trò", dataIndex: "isLeader" },
-    { title: "Nội dung sửa", dataIndex: "workDescription" },
+    { title: "Cấp bậc", dataIndex: "rank", customRender: ({ text }) => text || "—" },
+    { title: "Vai trò", key: "isLeader", width: 140 },
+    { title: "Nội dung công việc", dataIndex: "workDescription", customRender: ({ text }) => text || "—" },
 ];
 
 const materialColumns = [
     { title: "Tên vật tư", dataIndex: "name" },
-    { title: "Số lượng", dataIndex: "quantity" },
-    { title: "Ghi chú", dataIndex: "note" },
+    { title: "Số lượng", dataIndex: "quantity", width: 110, align: "right" },
+    { title: "Ghi chú", dataIndex: "note", customRender: ({ text }) => text || "—" },
 ];
 
-const statusColor = (status) => {
-    const map = { pending: "orange", repairing: "blue", completed: "green", returned: "default" };
-    return map[status] || "default";
-};
-
 async function fetchDetail() {
-    loading.value = true;
     try {
-        const id = route.params.id;
-        const res = await window.api.repair.get(id);
-        if (res.ok) {
-            repair.value = res.data;
-        }
+        const res = await window.api.repair.get(route.params.id);
+        if (res.ok) repair.value = res.data;
     } finally {
         loading.value = false;
     }
@@ -139,9 +122,20 @@ onMounted(fetchDetail);
 </script>
 
 <style scoped>
-.section-stack {
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
+.header-meta {
+    margin-left: 10px;
+}
+
+.full-height {
+    height: 100%;
+}
+
+.info-list :deep(.ant-descriptions-item-label) {
+    width: 130px;
+    color: var(--text-secondary);
+}
+
+.pre-wrap {
+    white-space: pre-wrap;
 }
 </style>
