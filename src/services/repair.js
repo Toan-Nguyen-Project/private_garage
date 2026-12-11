@@ -296,24 +296,25 @@ export async function updateMember(data) {
 */
 
 export async function updateHandover(id, data) {
-  try {
-    const result = await db
-      .update(repairOrders)
-      .set({
-        exitTime: data.exitTime ? new Date(data.exitTime) : new Date(),
-        handoverPerson: data.handoverPerson,
-        receiverPerson: data.receiverPerson,
-        finalCondition: data.finalCondition,
-        notes: data.notes,
-        status: "returned",
-        updatedAt: new Date(),
-      })
-      .where(eq(repairOrders.id, Number(id)));
+  const [result] = await db
+    .update(repairOrders)
+    .set({
+      exitTime: data.exitTime ? new Date(data.exitTime) : new Date(),
+      handoverPerson: data.handoverPerson,
+      receiverPerson: data.receiverPerson,
+      finalCondition: data.finalCondition,
+      notes: data.notes,
+      status: "returned",
+      updatedAt: new Date(),
+    })
+    .where(eq(repairOrders.id, Number(id)))
+    .returning({ id: repairOrders.id });
 
-    return { ok: true, data: result };
-  } catch (error) {
-    return { ok: false, error: error.message };
+  if (!result) {
+    throw new Error("Không tìm thấy phiếu sửa chữa");
   }
+
+  return result;
 }
 
 /*

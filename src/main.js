@@ -6,12 +6,16 @@ import { registerIpcHandlers } from "./ipc";
 import { runAutoBackup } from "./services/backup";
 
 // Handle creating/removing shortcuts on Windows when installing/uninstalling.
-if (started) {
+const gotSingleInstanceLock = !started && app.requestSingleInstanceLock();
+
+if (!gotSingleInstanceLock) {
   app.quit();
 }
 
+let mainWindow = null;
+
 const createWindow = () => {
-  const mainWindow = new BrowserWindow({
+  mainWindow = new BrowserWindow({
     width: 1200,
     height: 800,
     webPreferences: {
@@ -37,6 +41,10 @@ const createWindow = () => {
 
   mainWindow.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
 
+  mainWindow.on("closed", () => {
+    mainWindow = null;
+  });
+
   // mở full màn hình
   mainWindow.maximize();
 
@@ -54,7 +62,15 @@ const createWindow = () => {
 // This method will be called when Electron has finished
 // initialization and is ready to create browser windows.
 // Some APIs can only be used after this event occurs.
+app.on("second-instance", () => {
+  if (!mainWindow) return;
+  if (mainWindow.isMinimized()) mainWindow.restore();
+  mainWindow.focus();
+});
+
 app.whenReady().then(async () => {
+  if (!gotSingleInstanceLock) return;
+
   if (app.isPackaged) {
     Menu.setApplicationMenu(
       process.platform === "darwin"

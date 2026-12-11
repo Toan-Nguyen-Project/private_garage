@@ -4,7 +4,6 @@ import {
   getVehicleById,
   updateVehicle,
   deleteVehicle,
-  getVehicles,
 } from "../services/vehicle.js";
 import { handle } from "./session.js";
 
@@ -83,21 +82,6 @@ export function registerVehicleIpc() {
   handle("vehicle:delete", async (_, id) => {
     try {
       const result = await deleteVehicle(id);
-
-      return { ok: true, data: result };
-    } catch (err) {
-      return { ok: false, error: err.message };
-    }
-  });
-
-  /*
-  |--------------------------------------------------------------------------
-  | GET ALL (dropdown)
-  |--------------------------------------------------------------------------
-  */
-  handle("vehicle:getAll", async () => {
-    try {
-      const result = await getVehicles();
 
       return { ok: true, data: result };
     } catch (err) {

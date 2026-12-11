@@ -3,7 +3,6 @@ import { contextBridge, ipcRenderer } from "electron";
 // https://www.electronjs.org/docs/latest/tutorial/process-model#preload-scripts
 contextBridge.exposeInMainWorld("api", {
   login: (data) => ipcRenderer.invoke("auth:login", data),
-  getUserById: (id) => ipcRenderer.invoke("auth:getUserById", id),
   changePassword: (data) => ipcRenderer.invoke("auth:change-password", data),
   logout: () => ipcRenderer.invoke("auth:logout"),
   getSession: () => ipcRenderer.invoke("auth:session"),
@@ -14,18 +13,6 @@ contextBridge.exposeInMainWorld("api", {
     get: (id) => ipcRenderer.invoke("teamMember:get", id),
     update: (id, data) => ipcRenderer.invoke("teamMember:update", { id, data }),
     delete: (id) => ipcRenderer.invoke("teamMember:delete", id),
-  },
-  repairMaterial: {
-    add: (repairOrderId, materials) =>
-      ipcRenderer.invoke("repair-material:add", repairOrderId, materials),
-
-    list: (repairOrderId) =>
-      ipcRenderer.invoke("repair-material:list", repairOrderId),
-
-    update: (id, data) =>
-      ipcRenderer.invoke("repair-material:update", id, data),
-
-    delete: (id) => ipcRenderer.invoke("repair-material:delete", id),
   },
   unit: {
     list: (params) => ipcRenderer.invoke("unit:list", params),
@@ -41,7 +28,6 @@ contextBridge.exposeInMainWorld("api", {
     getById: (id) => ipcRenderer.invoke("vehicle:getById", id),
     update: (id, data) => ipcRenderer.invoke("vehicle:update", id, data),
     delete: (id) => ipcRenderer.invoke("vehicle:delete", id),
-    getAll: () => ipcRenderer.invoke("vehicle:getAll"),
   },
   repair: {
     create: (data) => ipcRenderer.invoke("repair:create", data),
@@ -49,9 +35,6 @@ contextBridge.exposeInMainWorld("api", {
     list: (params) => ipcRenderer.invoke("repair:list", params),
 
     get: (id) => ipcRenderer.invoke("repair:get", id),
-
-    complete: (id, payload) =>
-      ipcRenderer.invoke("repair:complete", id, payload),
 
     updateStatus: (repairId, status) =>
       ipcRenderer.invoke("repair:updateStatus", repairId, status),
@@ -77,6 +60,10 @@ contextBridge.exposeInMainWorld("api", {
   },
   dashboard: {
     getStats: () => ipcRenderer.invoke("repair:getStats"),
+  },
+  report: {
+    get: (params) => ipcRenderer.invoke("report:get", params),
+    export: (params) => ipcRenderer.invoke("report:export", params),
   },
   backup: {
     list: () => ipcRenderer.invoke("backup:list"),

@@ -1,21 +1,53 @@
+import fs from "node:fs";
+import path from "node:path";
 import { FusesPlugin } from "@electron-forge/plugin-fuses";
 import { FuseV1Options, FuseVersion } from "@electron/fuses";
+
+const PACKAGED_PATHS = [
+  "/.vite",
+  "/package.json",
+  "/node_modules/better-sqlite3/package.json",
+  "/node_modules/better-sqlite3/LICENSE",
+  "/node_modules/better-sqlite3/lib",
+  "/node_modules/better-sqlite3/prebuilds",
+];
+
+const PACKAGED_PARENT_DIRS = ["/node_modules", "/node_modules/better-sqlite3"];
+
+function isPackaged(file) {
+  if (PACKAGED_PARENT_DIRS.includes(file)) return true;
+  return PACKAGED_PATHS.some((p) => file === p || file.startsWith(`${p}/`));
+}
+
+function removeOtherPrebuilds(buildPath, platform, arch) {
+  const dir = path.join(buildPath, "node_modules", "better-sqlite3", "prebuilds");
+  const keep = `${platform}-${arch}.node`;
+
+  if (!fs.existsSync(path.join(dir, keep))) {
+    throw new Error(`better-sqlite3 has no prebuilt binary for ${platform}-${arch}`);
+  }
+
+  for (const name of fs.readdirSync(dir)) {
+    if (name !== keep) fs.rmSync(path.join(dir, name));
+  }
+}
 
 export default {
   packagerConfig: {
     asar: true,
     prune: true,
     extraResource: ["drizzle"],
-    ignore: (file) => {
-      if (!file) return false;
-      const keep =
-        file.startsWith("/.vite") || file.startsWith("/node_modules");
-      return !keep;
-    },
+    ignore: (file) => Boolean(file) && !isPackaged(file),
     icon: "icon",
   },
 
   rebuildConfig: { onlyModules: [] },
+
+  hooks: {
+    packageAfterPrune: async (_config, buildPath, _electronVersion, platform, arch) => {
+      removeOtherPrebuilds(buildPath, platform, arch);
+    },
+  },
   makers: [
     {
       name: "@electron-forge/maker-squirrel",

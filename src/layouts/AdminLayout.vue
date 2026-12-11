@@ -173,7 +173,6 @@ const router = useRouter();
 const collapsed = ref(false);
 
 const selectedKeys = computed(() => {
-    if (route.path.startsWith("/materials")) return ["/materials"];
     if (route.path.startsWith("/dashboard")) return ["/dashboard"];
     if (route.path.startsWith("/vehicles")) return ["/vehicles"];
     if (route.path.startsWith("/repairs")) return ["/repairs"]

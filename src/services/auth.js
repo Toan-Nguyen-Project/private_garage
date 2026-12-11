@@ -1,6 +1,6 @@
 import db from "../db/db.js";
 import { users } from "../db/schema.js";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import crypto from "crypto";
 
 // Hash password
@@ -27,10 +27,12 @@ export function verifyPassword(password, storedHash) {
 }
 
 export async function login(username, password) {
+  const normalized = String(username ?? "").trim().toLowerCase();
+
   const [user] = await db
     .select()
     .from(users)
-    .where(eq(users.username, username));
+    .where(sql`lower(${users.username}) = ${normalized}`);
 
   if (!user) {
     throw new Error("Tài khoản không tồn tại");
@@ -38,23 +40,6 @@ export async function login(username, password) {
 
   if (!verifyPassword(password, user.passwordHash)) {
     throw new Error("Sai mật khẩu");
-  }
-
-  return {
-    id: user.id,
-    username: user.username,
-    role: user.role,
-  };
-}
-
-export async function getUserById(userId) {
-  const [user] = await db
-    .select()
-    .from(users)
-    .where(eq(users.id, Number(userId)));
-
-  if (!user) {
-    return null;
   }
 
   return {

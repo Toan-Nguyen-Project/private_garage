@@ -87,24 +87,6 @@
 
             </div>
 
-            <!-- COMPLETE MODAL -->
-            <a-modal v-model:open="completeModal" title="Hoàn thành sửa chữa" @ok="onComplete"
-                :confirm-loading="completeLoading" ok-text="Lưu" cancel-text="Hủy">
-                <a-form ref="completeFormRef" layout="vertical" :model="completeForm">
-                    <a-form-item label="Tình trạng sau sửa" name="finalCondition" :rules="[{ required: true }]">
-                        <a-textarea v-model:value="completeForm.finalCondition" />
-                    </a-form-item>
-
-                    <a-form-item label="Người bàn giao" name="handoverPerson" :rules="[{ required: true }]">
-                        <a-input v-model:value="completeForm.handoverPerson" />
-                    </a-form-item>
-
-                    <a-form-item label="Người nhận" name="receiverPerson" :rules="[{ required: true }]">
-                        <a-input v-model:value="completeForm.receiverPerson" />
-                    </a-form-item>
-                </a-form>
-            </a-modal>
-
             <!-- ADD MEMBER MODAL -->
             <a-modal v-model:open="addMemberModal" title="Thêm thành viên" @ok="submitAddMember"
                 :confirm-loading="submitting" ok-text="Lưu" cancel-text="Hủy">
@@ -223,22 +205,13 @@ const loading = ref(false)
 const availableMembers = ref([])
 
 const submitting = ref(false)
-const completeLoading = ref(false)
 
-const completeModal = ref(false)
 const addMemberModal = ref(false)
 const editMemberModal = ref(false)
 const addMaterialModal = ref(false)
 
-const completeFormRef = ref()
 const addMaterialFormRef = ref()
 const editMaterialModal = ref(false)
-
-const completeForm = reactive({
-    finalCondition: "",
-    handoverPerson: "",
-    receiverPerson: "",
-})
 
 const memberForm = reactive({
     memberId: null,
@@ -389,27 +362,6 @@ async function submitEditMaterial() {
         message.error(err.message)
     } finally {
         submitting.value = false
-    }
-}
-
-async function onComplete() {
-    try {
-        await completeFormRef.value.validate()
-    } catch {
-        return
-    }
-
-    completeLoading.value = true
-    try {
-        const res = await window.api.repair.complete(repair.value.id, completeForm)
-        if (!res.ok) throw new Error(res.error)
-        message.success("Hoàn thành")
-        completeModal.value = false
-        fetchDetail()
-    } catch (err) {
-        message.error(err.message)
-    } finally {
-        completeLoading.value = false
     }
 }
 

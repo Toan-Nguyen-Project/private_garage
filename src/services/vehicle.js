@@ -146,20 +146,3 @@ export async function deleteVehicle(id) {
 
   return result;
 }
-
-/*
-|--------------------------------------------------------------------------
-| SIMPLE LIST (for dropdown)
-|--------------------------------------------------------------------------
-*/
-export async function getVehicles() {
-  return await db
-    .select({
-      id: vehicles.id,
-      licensePlate: vehicles.licensePlate,
-      unitName: units.name,
-    })
-    .from(vehicles)
-    .leftJoin(units, eq(vehicles.unitId, units.id))
-    .orderBy(asc(vehicles.licensePlate));
-}

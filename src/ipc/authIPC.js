@@ -1,4 +1,4 @@
-import { changePassword, getUserById, login } from "../services/auth.js";
+import { changePassword, login } from "../services/auth.js";
 import {
   endSession,
   getSessionUser,
@@ -25,14 +25,6 @@ export function registerAuthIPC() {
 
   handlePublic("auth:session", async (event) => {
     return { ok: true, user: getSessionUser(event) };
-  });
-
-  handle("auth:getUserById", async (_, userId) => {
-    try {
-      return await getUserById(userId);
-    } catch (err) {
-      return null;
-    }
   });
 
   handle("auth:change-password", async (event, payload) => {
