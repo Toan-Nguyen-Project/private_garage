@@ -1,39 +1,24 @@
 import fs from "fs";
 import path from "path";
+import electron from "electron";
 import Database from "better-sqlite3";
 import { drizzle } from "drizzle-orm/better-sqlite3";
 import * as schema from "./schema.js";
 import "./relations.js";
 
+const app = typeof electron === "object" && electron ? electron.app : null;
+const isDev = !app || !app.isPackaged;
+
 let db = null;
-let app = null;
-let isElectron = false;
-let isDev = true;
 let dbPath;
 
-function detectElectron() {
-  try {
-    const electron = require("electron");
-    app = electron.app || electron.remote?.app;
-    if (app) {
-      isElectron = true;
-      isDev = !app.isPackaged;
-    }
-  } catch (e) {
-    isElectron = false;
-    isDev = true;
-  }
-}
-
 function setupDatabaseFile() {
-  const userDataPath = app.getPath("userData");
-  const destPath = path.join(userDataPath, "app.db");
-
   if (isDev || !app) {
     dbPath = path.join(process.cwd(), "data", "app.db");
     const dataDir = path.dirname(dbPath);
     if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true });
   } else {
+    const destPath = path.join(app.getPath("userData"), "app.db");
     const sourcePath = path.join(process.resourcesPath, "app.db");
 
     try {
@@ -70,7 +55,6 @@ function setupDatabaseFile() {
 function initDB() {
   if (db) return db;
 
-  detectElectron();
   setupDatabaseFile();
 
   const sqlite = new Database(dbPath, {

@@ -3,7 +3,8 @@
   "productName": "garage_cms",
   "version": "1.0.0",
   "description": "My Electron application description",
-  "main": ".vite/build/main.js",
+  "main": ".vite/build/main.cjs",
+  "type": "module",
   "private": true,
   "scripts": {
     "start": "electron-forge start",
@@ -11,12 +12,10 @@
     "make": "electron-forge make",
     "publish": "electron-forge publish",
     "lint": "echo \"No linting configured\"",
-    "rebuild": "electron-rebuild -f -w better-sqlite3",
-    "postinstall": "electron-rebuild",
-    "drizzle:generate": "electron ./node_modules/drizzle-kit/bin.cjs generate",
-    "drizzle:push": "electron ./node_modules/drizzle-kit/bin.cjs push",
-    "drizzle:studio": "electron ./node_modules/drizzle-kit/bin.cjs studio",
-    "seed": "cross-env ELECTRON_RUN_AS_NODE=1 electron ./seedAdmin.js"
+    "drizzle:generate": "drizzle-kit generate",
+    "drizzle:push": "drizzle-kit push",
+    "drizzle:studio": "drizzle-kit studio",
+    "seed": "node seedAdmin.js"
   },
   "keywords": [],
   "author": {
@@ -25,33 +24,36 @@
   },
   "license": "MIT",
   "devDependencies": {
-    "@electron-forge/cli": "^7.11.1",
-    "@electron-forge/maker-deb": "^7.11.1",
-    "@electron-forge/maker-dmg": "^7.11.1",
-    "@electron-forge/maker-rpm": "^7.11.1",
-    "@electron-forge/maker-squirrel": "^7.11.1",
-    "@electron-forge/maker-zip": "^7.11.1",
-    "@electron-forge/plugin-auto-unpack-natives": "^7.11.1",
-    "@electron-forge/plugin-fuses": "^7.11.1",
-    "@electron-forge/plugin-vite": "^7.11.1",
-    "@electron/fuses": "^1.8.0",
-    "@electron/rebuild": "^4.0.3",
-    "@vitejs/plugin-vue": "^6.0.4",
-    "cross-env": "^10.1.0",
-    "electron": "40.6.1",
-    "electron-rebuild": "^3.2.9",
-    "vite": "^5.4.21"
+    "@electron-forge/cli": "^8.0.1",
+    "@electron-forge/maker-deb": "^8.0.1",
+    "@electron-forge/maker-dmg": "^8.0.1",
+    "@electron-forge/maker-rpm": "^8.0.1",
+    "@electron-forge/maker-squirrel": "^8.0.1",
+    "@electron-forge/maker-zip": "^8.0.1",
+    "@electron-forge/plugin-auto-unpack-natives": "^8.0.1",
+    "@electron-forge/plugin-fuses": "^8.0.1",
+    "@electron-forge/plugin-vite": "^8.0.1",
+    "@electron/fuses": "^2.1.3",
+    "@electron/rebuild": "^4.2.1",
+    "@vitejs/plugin-vue": "^6.1.1",
+    "drizzle-kit": "^0.31.11",
+    "electron": "^45.7.0",
+    "vite": "^8.4.2"
   },
   "dependencies": {
     "ant-design-vue": "^4.2.6",
-    "better-sqlite3": "^12.8.0",
-    "crypto": "^1.0.1",
-    "drizzle-kit": "^0.31.9",
-    "drizzle-orm": "^0.45.1",
+    "better-sqlite3": "^13.2.0",
+    "drizzle-orm": "^0.45.4",
     "electron-squirrel-startup": "^1.0.1",
     "nprogress": "^0.2.0",
-    "pinia": "^3.0.4",
-    "vue": "^3.5.29",
-    "vue-router": "^5.0.3"
+    "pinia": "^4.1.0",
+    "vue": "^3.5.47",
+    "vue-router": "^5.7.0"
+  },
+  "allowScripts": {
+    "better-sqlite3": false,
+    "core-js": false,
+    "electron-winstaller": true,
+    "esbuild": true
   }
 }

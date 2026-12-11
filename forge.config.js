@@ -1,7 +1,7 @@
-const { FusesPlugin } = require("@electron-forge/plugin-fuses");
-const { FuseV1Options, FuseVersion } = require("@electron/fuses");
+import { FusesPlugin } from "@electron-forge/plugin-fuses";
+import { FuseV1Options, FuseVersion } from "@electron/fuses";
 
-module.exports = {
+export default {
   packagerConfig: {
     asar: true,
     prune: true,
@@ -14,7 +14,8 @@ module.exports = {
     },
     icon: "icon",
   },
-  rebuildConfig: {},
+
+  rebuildConfig: { onlyModules: [] },
   makers: [
     {
       name: "@electron-forge/maker-squirrel",

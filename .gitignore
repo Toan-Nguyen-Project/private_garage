@@ -90,3 +90,7 @@ typings/
 
 # Electron-Forge
 out/
+
+# SQLite WAL files
+*.db-wal
+*.db-shm
