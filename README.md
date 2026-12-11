@@ -9,6 +9,7 @@
 - **Lịch sử:** tra cứu các phiếu đã bàn giao.
 - **Báo cáo.**
 - **Danh mục:** đơn vị, xe, nhân sự tổ sửa chữa.
+- **Sao lưu dữ liệu:** sao lưu ra file, khôi phục từ file, tự sao lưu hằng ngày.
 - **Tài khoản:** đăng nhập, đổi mật khẩu.
 
 ## Công nghệ
@@ -59,6 +60,16 @@ Dữ liệu là một file SQLite, **không đi kèm bộ cài và không bao gi
 - Bản đã cài: `app.db` trong thư mục dữ liệu người dùng (`%APPDATA%\garage_cms` trên Windows).
 
 Mỗi lần khởi động, ứng dụng tự tạo file nếu chưa có và tự nâng cấp cấu trúc bằng các file migration trong `drizzle/`. Trước khi nâng cấp một file đã có dữ liệu, ứng dụng sao lưu nó thành `app.db.truoc-nang-cap-<thời gian>.bak` ngay bên cạnh.
+
+### Sao lưu và khôi phục
+
+Màn hình **Sao lưu dữ liệu** cho phép:
+
+- **Sao lưu ra file:** lưu toàn bộ dữ liệu thành một file `.db` ở nơi người dùng chọn (USB, máy khác).
+- **Khôi phục từ file:** thay dữ liệu hiện tại bằng một file sao lưu. Phần mềm kiểm tra file trước khi dùng, giữ lại dữ liệu đang dùng, rồi khởi động lại. File sao lưu từ phiên bản cũ được tự nâng cấp khi khởi động.
+- **Bản sao lưu trên máy:** mỗi ngày một bản tự động khi khởi động (giữ 14 bản gần nhất), cùng các bản giữ lại trước mỗi lần khôi phục. Chúng nằm trong thư mục `backups` cạnh file dữ liệu.
+
+Bản sao lưu trên máy không bảo vệ được khi ổ cứng hỏng; hãy định kỳ sao lưu ra file và cất ở nơi khác.
 
 ### Thay đổi cấu trúc dữ liệu
 

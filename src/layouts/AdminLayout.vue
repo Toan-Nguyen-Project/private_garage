@@ -62,6 +62,13 @@
                     </router-link>
                 </a-menu-item>
 
+                <a-menu-item key="/backup">
+                    <router-link to="/backup" class="menu-link">
+                        <DatabaseOutlined />
+                        <span>Sao lưu dữ liệu</span>
+                    </router-link>
+                </a-menu-item>
+
             </a-menu>
         </a-layout-sider>
 
@@ -135,7 +142,8 @@ import {
     UserOutlined,
     TeamOutlined,
     HistoryOutlined,
-    PrinterOutlined
+    PrinterOutlined,
+    DatabaseOutlined
 } from "@ant-design/icons-vue";
 
 const currentTime = ref("");
@@ -173,6 +181,7 @@ const selectedKeys = computed(() => {
     if (route.path.startsWith("/units")) return ["/units"];
     if (route.path.startsWith("/histories")) return ["/histories"];
     if (route.path.startsWith("/reports")) return ["/reports"];
+    if (route.path.startsWith("/backup")) return ["/backup"];
     return [];
 });
 

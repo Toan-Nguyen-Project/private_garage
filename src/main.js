@@ -3,6 +3,7 @@ import path from "node:path";
 import started from "electron-squirrel-startup";
 import { login, getUserById, ensureDefaultAdmin } from "./services/auth";
 import { registerIpcHandlers } from "./ipc";
+import { runAutoBackup } from "./services/backup";
 
 // Handle creating/removing shortcuts on Windows when installing/uninstalling.
 if (started) {
@@ -39,6 +40,10 @@ const createWindow = () => {
 // Some APIs can only be used after this event occurs.
 app.whenReady().then(async () => {
   await ensureDefaultAdmin();
+
+  runAutoBackup().catch((err) => {
+    console.error("Auto backup failed:", err);
+  });
 
   createWindow();
 

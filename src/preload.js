@@ -76,4 +76,12 @@ contextBridge.exposeInMainWorld("api", {
   dashboard: {
     getStats: () => ipcRenderer.invoke("repair:getStats"),
   },
+  backup: {
+    list: () => ipcRenderer.invoke("backup:list"),
+    export: () => ipcRenderer.invoke("backup:export"),
+    restoreFromFile: () => ipcRenderer.invoke("backup:restoreFromFile"),
+    restoreStored: (name) => ipcRenderer.invoke("backup:restoreStored", name),
+    delete: (name) => ipcRenderer.invoke("backup:delete", name),
+    openFolder: () => ipcRenderer.invoke("backup:openFolder"),
+  },
 });

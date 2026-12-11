@@ -87,6 +87,12 @@ const routes = [
   },
 
   {
+    path: "/backup",
+    component: () => import("../pages/Backup/Backup.vue"),
+    meta: { requiresAuth: true },
+  },
+
+  {
     path: "/change-password",
     component: () => import("../pages/ChangePassword.vue"),
     meta: { requiresAuth: true },

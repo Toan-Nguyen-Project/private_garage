@@ -153,4 +153,4 @@ function initDB() {
 
 const defaultDB = initDB();
 export default defaultDB;
-export { initDB as getDB };
+export { initDB as getDB, resolvePaths };
