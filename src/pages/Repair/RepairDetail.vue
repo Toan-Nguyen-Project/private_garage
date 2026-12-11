@@ -291,6 +291,10 @@ async function fetchDetail() {
     try {
         const res = await window.api.repair.get(route.params.id);
         if (!res.ok) throw new Error(res.error);
+        if (res.data.status === "returned") {
+            router.replace(`/repairs/${res.data.id}/view`);
+            return;
+        }
         repair.value = res.data;
     } catch (err) {
         message.error(err.message);

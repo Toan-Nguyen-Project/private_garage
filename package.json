@@ -14,7 +14,8 @@
     "lint": "echo \"No linting configured\"",
     "drizzle:generate": "drizzle-kit generate",
     "drizzle:studio": "drizzle-kit studio",
-    "seed": "node seedAdmin.js"
+    "seed": "node seedAdmin.js",
+    "seed:demo": "node seedDemo.js --reset"
   },
   "keywords": [],
   "author": {

@@ -44,6 +44,12 @@ Khi phát triển, có thể tạo thêm dữ liệu mẫu (một đơn vị, m�
 npm run seed
 ```
 
+Để xem thử đầy đủ chức năng, có thể thay dữ liệu bằng bộ dữ liệu mẫu (7 đơn vị, 29 xe, 12 thợ, khoảng 70 phiếu sửa chữa trong 4 tháng gần nhất). Dữ liệu cũ được sao lưu vào `data/backups/truoc-du-lieu-mau-*.db` trước khi thay, tài khoản đăng nhập giữ nguyên:
+
+```bash
+npm run seed:demo
+```
+
 
 ## Đóng gói
 

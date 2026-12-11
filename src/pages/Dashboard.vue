@@ -141,11 +141,11 @@ const tiles = [
 ];
 
 const workshopColumns = [
-    { title: "Biển số", dataIndex: "licensePlate", key: "licensePlate", width: 130 },
-    { title: "Loại xe", dataIndex: "vehicleType", key: "vehicleType" },
-    { title: "Thời gian vào", dataIndex: "startTime", key: "startTime", customRender: ({ text }) => formatDate(text) },
-    { title: "Trạng thái", dataIndex: "status", key: "status", width: 150 },
-    { title: "Phụ trách", dataIndex: "leaderName", key: "leaderName" },
+    { title: "Biển số", dataIndex: "licensePlate", key: "licensePlate", width: 120 },
+    { title: "Loại xe", dataIndex: "vehicleType", key: "vehicleType", ellipsis: true },
+    { title: "Thời gian vào", dataIndex: "startTime", key: "startTime", width: 150, customRender: ({ text }) => formatDate(text) },
+    { title: "Trạng thái", dataIndex: "status", key: "status", width: 140 },
+    { title: "Phụ trách", dataIndex: "leaderName", key: "leaderName", width: 150, ellipsis: true },
 ];
 
 const workshopRow = (record) => ({
