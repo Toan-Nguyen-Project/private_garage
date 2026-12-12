@@ -137,7 +137,7 @@ router.beforeEach(async (to) => {
   NProgress.start();
 
   const res = await window.api.getSession();
-  const user = res?.user ?? null;
+  const user = res?.data ?? null;
 
   if (user) {
     localStorage.setItem("user", JSON.stringify(user));
@@ -163,6 +163,15 @@ router.afterEach((to) => {
 
   const pageTitle = to.meta.title || findMenuEntry(to.path)?.item.label;
   document.title = pageTitle ? `${pageTitle} · ${APP_TITLE}` : APP_TITLE;
+});
+
+// Trang gọi API tự hiện thông báo lỗi; ở đây chỉ đưa người dùng về trang đăng nhập.
+window.api.onUnauthenticated(() => {
+  localStorage.removeItem("user");
+
+  if (router.currentRoute.value.path !== "/login") {
+    router.replace("/login");
+  }
 });
 
 export default router;

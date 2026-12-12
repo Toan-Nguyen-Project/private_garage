@@ -36,10 +36,28 @@ export function endSession(event) {
   sessions.delete(event.sender.id);
 }
 
+// Listener trả về dữ liệu hoặc ném Error; mọi kênh đều phản hồi
+// { ok: true, data } hoặc { ok: false, error } nên invoke() không bao giờ reject.
+async function respond(listener, event, args) {
+  try {
+    return { ok: true, data: await listener(event, ...args) };
+  } catch (err) {
+    return { ok: false, error: err?.message || "Đã xảy ra lỗi không xác định" };
+  }
+}
+
+export function required(value, label = "dữ liệu") {
+  if (value === undefined || value === null || value === "") {
+    throw new Error(`Thiếu ${label}`);
+  }
+
+  return value;
+}
+
 export function handlePublic(channel, listener) {
   ipcMain.handle(channel, async (event, ...args) => {
     if (!isTrustedSender(event)) return FORBIDDEN;
-    return listener(event, ...args);
+    return respond(listener, event, args);
   });
 }
 
@@ -47,6 +65,6 @@ export function handle(channel, listener) {
   ipcMain.handle(channel, async (event, ...args) => {
     if (!isTrustedSender(event)) return FORBIDDEN;
     if (!sessions.has(event.sender.id)) return UNAUTHENTICATED;
-    return listener(event, ...args);
+    return respond(listener, event, args);
   });
 }

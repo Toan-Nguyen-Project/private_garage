@@ -11,11 +11,6 @@ import {
 
 import { asc, desc, like, eq, sql, and, between, ne } from "drizzle-orm";
 
-/*
-|--------------------------------------------------------------------------
-| CREATE VEHICLE INTAKE
-|--------------------------------------------------------------------------
-*/
 export async function createVehicleIntake(data) {
   const [result] = await db
     .insert(repairOrders)
@@ -36,11 +31,6 @@ export async function createVehicleIntake(data) {
   return { id: result.id };
 }
 
-/*
-|--------------------------------------------------------------------------
-| LIST REPAIR ORDERS
-|--------------------------------------------------------------------------
-*/
 export async function listRepairOrders({
   page = 1,
   pageSize = 10,
@@ -119,11 +109,6 @@ export async function listRepairOrders({
     total: Number(totalResult[0].count),
   };
 }
-/*
-|--------------------------------------------------------------------------
-| GET REPAIR DETAIL
-|--------------------------------------------------------------------------
-*/
 export async function getRepairDetail(id) {
   const repairId = Number(id);
 
@@ -191,12 +176,6 @@ export async function getRepairDetail(id) {
     materials: materials || [],
   };
 }
-
-/*
-|--------------------------------------------------------------------------
-| TEAM MEMBERS
-|--------------------------------------------------------------------------
-*/
 
 export async function listTeamMembers() {
   return await db
@@ -289,12 +268,6 @@ export async function updateMember(data) {
   }
 }
 
-/*
-|--------------------------------------------------------------------------
-| COMPLETE REPAIR
-|--------------------------------------------------------------------------
-*/
-
 export async function updateHandover(id, data) {
   const [result] = await db
     .update(repairOrders)
@@ -317,12 +290,6 @@ export async function updateHandover(id, data) {
   return result;
 }
 
-/*
-|--------------------------------------------------------------------------
-| UPDATE REPAIR STATUS
-|--------------------------------------------------------------------------
-*/
-
 export async function updateRepairStatus(repairId, status) {
   await db
     .update(repairOrders)
@@ -331,11 +298,6 @@ export async function updateRepairStatus(repairId, status) {
 
   return true;
 }
-
-/* |--------------------------------------------------------------------------
-| REPAIR MATERIALS (Bổ sung thêm)
-|--------------------------------------------------------------------------
-*/
 
 export async function addMaterial(data) {
   const [result] = await db

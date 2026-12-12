@@ -10,25 +10,13 @@ import {
   repairMaterials,
 } from "./schema.js";
 
-/* =========================
-   USERS
-========================= */
-
 export const usersRelations = relations(users, ({ many }) => ({
   repairOrders: many(repairOrders),
 }));
 
-/* =========================
-   UNITS
-========================= */
-
 export const unitsRelations = relations(units, ({ many }) => ({
   vehicles: many(vehicles),
 }));
-
-/* =========================
-   VEHICLES
-========================= */
 
 export const vehiclesRelations = relations(vehicles, ({ one, many }) => ({
   unit: one(units, {
@@ -38,10 +26,6 @@ export const vehiclesRelations = relations(vehicles, ({ one, many }) => ({
 
   repairs: many(repairOrders),
 }));
-
-/* =========================
-   REPAIR ORDERS
-========================= */
 
 export const repairOrdersRelations = relations(
   repairOrders,
@@ -62,20 +46,12 @@ export const repairOrdersRelations = relations(
   }),
 );
 
-/* =========================
-   TEAM MEMBERS
-========================= */
-
 export const repairTeamMembersRelations = relations(
   repairTeamMembers,
   ({ many }) => ({
     assignments: many(repairTeamAssignments),
   }),
 );
-
-/* =========================
-   TEAM ASSIGNMENTS
-========================= */
 
 export const repairTeamAssignmentsRelations = relations(
   repairTeamAssignments,
@@ -91,10 +67,6 @@ export const repairTeamAssignmentsRelations = relations(
     }),
   }),
 );
-
-/* =========================
-   REPAIR MATERIALS
-========================= */
 
 export const repairMaterialsRelations = relations(
   repairMaterials,

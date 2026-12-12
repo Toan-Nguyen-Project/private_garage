@@ -1,5 +1,4 @@
-import { handle } from "./session.js";
-
+import { handle, required } from "./session.js";
 import {
   listTeamMembers,
   createTeamMember,
@@ -9,48 +8,11 @@ import {
 } from "../services/teamMember.js";
 
 export function registerTeamMemberIpc() {
-  handle("teamMember:list", async (_, params) => {
-    try {
-      const data = await listTeamMembers(params);
-      return { ok: true, data };
-    } catch (err) {
-      return { ok: false, error: err.message };
-    }
-  });
-
-  handle("teamMember:create", async (_, payload) => {
-    try {
-      const data = await createTeamMember(payload);
-      return { ok: true, data };
-    } catch (err) {
-      return { ok: false, error: err.message };
-    }
-  });
-
-  handle("teamMember:get", async (_, id) => {
-    try {
-      const data = await getTeamMemberById(id);
-      return { ok: true, data };
-    } catch (err) {
-      return { ok: false, error: err.message };
-    }
-  });
-
-  handle("teamMember:update", async (_, { id, data }) => {
-    try {
-      const result = await updateTeamMember(id, data);
-      return { ok: true, data: result };
-    } catch (err) {
-      return { ok: false, error: err.message };
-    }
-  });
-
-  handle("teamMember:delete", async (_, id) => {
-    try {
-      const result = await deleteTeamMember(id);
-      return { ok: true, data: result };
-    } catch (err) {
-      return { ok: false, error: err.message };
-    }
-  });
+  handle("teamMember:list", (_, params) => listTeamMembers(params));
+  handle("teamMember:create", (_, payload) => createTeamMember(payload));
+  handle("teamMember:get", (_, id) => getTeamMemberById(id));
+  handle("teamMember:update", (_, id, data) =>
+    updateTeamMember(required(id, "mã thợ sửa chữa"), required(data)),
+  );
+  handle("teamMember:delete", (_, id) => deleteTeamMember(id));
 }

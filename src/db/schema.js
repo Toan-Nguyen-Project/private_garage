@@ -1,9 +1,5 @@
 import { sqliteTable, text, integer } from "drizzle-orm/sqlite-core";
 
-/* =========================
-   USERS
-========================= */
-
 export const users = sqliteTable("users", {
   id: integer("id").primaryKey({ autoIncrement: true }),
 
@@ -24,10 +20,6 @@ export const users = sqliteTable("users", {
   ),
 });
 
-/* =========================
-   UNITS
-========================= */
-
 export const units = sqliteTable("units", {
   id: integer("id").primaryKey({ autoIncrement: true }),
 
@@ -41,10 +33,6 @@ export const units = sqliteTable("units", {
     () => new Date(),
   ),
 });
-
-/* =========================
-   VEHICLES
-========================= */
 
 export const vehicles = sqliteTable("vehicles", {
   id: integer("id").primaryKey({ autoIncrement: true }),
@@ -63,10 +51,6 @@ export const vehicles = sqliteTable("vehicles", {
     () => new Date(),
   ),
 });
-
-/* =========================
-   REPAIR ORDERS
-========================= */
 
 export const repairOrders = sqliteTable("repair_orders", {
   id: integer("id").primaryKey({ autoIncrement: true }),
@@ -108,9 +92,6 @@ export const repairOrders = sqliteTable("repair_orders", {
   ),
 });
 
-/* =========================
-   REPAIR TEAM MEMBERS
-========================= */
 export const repairTeamMembers = sqliteTable("repair_team_members", {
   id: integer("id").primaryKey({ autoIncrement: true }),
 
@@ -120,10 +101,6 @@ export const repairTeamMembers = sqliteTable("repair_team_members", {
 
   position: text("position"),
 });
-
-/* =========================
-   TEAM ASSIGNMENTS
-========================= */
 
 export const repairTeamAssignments = sqliteTable("repair_team_assignments", {
   id: integer("id").primaryKey({ autoIncrement: true }),

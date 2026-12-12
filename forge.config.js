@@ -65,12 +65,6 @@ export default {
       name: "@electron-forge/maker-rpm",
       config: {},
     },
-    // {
-    //   name: '@electron-forge/maker-dmg',
-    //   config: {
-    //     format: 'ULFO'
-    //   }
-    // }
   ],
   // Repo phải khớp với REPOSITORY trong src/services/updater.js.
   publishers: [
@@ -87,11 +81,8 @@ export default {
     {
       name: "@electron-forge/plugin-vite",
       config: {
-        // `build` can specify multiple entry builds, which can be Main process, Preload scripts, Worker process, etc.
-        // If you are familiar with Vite configuration, it will look really familiar.
         build: [
           {
-            // `entry` is just an alias for `build.lib.entry` in the corresponding file of `config`.
             entry: "src/main.js",
             config: "vite.main.config.mjs",
             target: "main",
@@ -110,8 +101,6 @@ export default {
         ],
       },
     },
-    // Fuses are used to enable/disable various Electron functionality
-    // at package time, before code signing the application
     new FusesPlugin({
       version: FuseVersion.V1,
       [FuseV1Options.RunAsNode]: false,

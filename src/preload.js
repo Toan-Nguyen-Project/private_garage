@@ -1,82 +1,99 @@
 import { contextBridge, ipcRenderer } from "electron";
-// See the Electron documentation for details on how to use preload scripts:
-// https://www.electronjs.org/docs/latest/tutorial/process-model#preload-scripts
+
+const UNAUTHENTICATED = "UNAUTHENTICATED";
+const unauthenticatedListeners = new Set();
+
+// Mọi lời gọi xuống main process đi qua đây để bắt phiên đăng nhập hết hạn ở một chỗ.
+async function call(channel, ...args) {
+  const res = await ipcRenderer.invoke(channel, ...args);
+
+  if (res?.code === UNAUTHENTICATED) {
+    for (const listener of unauthenticatedListeners) listener();
+  }
+
+  return res;
+}
+
 contextBridge.exposeInMainWorld("api", {
-  login: (data) => ipcRenderer.invoke("auth:login", data),
-  changePassword: (data) => ipcRenderer.invoke("auth:change-password", data),
-  logout: () => ipcRenderer.invoke("auth:logout"),
-  getSession: () => ipcRenderer.invoke("auth:session"),
+  login: (data) => call("auth:login", data),
+  changePassword: (data) => call("auth:change-password", data),
+  logout: () => call("auth:logout"),
+  getSession: () => call("auth:session"),
+  onUnauthenticated: (callback) => {
+    unauthenticatedListeners.add(callback);
+    return () => unauthenticatedListeners.delete(callback);
+  },
 
   teamMember: {
-    list: (params) => ipcRenderer.invoke("teamMember:list", params),
-    create: (data) => ipcRenderer.invoke("teamMember:create", data),
-    get: (id) => ipcRenderer.invoke("teamMember:get", id),
-    update: (id, data) => ipcRenderer.invoke("teamMember:update", { id, data }),
-    delete: (id) => ipcRenderer.invoke("teamMember:delete", id),
+    list: (params) => call("teamMember:list", params),
+    create: (data) => call("teamMember:create", data),
+    get: (id) => call("teamMember:get", id),
+    update: (id, data) => call("teamMember:update", id, data),
+    delete: (id) => call("teamMember:delete", id),
   },
   unit: {
-    list: (params) => ipcRenderer.invoke("unit:list", params),
-    create: (data) => ipcRenderer.invoke("unit:create", data),
-    getById: (id) => ipcRenderer.invoke("unit:getById", id),
-    update: (id, data) => ipcRenderer.invoke("unit:update", id, data),
-    delete: (id) => ipcRenderer.invoke("unit:delete", id),
-    getAll: () => ipcRenderer.invoke("unit:getAll"),
+    list: (params) => call("unit:list", params),
+    create: (data) => call("unit:create", data),
+    getById: (id) => call("unit:getById", id),
+    update: (id, data) => call("unit:update", id, data),
+    delete: (id) => call("unit:delete", id),
+    getAll: () => call("unit:getAll"),
   },
   vehicle: {
-    list: (params) => ipcRenderer.invoke("vehicle:list", params),
-    create: (data) => ipcRenderer.invoke("vehicle:create", data),
-    getById: (id) => ipcRenderer.invoke("vehicle:getById", id),
-    update: (id, data) => ipcRenderer.invoke("vehicle:update", id, data),
-    delete: (id) => ipcRenderer.invoke("vehicle:delete", id),
+    list: (params) => call("vehicle:list", params),
+    create: (data) => call("vehicle:create", data),
+    getById: (id) => call("vehicle:getById", id),
+    update: (id, data) => call("vehicle:update", id, data),
+    delete: (id) => call("vehicle:delete", id),
   },
   repair: {
-    create: (data) => ipcRenderer.invoke("repair:create", data),
+    create: (data) => call("repair:create", data),
 
-    list: (params) => ipcRenderer.invoke("repair:list", params),
+    list: (params) => call("repair:list", params),
 
-    get: (id) => ipcRenderer.invoke("repair:get", id),
+    get: (id) => call("repair:get", id),
 
     updateStatus: (repairId, status) =>
-      ipcRenderer.invoke("repair:updateStatus", repairId, status),
+      call("repair:updateStatus", repairId, status),
 
-    listTeamMembers: () => ipcRenderer.invoke("repair:listTeamMembers"),
+    listTeamMembers: () => call("repair:listTeamMembers"),
 
     assignMember: (payload) =>
-      ipcRenderer.invoke("repair:assignMember", payload),
+      call("repair:assignMember", payload),
 
-    removeMember: (id) => ipcRenderer.invoke("repair:removeMember", id),
+    removeMember: (id) => call("repair:removeMember", id),
 
-    updateMember: (data) => ipcRenderer.invoke("repair:updateMember", data),
+    updateMember: (data) => call("repair:updateMember", data),
 
-    addMaterial: (data) => ipcRenderer.invoke("repair:addMaterial", data),
+    addMaterial: (data) => call("repair:addMaterial", data),
 
     updateMaterial: (id, data) =>
-      ipcRenderer.invoke("repair:updateMaterial", id, data),
+      call("repair:updateMaterial", id, data),
 
-    removeMaterial: (id) => ipcRenderer.invoke("repair:removeMaterial", id),
+    removeMaterial: (id) => call("repair:removeMaterial", id),
 
     updateHandover: (id, payload) =>
-      ipcRenderer.invoke("repair:updateHandover", id, payload),
+      call("repair:updateHandover", id, payload),
   },
   dashboard: {
-    getStats: () => ipcRenderer.invoke("repair:getStats"),
+    getStats: () => call("repair:getStats"),
   },
   report: {
-    get: (params) => ipcRenderer.invoke("report:get", params),
-    export: (params) => ipcRenderer.invoke("report:export", params),
+    get: (params) => call("report:get", params),
+    export: (params) => call("report:export", params),
   },
   backup: {
-    list: () => ipcRenderer.invoke("backup:list"),
-    export: () => ipcRenderer.invoke("backup:export"),
-    restoreFromFile: () => ipcRenderer.invoke("backup:restoreFromFile"),
-    restoreStored: (name) => ipcRenderer.invoke("backup:restoreStored", name),
-    delete: (name) => ipcRenderer.invoke("backup:delete", name),
-    openFolder: () => ipcRenderer.invoke("backup:openFolder"),
+    list: () => call("backup:list"),
+    export: () => call("backup:export"),
+    restoreFromFile: () => call("backup:restoreFromFile"),
+    restoreStored: (name) => call("backup:restoreStored", name),
+    delete: (name) => call("backup:delete", name),
+    openFolder: () => call("backup:openFolder"),
   },
   update: {
-    getState: () => ipcRenderer.invoke("update:getState"),
-    check: () => ipcRenderer.invoke("update:check"),
-    install: () => ipcRenderer.invoke("update:install"),
+    getState: () => call("update:getState"),
+    check: () => call("update:check"),
+    install: () => call("update:install"),
     onState: (callback) => {
       const listener = (_event, state) => callback(state);
       ipcRenderer.on("update:state", listener);

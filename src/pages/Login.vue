@@ -39,7 +39,7 @@ const onFinish = async () => {
             return;
         }
 
-        localStorage.setItem("user", JSON.stringify(res.user));
+        localStorage.setItem("user", JSON.stringify(res.data));
         message.success("Đăng nhập thành công");
         router.push("/dashboard");
     } finally {

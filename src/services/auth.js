@@ -3,7 +3,6 @@ import { users } from "../db/schema.js";
 import { eq, sql } from "drizzle-orm";
 import crypto from "crypto";
 
-// Hash password
 export function hashPassword(password) {
   const salt = crypto.randomBytes(16).toString("hex");
   const hash = crypto
@@ -12,7 +11,6 @@ export function hashPassword(password) {
   return `${salt}:${hash}`;
 }
 
-// Verify password
 export function verifyPassword(password, storedHash) {
   const [salt, hash] = storedHash.split(":");
 

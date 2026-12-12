@@ -6,98 +6,15 @@ import {
   deleteUnit,
   getUnits,
 } from "../services/unit.js";
-
-import { handle } from "./session.js";
-
-/*
-|--------------------------------------------------------------------------
-| REGISTER UNIT IPC
-|--------------------------------------------------------------------------
-*/
+import { handle, required } from "./session.js";
 
 export function registerUnitIpc() {
-  /*
-  |--------------------------------------------------------------------------
-  | CREATE UNIT
-  |--------------------------------------------------------------------------
-  */
-  handle("unit:create", async (_, data) => {
-    try {
-      const result = await createUnit(data);
-
-      return { ok: true, data: result };
-    } catch (err) {
-      return { ok: false, error: err.message };
-    }
-  });
-
-  /*
-  |--------------------------------------------------------------------------
-  | LIST UNITS
-  |--------------------------------------------------------------------------
-  */
-  handle("unit:list", async (_, params) => {
-    try {
-      const result = await listUnits(params);
-
-      return { ok: true, data: result };
-    } catch (err) {
-      return { ok: false, error: err.message };
-    }
-  });
-
-  /*
-  |--------------------------------------------------------------------------
-  | GET UNIT BY ID
-  |--------------------------------------------------------------------------
-  */
-  handle("unit:getById", async (_, id) => {
-    try {
-      const result = await getUnitById(id);
-
-      return { ok: true, data: result };
-    } catch (err) {
-      return { ok: false, error: err.message };
-    }
-  });
-
-  /*
-  |--------------------------------------------------------------------------
-  | UPDATE UNIT
-  |--------------------------------------------------------------------------
-  */
-  handle("unit:update", async (_, id, data) => {
-    try {
-      const result = await updateUnit(id, data);
-
-      return { ok: true, data: result };
-    } catch (err) {
-      return { ok: false, error: err.message };
-    }
-  });
-
-  /*
-  |--------------------------------------------------------------------------
-  | DELETE UNIT
-  |--------------------------------------------------------------------------
-  */
-  handle("unit:delete", async (_, id) => {
-    try {
-      const result = await deleteUnit(id);
-
-      return { ok: true, data: result };
-    } catch (err) {
-      return { ok: false, error: err.message };
-    }
-  });
-
-  handle("unit:getAll", async () => {
-    try {
-      const data = await getUnits();
-
-      return { ok: true, data };
-    } catch (err) {
-      return { ok: false, error: err.message };
-    }
-  });
+  handle("unit:create", (_, data) => createUnit(data));
+  handle("unit:list", (_, params) => listUnits(params));
+  handle("unit:getById", (_, id) => getUnitById(id));
+  handle("unit:update", (_, id, data) =>
+    updateUnit(required(id, "mã đơn vị"), required(data)),
+  );
+  handle("unit:delete", (_, id) => deleteUnit(id));
+  handle("unit:getAll", () => getUnits());
 }

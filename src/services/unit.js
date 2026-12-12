@@ -2,11 +2,6 @@ import db from "../db/db.js";
 import { units } from "../db/schema.js";
 import { asc, desc, like, sql, eq } from "drizzle-orm";
 import { vehicles } from "../db/schema.js";
-/*
-|--------------------------------------------------------------------------
-| CREATE UNIT
-|--------------------------------------------------------------------------
-*/
 export async function createUnit(data) {
   const [result] = await db
     .insert(units)
@@ -18,11 +13,6 @@ export async function createUnit(data) {
   return result;
 }
 
-/*
-|--------------------------------------------------------------------------
-| LIST UNITS
-|--------------------------------------------------------------------------
-*/
 export async function listUnits({
   page = 1,
   pageSize = 10,
@@ -65,22 +55,12 @@ export async function listUnits({
   };
 }
 
-/*
-|--------------------------------------------------------------------------
-| GET UNIT BY ID
-|--------------------------------------------------------------------------
-*/
 export async function getUnitById(id) {
   const [result] = await db.select().from(units).where(eq(units.id, id));
 
   return result;
 }
 
-/*
-|--------------------------------------------------------------------------
-| UPDATE UNIT
-|--------------------------------------------------------------------------
-*/
 export async function updateUnit(id, data) {
   const [result] = await db
     .update(units)
@@ -94,12 +74,6 @@ export async function updateUnit(id, data) {
   return result;
 }
 
-/*
-|--------------------------------------------------------------------------
-| DELETE UNIT
-|--------------------------------------------------------------------------
-*/
-
 export async function deleteUnit(id) {
   const used = await db.select().from(vehicles).where(eq(vehicles.unitId, id));
 
@@ -110,11 +84,6 @@ export async function deleteUnit(id) {
   return await db.delete(units).where(eq(units.id, id));
 }
 
-/*
-|--------------------------------------------------------------------------
-| GET ALL UNITS (for dropdown)
-|--------------------------------------------------------------------------
-*/
 export async function getUnits() {
   return await db
     .select({

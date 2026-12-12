@@ -9,35 +9,25 @@ import {
 
 export function registerAuthIPC() {
   handlePublic("auth:login", async (event, data) => {
-    try {
-      const user = await login(data?.username, data?.password);
-      startSession(event, user);
-      return { ok: true, user };
-    } catch (err) {
-      return { ok: false, error: err.message };
-    }
+    const user = await login(data?.username, data?.password);
+    startSession(event, user);
+    return user;
   });
 
-  handlePublic("auth:logout", async (event) => {
+  handlePublic("auth:logout", (event) => {
     endSession(event);
-    return { ok: true };
+    return true;
   });
 
-  handlePublic("auth:session", async (event) => {
-    return { ok: true, user: getSessionUser(event) };
-  });
+  handlePublic("auth:session", (event) => getSessionUser(event));
 
   handle("auth:change-password", async (event, payload) => {
-    try {
-      const { currentPassword, newPassword } = payload || {};
-      const { id } = getSessionUser(event);
+    const { currentPassword, newPassword } = payload || {};
+    const { id } = getSessionUser(event);
 
-      await changePassword(id, currentPassword, newPassword);
-      endSession(event);
+    await changePassword(id, currentPassword, newPassword);
+    endSession(event);
 
-      return { ok: true };
-    } catch (err) {
-      return { ok: false, error: err.message };
-    }
+    return true;
   });
 }

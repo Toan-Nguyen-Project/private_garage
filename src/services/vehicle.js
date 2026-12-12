@@ -2,11 +2,6 @@ import db from "../db/db.js";
 import { vehicles, units, repairOrders } from "../db/schema.js";
 import { asc, desc, like, sql, eq } from "drizzle-orm";
 
-/*
-|--------------------------------------------------------------------------
-| CREATE VEHICLE
-|--------------------------------------------------------------------------
-*/
 export async function createVehicle(data) {
   const [result] = await db
     .insert(vehicles)
@@ -20,11 +15,6 @@ export async function createVehicle(data) {
   return result;
 }
 
-/*
-|--------------------------------------------------------------------------
-| LIST VEHICLES
-|--------------------------------------------------------------------------
-*/
 export async function listVehicles({
   page = 1,
   pageSize = 10,
@@ -75,11 +65,6 @@ export async function listVehicles({
   };
 }
 
-/*
-|--------------------------------------------------------------------------
-| GET VEHICLE BY ID
-|--------------------------------------------------------------------------
-*/
 export async function getVehicleById(id) {
   const [result] = await db
     .select({
@@ -97,11 +82,6 @@ export async function getVehicleById(id) {
   return result;
 }
 
-/*
-|--------------------------------------------------------------------------
-| UPDATE VEHICLE
-|--------------------------------------------------------------------------
-*/
 export async function updateVehicle(id, data) {
   const payload = {
     vehicleType: data.vehicleType,
@@ -122,11 +102,6 @@ export async function updateVehicle(id, data) {
   return result;
 }
 
-/*
-|--------------------------------------------------------------------------
-| DELETE VEHICLE
-|--------------------------------------------------------------------------
-*/
 export async function deleteVehicle(id) {
   const existingOrders = await db
     .select({ count: sql`count(*)` })
