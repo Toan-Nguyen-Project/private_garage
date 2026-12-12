@@ -5,6 +5,7 @@ import { ensureDefaultAdmin } from "./services/auth";
 import { registerIpcHandlers } from "./ipc";
 import { runAutoBackup } from "./services/backup";
 import { initAutoUpdater } from "./services/updater";
+import { initNotifier, notify } from "./services/notifier";
 
 // Handle creating/removing shortcuts on Windows when installing/uninstalling.
 const gotSingleInstanceLock = !started && app.requestSingleInstanceLock();
@@ -57,11 +58,14 @@ const createWindow = () => {
   }
 };
 
-app.on("second-instance", () => {
+const showMainWindow = () => {
   if (!mainWindow) return;
   if (mainWindow.isMinimized()) mainWindow.restore();
+  mainWindow.show();
   mainWindow.focus();
-});
+};
+
+app.on("second-instance", showMainWindow);
 
 app.whenReady().then(async () => {
   if (!gotSingleInstanceLock) return;
@@ -74,10 +78,16 @@ app.whenReady().then(async () => {
     );
   }
 
+  initNotifier(showMainWindow);
+
   await ensureDefaultAdmin();
 
   runAutoBackup().catch((err) => {
     console.error("Auto backup failed:", err);
+    notify(
+      "Sao lưu tự động thất bại",
+      "Dữ liệu hôm nay chưa được sao lưu. Hãy mở mục Sao lưu để sao lưu thủ công.",
+    );
   });
 
   createWindow();

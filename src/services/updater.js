@@ -1,4 +1,5 @@
 import { app, autoUpdater, BrowserWindow } from "electron";
+import { notify } from "./notifier";
 
 // Phải khớp với `publishers` trong forge.config.js.
 const REPOSITORY = "Toan-Nguyen-Project/private_garage";
@@ -82,6 +83,14 @@ export function initAutoUpdater() {
       status: "downloaded",
       newVersion: (releaseName || "").replace(/^v/i, "") || null,
     });
+
+    // Đang dùng ứng dụng thì nút "Có bản mới" trên thanh tiêu đề đã đủ.
+    if (!BrowserWindow.getFocusedWindow()) {
+      notify(
+        `Đã tải xong bản cập nhật ${state.newVersion ?? ""}`.trim(),
+        "Bấm để mở ứng dụng rồi khởi động lại để cập nhật.",
+      );
+    }
   });
 
   autoUpdater.on("error", (err) => {
