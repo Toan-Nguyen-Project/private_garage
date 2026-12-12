@@ -19,6 +19,7 @@
                     <span class="header-meta">{{ repair.vehicleType || "—" }} · {{ repair.unitName || "—" }}</span>
                 </template>
                 <template #extra>
+                    <PrintButtons :repair-id="repair.id" />
                     <span class="text-secondary">Trạng thái</span>
                     <a-select :value="repair.status" style="width: 180px" :loading="statusSaving"
                         :disabled="statusSaving" @change="updateStatus">
@@ -235,6 +236,7 @@ import {
 } from "@ant-design/icons-vue";
 import AdminLayout from "../../layouts/AdminLayout.vue";
 import PageHeader from "../../components/PageHeader.vue";
+import PrintButtons from "../../components/PrintButtons.vue";
 import StatusTag from "../../components/StatusTag.vue";
 import ReasonTag from "../../components/ReasonTag.vue";
 import { formatDate } from "../../helpers/format";

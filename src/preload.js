@@ -74,6 +74,10 @@ contextBridge.exposeInMainWorld("api", {
 
     updateHandover: (id, payload) =>
       call("repair:updateHandover", id, payload),
+
+    print: (id) => call("repair:print", id),
+
+    exportPdf: (id) => call("repair:exportPdf", id),
   },
   dashboard: {
     getStats: () => call("repair:getStats"),

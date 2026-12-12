@@ -1,4 +1,8 @@
+import fs from "node:fs/promises";
+import { BrowserWindow, dialog } from "electron";
 import { handle, required } from "./session.js";
+import { getRepairPrintout } from "../services/repairPrintout.js";
+import { printHtml, renderPdf } from "../services/printer.js";
 import {
   createVehicleIntake,
   listRepairOrders,
@@ -39,4 +43,25 @@ export function registerRepairIpc() {
     updateMaterial(required(id, "mã vật tư"), data),
   );
   handle("repair:removeMaterial", (_, id) => removeMaterial(required(id, "mã vật tư")));
+
+  handle("repair:print", async (_, id) => {
+    const { html } = await getRepairPrintout(required(id, ORDER_ID));
+    return printHtml(html);
+  });
+
+  handle("repair:exportPdf", async (event, id) => {
+    const { html, fileName } = await getRepairPrintout(required(id, ORDER_ID));
+
+    const win = BrowserWindow.fromWebContents(event.sender);
+    const { canceled, filePath } = await dialog.showSaveDialog(win, {
+      title: "Lưu phiếu thành file PDF",
+      defaultPath: fileName,
+      filters: [{ name: "PDF", extensions: ["pdf"] }],
+    });
+
+    if (canceled || !filePath) return { canceled: true };
+
+    await fs.writeFile(filePath, await renderPdf(html));
+    return { path: filePath };
+  });
 }

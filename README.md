@@ -6,6 +6,7 @@
 
 - **Tổng quan (Dashboard):** thống kê các xe đang trong xưởng.
 - **Sửa chữa:** tiếp nhận xe, cập nhật trạng thái (Mới tiếp nhận → Chờ vật tư → Đang sửa chữa / Đang bảo dưỡng → Hoàn thành → Bàn giao), phân công thành viên và tổ trưởng, ghi vật tư sử dụng, bàn giao xe.
+- **In phiếu:** in hoặc lưu PDF phiếu sửa chữa và biên bản bàn giao xe (khổ A4, có chỗ ký) từ trang phiếu.
 - **Lịch sử:** tra cứu các phiếu đã bàn giao.
 - **Báo cáo:** thống kê xe vào xưởng, bàn giao, còn trong xưởng và vật tư sử dụng theo khoảng thời gian và đơn vị; xuất ra file Excel.
 - **Danh mục:** đơn vị, xe, nhân sự tổ sửa chữa.

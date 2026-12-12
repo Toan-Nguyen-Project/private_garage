@@ -18,6 +18,9 @@
                     <span class="plate">{{ repair.licensePlate }}</span>
                     <span class="header-meta">{{ repair.vehicleType || "—" }} · {{ repair.unitName || "—" }}</span>
                 </template>
+                <template #extra>
+                    <PrintButtons :repair-id="repair.id" />
+                </template>
             </PageHeader>
 
             <div class="section-stack">
@@ -87,6 +90,7 @@ import { Empty } from "ant-design-vue";
 import { StarFilled } from "@ant-design/icons-vue";
 import AdminLayout from "../../layouts/AdminLayout.vue";
 import PageHeader from "../../components/PageHeader.vue";
+import PrintButtons from "../../components/PrintButtons.vue";
 import StatusTag from "../../components/StatusTag.vue";
 import ReasonTag from "../../components/ReasonTag.vue";
 import { formatDate } from "../../helpers/format";
