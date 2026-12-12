@@ -72,6 +72,17 @@ export default {
     //   }
     // }
   ],
+  // Repo phải khớp với REPOSITORY trong src/services/updater.js.
+  publishers: [
+    {
+      name: "@electron-forge/publisher-github",
+      config: {
+        repository: { owner: "Toan-Nguyen-Project", name: "private_garage" },
+        draft: true,
+        prerelease: false,
+      },
+    },
+  ],
   plugins: [
     {
       name: "@electron-forge/plugin-vite",

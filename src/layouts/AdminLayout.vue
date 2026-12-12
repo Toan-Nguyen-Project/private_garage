@@ -37,6 +37,13 @@
                 </div>
 
                 <div class="app-header__right">
+                    <a-button v-if="update.status === 'downloaded'" type="primary" @click="confirmInstall">
+                        <template #icon>
+                            <SyncOutlined />
+                        </template>
+                        Có bản mới{{ update.newVersion ? ` ${update.newVersion}` : "" }}
+                    </a-button>
+
                     <div class="clock">
                         <span class="clock__time">{{ clock.time }}</span>
                         <span class="clock__date">{{ clock.date }}</span>
@@ -61,6 +68,18 @@
                                         <KeyOutlined />
                                     </template>
                                     Đổi mật khẩu
+                                </a-menu-item>
+                                <a-menu-item key="update" :disabled="updateBusy" @click="checkUpdate">
+                                    <template #icon>
+                                        <SyncOutlined :spin="updateBusy" />
+                                    </template>
+                                    {{ updateLabel }}
+                                </a-menu-item>
+                                <a-menu-item v-if="update.currentVersion" key="version" disabled>
+                                    <template #icon>
+                                        <InfoCircleOutlined />
+                                    </template>
+                                    Phiên bản {{ update.currentVersion }}
                                 </a-menu-item>
                                 <a-menu-divider />
                                 <a-menu-item key="logout" danger @click="handleLogout">
@@ -93,6 +112,8 @@ import {
     DownOutlined,
     KeyOutlined,
     LogoutOutlined,
+    SyncOutlined,
+    InfoCircleOutlined,
 } from "@ant-design/icons-vue";
 import BrandMark from "../components/BrandMark.vue";
 import { siderTheme } from "../theme";
@@ -181,13 +202,86 @@ const updateClock = () => {
     };
 };
 
-onMounted(() => {
+const update = ref({ status: "idle", currentVersion: "", newVersion: null, error: null });
+let stopUpdateListener = null;
+// Chỉ báo kết quả khi người dùng tự bấm kiểm tra; kiểm tra ngầm thì im lặng.
+let manualCheck = false;
+
+const updateBusy = computed(() => ["checking", "downloading"].includes(update.value.status));
+
+const updateLabel = computed(() => {
+    if (update.value.status === "checking") return "Đang kiểm tra...";
+    if (update.value.status === "downloading") return "Đang tải bản mới...";
+    if (update.value.status === "downloaded") return "Cài đặt bản mới";
+    return "Kiểm tra cập nhật";
+});
+
+function onUpdateState(state) {
+    const previous = update.value.status;
+    update.value = state;
+
+    if (state.status === previous) return;
+
+    if (state.status === "downloaded") {
+        manualCheck = false;
+        message.info("Đã tải xong bản cập nhật. Bấm \"Có bản mới\" để cài đặt.");
+        return;
+    }
+
+    if (!manualCheck) return;
+
+    if (state.status === "up-to-date") {
+        manualCheck = false;
+        message.success("Bạn đang dùng phiên bản mới nhất");
+    } else if (state.status === "error") {
+        manualCheck = false;
+        message.error(state.error);
+    }
+}
+
+async function checkUpdate() {
+    if (update.value.status === "downloaded") {
+        confirmInstall();
+        return;
+    }
+
+    manualCheck = true;
+    const res = await window.api.update.check();
+
+    if (!res.ok) {
+        manualCheck = false;
+        message.error(res.error);
+    }
+}
+
+function confirmInstall() {
+    const version = update.value.newVersion ? ` ${update.value.newVersion}` : "";
+
+    Modal.confirm({
+        title: `Cập nhật lên phiên bản mới${version}?`,
+        content: "Phần mềm sẽ đóng và tự mở lại sau ít giây. Hãy lưu việc đang làm dở trước khi tiếp tục.",
+        okText: "Khởi động lại",
+        cancelText: "Để sau",
+        async onOk() {
+            const res = await window.api.update.install();
+            if (!res.ok) message.error(res.error);
+        },
+    });
+}
+
+onMounted(async () => {
     updateClock();
     timer = setInterval(updateClock, 15000);
+
+    stopUpdateListener = window.api.update.onState(onUpdateState);
+
+    const res = await window.api.update.getState();
+    if (res.ok) update.value = res.data;
 });
 
 onUnmounted(() => {
     clearInterval(timer);
+    stopUpdateListener?.();
 });
 
 function handleLogout() {

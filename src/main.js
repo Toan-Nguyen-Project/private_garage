@@ -4,6 +4,7 @@ import started from "electron-squirrel-startup";
 import { ensureDefaultAdmin } from "./services/auth";
 import { registerIpcHandlers } from "./ipc";
 import { runAutoBackup } from "./services/backup";
+import { initAutoUpdater } from "./services/updater";
 
 // Handle creating/removing shortcuts on Windows when installing/uninstalling.
 const gotSingleInstanceLock = !started && app.requestSingleInstanceLock();
@@ -86,6 +87,8 @@ app.whenReady().then(async () => {
   });
 
   createWindow();
+
+  initAutoUpdater();
 
   // On OS X it's common to re-create a window in the app when the
   // dock icon is clicked and there are no other windows open.

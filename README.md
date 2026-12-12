@@ -58,6 +58,19 @@ npm run make      # tạo bộ cài (Squirrel trên Windows), kết quả trong 
 npm run package   # chỉ đóng gói, không tạo bộ cài
 ```
 
+## Phát hành và tự cập nhật
+
+Bản cài trên Windows tự kiểm tra bản mới trên GitHub Releases của repo này (10 giây sau khi mở, sau đó 4 giờ một lần), tự tải về và hiện nút **Có bản mới** trên thanh tiêu đề. Người dùng bấm nút để khởi động lại và cập nhật; nếu không bấm, bản mới được áp dụng ở lần mở sau. Có thể tự kiểm tra bằng mục **Kiểm tra cập nhật** trong menu tài khoản. Dữ liệu không bị ảnh hưởng khi cập nhật.
+
+Phát hành một bản mới:
+
+1. Tăng số phiên bản: `npm version patch` (hoặc `minor` / `major`), rồi `git push --follow-tags`.
+2. Tạo token GitHub có quyền ghi vào repo và đặt vào biến môi trường `GITHUB_TOKEN` (PowerShell: `$env:GITHUB_TOKEN = "..."`).
+3. Chạy `npm run publish`. Lệnh này tạo bộ cài và đẩy lên GitHub thành một bản phát hành **nháp**.
+4. Mở trang Releases trên GitHub, kiểm tra rồi bấm **Publish release**. Chỉ bản đã publish (không phải nháp, không phải pre-release) mới được gửi tới người dùng.
+
+Lưu ý: repo phải để public, và không đổi `name` / `productName` trong `package.json` sau khi đã phát hành, nếu không các máy đã cài sẽ không nhận được bản cập nhật.
+
 ## Cơ sở dữ liệu
 
 Dữ liệu là một file SQLite, **không đi kèm bộ cài và không bao giờ bị bộ cài ghi đè**:

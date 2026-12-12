@@ -73,4 +73,14 @@ contextBridge.exposeInMainWorld("api", {
     delete: (name) => ipcRenderer.invoke("backup:delete", name),
     openFolder: () => ipcRenderer.invoke("backup:openFolder"),
   },
+  update: {
+    getState: () => ipcRenderer.invoke("update:getState"),
+    check: () => ipcRenderer.invoke("update:check"),
+    install: () => ipcRenderer.invoke("update:install"),
+    onState: (callback) => {
+      const listener = (_event, state) => callback(state);
+      ipcRenderer.on("update:state", listener);
+      return () => ipcRenderer.removeListener("update:state", listener);
+    },
+  },
 });
