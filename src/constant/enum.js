@@ -21,9 +21,9 @@ export const REPAIR_STATUS_COLORS = {
   returned: "default",
 };
 
-export const ACTIVE_REPAIR_STATUSES = Object.keys(REPAIR_STATUS_LABELS).filter(
-  (status) => status !== "returned",
-);
+export const ACTIVE_REPAIR_STATUSES = /** @type {(keyof typeof REPAIR_STATUS_LABELS)[]} */ (
+  Object.keys(REPAIR_STATUS_LABELS)
+).filter((status) => status !== "returned");
 
 export const reasonMap = {
   repair: {

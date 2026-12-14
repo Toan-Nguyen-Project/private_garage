@@ -1,10 +1,12 @@
+import type { ThemeConfig } from "ant-design-vue/es/config-provider/context";
+
 export const BRAND = {
   primary: "#556b2f",
   sider: "#1c2114",
   siderHover: "rgba(255, 255, 255, 0.07)",
 };
 
-export const appTheme = {
+export const appTheme: ThemeConfig = {
   token: {
     colorPrimary: BRAND.primary,
     colorLink: BRAND.primary,
@@ -28,7 +30,7 @@ export const appTheme = {
   },
 };
 
-export const siderTheme = {
+export const siderTheme: ThemeConfig = {
   ...appTheme,
   components: {
     ...appTheme.components,

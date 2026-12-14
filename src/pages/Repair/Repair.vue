@@ -81,7 +81,7 @@
     </AdminLayout>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, onMounted } from "vue";
 import { message } from "ant-design-vue";
 import { useRouter } from "vue-router";
@@ -90,24 +90,27 @@ import AdminLayout from "../../layouts/AdminLayout.vue";
 import PageHeader from "../../components/PageHeader.vue";
 import StatusTag from "../../components/StatusTag.vue";
 import ReasonTag from "../../components/ReasonTag.vue";
-import { ACTIVE_REPAIR_STATUSES, REPAIR_STATUS_LABELS } from "../../constant/enum";
-import { formatDate } from "../../helpers/format";
-import { paginationConfig } from "../../helpers/table";
+import { ACTIVE_REPAIR_STATUSES, REPAIR_STATUS_LABELS } from "../../constant/enum.js";
+import { formatDate } from "../../helpers/format.js";
+import { applyTableChange, paginationConfig, toSortOrder, type SortState } from "../../helpers/table.ts";
+import { errorMessage } from "../../helpers/error.ts";
+import type { ChannelResult, RepairStatus } from "../../shared/ipcContract.ts";
+import type { TableColumnsType, TableProps } from "ant-design-vue";
 
 const router = useRouter();
 
 const loading = ref(false);
-const tableData = ref([]);
+const tableData = ref<ChannelResult<"repair:list">["data"]>([]);
 const total = ref(0);
 const keyword = ref("");
-const filterStatus = ref(null);
-const filterUnit = ref(null);
-const units = ref([]);
+const filterStatus = ref<RepairStatus>();
+const filterUnit = ref<number>();
+const units = ref<ChannelResult<"unit:getAll">>([]);
 
 const pagination = ref({ current: 1, pageSize: 10 });
-const sorter = ref({ field: "startTime", order: "desc" });
+const sorter = ref<SortState>({ field: "startTime", order: "descend" });
 
-const columns = [
+const columns: TableColumnsType = [
     { title: "Biển số", dataIndex: "licensePlate", key: "licensePlate", width: 120 },
     { title: "Loại xe", dataIndex: "vehicleType", key: "vehicleType", ellipsis: true },
     { title: "Đơn vị", dataIndex: "unitName", key: "unitName", width: 150, ellipsis: true },
@@ -127,7 +130,7 @@ const fetchData = async (resetPage = false) => {
             page: pagination.value.current,
             pageSize: pagination.value.pageSize,
             sortField: sorter.value.field,
-            sortOrder: sorter.value.order === "ascend" ? "asc" : "desc",
+            sortOrder: toSortOrder(sorter.value.order),
             keyword: keyword.value,
             status: filterStatus.value || "dashboard",
             unitId: filterUnit.value,
@@ -138,20 +141,14 @@ const fetchData = async (resetPage = false) => {
         tableData.value = res.data.data;
         total.value = res.data.total;
     } catch (err) {
-        message.error(err.message || "Không tải được dữ liệu");
+        message.error(errorMessage(err, "Không tải được dữ liệu"));
     } finally {
         loading.value = false;
     }
 };
 
-const handleChange = (pag, filters, sort) => {
-    pagination.value.current = pag.current;
-    pagination.value.pageSize = pag.pageSize;
-
-    if (sort.field) {
-        sorter.value.field = sort.field;
-        sorter.value.order = sort.order;
-    }
+const handleChange: TableProps["onChange"] = (pag, _filters, sort) => {
+    applyTableChange(pagination.value, sorter.value, pag, sort);
 
     fetchData();
 };

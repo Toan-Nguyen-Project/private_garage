@@ -1,16 +1,23 @@
-import { createRouter, createWebHashHistory } from "vue-router";
+import { createRouter, createWebHashHistory, type RouteRecordRaw } from "vue-router";
 import NProgress from "nprogress";
 import "nprogress/nprogress.css";
 
 import Login from "../pages/Login.vue";
 import Dashboard from "../pages/Dashboard.vue";
-import { findMenuEntry } from "../layouts/menu";
+import { findMenuEntry } from "../layouts/menu.ts";
+
+declare module "vue-router" {
+  interface RouteMeta {
+    requiresAuth?: boolean;
+    title?: string;
+  }
+}
 
 const APP_TITLE = "Quản lý xe ra vào xưởng";
 
 NProgress.configure({ showSpinner: false });
 
-const routes = [
+const routes: RouteRecordRaw[] = [
   { path: "/", redirect: "/login" },
 
   { path: "/login", component: Login, meta: { title: "Đăng nhập" } },
@@ -137,7 +144,7 @@ router.beforeEach(async (to) => {
   NProgress.start();
 
   const res = await window.api.getSession();
-  const user = res?.data ?? null;
+  const user = res.ok ? res.data : null;
 
   if (user) {
     localStorage.setItem("user", JSON.stringify(user));

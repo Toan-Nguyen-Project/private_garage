@@ -83,25 +83,34 @@
     </AdminLayout>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { computed, ref, onMounted, reactive } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { Modal, message } from "ant-design-vue";
+import { Modal, message, type FormInstance } from "ant-design-vue";
 import { ExportOutlined } from "@ant-design/icons-vue";
-import dayjs from "dayjs";
+import dayjs, { type Dayjs } from "dayjs";
 import AdminLayout from "../../layouts/AdminLayout.vue";
 import PageHeader from "../../components/PageHeader.vue";
 import StatusTag from "../../components/StatusTag.vue";
 import ReasonTag from "../../components/ReasonTag.vue";
-import { formatDate } from "../../helpers/format";
+import { formatDate } from "../../helpers/format.js";
+import { errorMessage } from "../../helpers/error.ts";
+import type { ChannelResult } from "../../shared/ipcContract.ts";
 
 const route = useRoute();
 const router = useRouter();
-const formRef = ref();
+const repairId = Number(route.params.id);
+const formRef = ref<FormInstance>();
 const loading = ref(false);
-const repair = ref(null);
+const repair = ref<ChannelResult<"repair:get"> | null>(null);
 
-const form = reactive({
+const form = reactive<{
+    exitTime?: Dayjs;
+    handoverPerson: string;
+    receiverPerson: string;
+    finalCondition: string;
+    notes: string;
+}>({
     exitTime: dayjs(),
     handoverPerson: "",
     receiverPerson: "",
@@ -126,7 +135,7 @@ const stayDuration = computed(() => {
 });
 
 async function loadRepairInfo() {
-    const res = await window.api.repair.get(route.params.id);
+    const res = await window.api.repair.get(repairId);
 
     if (!res.ok) {
         message.error(res.error);
@@ -139,13 +148,13 @@ async function loadRepairInfo() {
 
 async function confirmSave() {
     try {
-        await formRef.value.validate();
+        await formRef.value?.validate();
     } catch {
         return;
     }
 
     Modal.confirm({
-        title: `Xác nhận bàn giao xe ${repair.value.licensePlate}?`,
+        title: `Xác nhận bàn giao xe ${repair.value?.licensePlate}?`,
         content: "Sau khi bàn giao, phiếu sẽ chuyển sang lịch sử và xe không còn trong xưởng.",
         okText: "Bàn giao",
         cancelText: "Hủy",
@@ -157,9 +166,9 @@ async function save() {
     loading.value = true;
 
     try {
-        const res = await window.api.repair.updateHandover(route.params.id, {
+        const res = await window.api.repair.updateHandover(repairId, {
             ...form,
-            exitTime: form.exitTime.valueOf(),
+            exitTime: form.exitTime?.valueOf(),
         });
 
         if (!res.ok) throw new Error(res.error);
@@ -167,7 +176,7 @@ async function save() {
         message.success("Đã bàn giao xe");
         router.push("/histories");
     } catch (err) {
-        message.error(err.message || "Không thể lưu thông tin bàn giao");
+        message.error(errorMessage(err, "Không thể lưu thông tin bàn giao"));
     } finally {
         loading.value = false;
     }

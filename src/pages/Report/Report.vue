@@ -116,59 +116,64 @@
     </AdminLayout>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { computed, ref, onMounted } from "vue";
-import dayjs from "dayjs";
-import { message } from "ant-design-vue";
+import dayjs, { type Dayjs } from "dayjs";
+import { message, type TableColumnsType } from "ant-design-vue";
 import { FileSearchOutlined, FileExcelOutlined } from "@ant-design/icons-vue";
 import AdminLayout from "../../layouts/AdminLayout.vue";
 import PageHeader from "../../components/PageHeader.vue";
 import StatusTag from "../../components/StatusTag.vue";
 import ReasonTag from "../../components/ReasonTag.vue";
-import { formatDate } from "../../helpers/format";
+import { formatDate } from "../../helpers/format.js";
+import { errorMessage } from "../../helpers/error.ts";
+import type { ChannelResult, ReportParams } from "../../shared/ipcContract.ts";
 
-const range = ref([dayjs().startOf("month"), dayjs()]);
-const unitId = ref(null);
-const units = ref([]);
+type Report = ChannelResult<"report:get">;
+
+const range = ref<[Dayjs, Dayjs]>([dayjs().startOf("month"), dayjs()]);
+const unitId = ref<number>();
+const units = ref<ChannelResult<"unit:getAll">>([]);
 const loading = ref(false);
 const exporting = ref(false);
-const report = ref(null);
-const reportParams = ref(null);
+const report = ref<Report | null>(null);
+const reportParams = ref<ReportParams | null>(null);
 
-const presets = [
+const presets: { label: string; value: [Dayjs, Dayjs] }[] = [
     { label: "Tháng này", value: [dayjs().startOf("month"), dayjs()] },
     { label: "Tháng trước", value: [dayjs().subtract(1, "month").startOf("month"), dayjs().subtract(1, "month").endOf("month")] },
     { label: "Quý này", value: [dayjs().month(Math.floor(dayjs().month() / 3) * 3).startOf("month"), dayjs()] },
     { label: "Năm nay", value: [dayjs().startOf("year"), dayjs()] },
 ];
 
-const summaryTiles = [
+const summaryTiles: { key: keyof Report["summary"]; label: string; hint: string; color: string }[] = [
     { key: "received", label: "Xe vào xưởng trong kỳ", hint: "Có mặt trong xưởng ít nhất một lúc trong kỳ", color: "#556b2f" },
     { key: "returned", label: "Xe bàn giao trong kỳ", hint: "Đã xuất xưởng trong khoảng thời gian này", color: "#2f8a3e" },
     { key: "remaining", label: "Xe còn trong xưởng cuối kỳ", hint: "Chưa bàn giao tại ngày cuối của kỳ", color: "#c96a00" },
 ];
 
 const periodLabel = computed(() => {
-    if (!reportParams.value) return "";
-    const from = dayjs(reportParams.value.startDate).format("DD/MM/YYYY");
-    const to = dayjs(reportParams.value.endDate).format("DD/MM/YYYY");
-    const unit = units.value.find((u) => u.id === reportParams.value.unitId)?.name;
+    const params = reportParams.value;
+    if (!params) return "";
+    const from = dayjs(params.startDate).format("DD/MM/YYYY");
+    const to = dayjs(params.endDate).format("DD/MM/YYYY");
+    const unit = units.value.find((u) => u.id === params.unitId)?.name;
     return `${from} – ${to}${unit ? ` · ${unit}` : ""}`;
 });
 
-const reasonColumns = [
+const reasonColumns: TableColumnsType<Report["byReason"][number]> = [
     { title: "Lý do", dataIndex: "label", key: "label" },
     { title: "Số xe", dataIndex: "count", width: 90, align: "right" },
 ];
 
-const unitColumns = [
+const unitColumns: TableColumnsType<Report["byUnit"][number]> = [
     { title: "Đơn vị", dataIndex: "unitName" },
     { title: "Vào xưởng", dataIndex: "received", width: 110, align: "right" },
     { title: "Bàn giao", dataIndex: "returned", width: 110, align: "right" },
     { title: "Còn trong xưởng", dataIndex: "remaining", width: 140, align: "right" },
 ];
 
-const orderColumns = [
+const orderColumns: TableColumnsType<Report["orders"][number]> = [
     { title: "Biển số", dataIndex: "licensePlate", key: "licensePlate", width: 130, fixed: "left" },
     { title: "Loại xe", dataIndex: "vehicleType", width: 120 },
     { title: "Đơn vị", dataIndex: "unitName", width: 160 },
@@ -181,13 +186,13 @@ const orderColumns = [
     { title: "Người nhận xe", dataIndex: "receiverPerson", width: 150 },
 ];
 
-const materialColumns = [
+const materialColumns: TableColumnsType<Report["materials"][number]> = [
     { title: "Tên vật tư", dataIndex: "name" },
     { title: "Tổng số lượng", dataIndex: "quantity", width: 150, align: "right" },
     { title: "Số phiếu sử dụng", dataIndex: "orderCount", width: 170, align: "right" },
 ];
 
-const buildParams = () => {
+const buildParams = (): ReportParams | null => {
     if (!range.value?.[0] || !range.value?.[1]) return null;
 
     return {
@@ -211,24 +216,27 @@ const generateReport = async () => {
         report.value = res.data;
         reportParams.value = params;
     } catch (err) {
-        message.error(err.message);
+        message.error(errorMessage(err));
     } finally {
         loading.value = false;
     }
 };
 
 const exportExcel = async () => {
+    const params = reportParams.value;
+    if (!params) return;
+
     exporting.value = true;
 
     try {
-        const res = await window.api.report.export({ ...reportParams.value });
+        const res = await window.api.report.export({ ...params });
 
         if (!res.ok) throw new Error(res.error);
-        if (res.data.canceled) return;
+        if ("canceled" in res.data) return;
 
         message.success(`Đã xuất báo cáo: ${res.data.path}`);
     } catch (err) {
-        message.error(err.message);
+        message.error(errorMessage(err));
     } finally {
         exporting.value = false;
     }

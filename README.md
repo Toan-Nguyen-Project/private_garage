@@ -55,7 +55,7 @@ npm run seed:demo
 ## Kiểm tra
 
 ```bash
-npm run typecheck   # kiểm tra kiểu TypeScript của lớp IPC và preload
+npm run typecheck   # kiểm tra kiểu TypeScript (tsc cho main/preload/IPC, vue-tsc cho giao diện)
 npm run test:e2e    # build rồi chạy thử toàn bộ chức năng trên ứng dụng thật (Playwright)
 ```
 
@@ -118,17 +118,18 @@ Không dùng `drizzle-kit push` và không sửa các file migration đã phát 
 src/
   main.js        # tiến trình chính của Electron
   preload.ts     # cầu nối window.api giữa giao diện và tiến trình chính
-  renderer.js    # khởi tạo ứng dụng Vue
+  renderer.ts    # khởi tạo ứng dụng Vue
   shared/        # ipcContract.ts: kiểu dữ liệu của mọi kênh IPC, dùng chung cho main và preload
-  types/         # khai báo kiểu cho window.api
+  types/         # khai báo kiểu cho window.api và file .vue
   ipc/           # xử lý IPC theo từng đối tượng (TypeScript)
   services/      # truy vấn cơ sở dữ liệu (Drizzle)
   db/            # kết nối, schema, quan hệ
-  pages/         # các màn hình
+  pages/         # các màn hình (Vue + TypeScript)
   layouts/       # khung giao diện quản trị
   router/        # định tuyến, kiểm tra đăng nhập
 drizzle/         # file migration
 data/app.db      # cơ sở dữ liệu khi phát triển (không lưu trong git, tự tạo khi chạy)
 e2e/run.mjs      # test toàn bộ chức năng trên ứng dụng thật (npm run test:e2e)
+scripts/vue-tsc.cjs # chạy vue-tsc trên TypeScript 6 (TypeScript 7 chưa hỗ trợ vue-tsc)
 seedAdmin.js     # tạo dữ liệu mẫu cho môi trường phát triển
 ```

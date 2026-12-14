@@ -4,12 +4,10 @@
     </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ToolFilled } from "@ant-design/icons-vue";
 
-defineProps({
-    size: { type: Number, default: 36 },
-});
+withDefaults(defineProps<{ size?: number }>(), { size: 36 });
 </script>
 
 <style scoped>

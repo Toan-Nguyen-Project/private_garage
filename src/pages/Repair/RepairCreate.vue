@@ -77,24 +77,35 @@
     </AdminLayout>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, onMounted, reactive } from "vue";
 import { useRouter } from "vue-router";
-import { message } from "ant-design-vue";
+import { message, type FormInstance } from "ant-design-vue";
 import { CheckOutlined } from "@ant-design/icons-vue";
-import dayjs from "dayjs";
+import dayjs, { type Dayjs } from "dayjs";
 import AdminLayout from "../../layouts/AdminLayout.vue";
 import PageHeader from "../../components/PageHeader.vue";
+import { errorMessage } from "../../helpers/error.ts";
+import type { ChannelResult, RepairReason } from "../../shared/ipcContract.ts";
+
+interface IntakeForm {
+    vehicleId?: number;
+    repairReason: RepairReason;
+    initialCondition: string;
+    receivedBy: string;
+    senderPerson: string;
+    startTime?: Dayjs;
+}
 
 const router = useRouter();
 
-const formRef = ref();
+const formRef = ref<FormInstance>();
 const loading = ref(false);
 const vehicleLoading = ref(false);
-const vehicles = ref([]);
+const vehicles = ref<ChannelResult<"vehicle:list">["data"]>([]);
 
-const form = reactive({
-    vehicleId: null,
+const form = reactive<IntakeForm>({
+    vehicleId: undefined,
     repairReason: "repair",
     initialCondition: "",
     receivedBy: "",
@@ -112,25 +123,29 @@ const fetchVehicles = async (keyword = "") => {
 
         vehicles.value = res.data.data;
     } catch (err) {
-        message.error(err.message);
+        message.error(errorMessage(err));
     } finally {
         vehicleLoading.value = false;
     }
 };
 
-let timer;
+let timer: ReturnType<typeof setTimeout> | undefined;
 
-const debouncedSearch = (keyword) => {
+const debouncedSearch = (keyword: string) => {
     clearTimeout(timer);
     timer = setTimeout(() => fetchVehicles(keyword), 300);
 };
 
 const submitForm = async () => {
+    const { vehicleId } = form;
+    if (!vehicleId) return;
+
     loading.value = true;
 
     try {
         const payload = {
             ...form,
+            vehicleId,
             startTime: form.startTime ? form.startTime.toDate() : undefined,
         };
 
@@ -141,7 +156,7 @@ const submitForm = async () => {
         message.success("Đã tạo phiếu sửa chữa");
         router.push(`/repairs/${res.data.id}`);
     } catch (err) {
-        message.error(err.message);
+        message.error(errorMessage(err));
     } finally {
         loading.value = false;
     }

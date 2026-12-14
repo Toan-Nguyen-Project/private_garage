@@ -63,8 +63,8 @@
                     </template>
 
                     <template v-else-if="column.key === 'type'">
-                        <a-tag :color="typeMap[record.type].color" :bordered="false">
-                            {{ typeMap[record.type].text }}
+                        <a-tag :color="typeMap[(record as BackupItem).type].color" :bordered="false">
+                            {{ typeMap[(record as BackupItem).type].text }}
                         </a-tag>
                     </template>
 
@@ -79,7 +79,7 @@
                     <template v-else-if="column.key === 'action'">
                         <div class="table-actions">
                             <a-button type="link" size="small" :disabled="restoring"
-                                @click="confirmRestoreStored(record)">
+                                @click="confirmRestoreStored(record as BackupItem)">
                                 <template #icon>
                                     <HistoryOutlined />
                                 </template>
@@ -103,11 +103,11 @@
     </AdminLayout>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import AdminLayout from "../../layouts/AdminLayout.vue"
 import PageHeader from "../../components/PageHeader.vue"
-import { ref, onMounted } from "vue"
-import { Modal, message } from "ant-design-vue"
+import { ref, onMounted, type HTMLAttributes } from "vue"
+import { Modal, message, type ButtonProps, type TableColumnsType } from "ant-design-vue"
 import {
     SaveOutlined,
     UploadOutlined,
@@ -115,20 +115,25 @@ import {
     HistoryOutlined,
     DeleteOutlined,
 } from "@ant-design/icons-vue"
-import { formatDate } from "../../helpers/format"
+import { formatDate } from "../../helpers/format.js"
+import { errorMessage } from "../../helpers/error.ts"
+import type { ChannelResult, IpcResponse } from "../../shared/ipcContract.ts"
+
+type BackupItem = ChannelResult<"backup:list">["items"][number]
+type RestoreResponse = IpcResponse<ChannelResult<"backup:restoreFromFile">>
 
 const loading = ref(false)
 const exporting = ref(false)
 const restoring = ref(false)
-const items = ref([])
+const items = ref<BackupItem[]>([])
 
-const typeMap = {
+const typeMap: Record<BackupItem["type"], { text: string; color: string }> = {
     auto: { text: "Tự động", color: "blue" },
     "pre-restore": { text: "Trước khi khôi phục", color: "orange" },
     manual: { text: "Khác", color: "default" },
 }
 
-const columns = [
+const columns: TableColumnsType = [
     { title: "Thời gian", dataIndex: "createdAt", key: "createdAt", width: 200 },
     { title: "Loại", dataIndex: "type", key: "type", width: 180 },
     { title: "Tên file", dataIndex: "name", key: "name" },
@@ -136,7 +141,7 @@ const columns = [
     { title: "", key: "action", width: 200 },
 ]
 
-const formatSize = (bytes) => {
+const formatSize = (bytes: number) => {
     if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`
     return `${(bytes / 1024 / 1024).toFixed(1)} MB`
 }
@@ -151,7 +156,7 @@ const fetchData = async () => {
 
         items.value = res.data.items
     } catch (err) {
-        message.error(err.message)
+        message.error(errorMessage(err))
     } finally {
         loading.value = false
     }
@@ -164,19 +169,19 @@ const handleExport = async () => {
         const res = await window.api.backup.export()
 
         if (!res.ok) throw new Error(res.error)
-        if (res.data.canceled) return
+        if ("canceled" in res.data) return
 
         message.success(`Đã sao lưu vào ${res.data.path}`)
     } catch (err) {
-        message.error(err.message)
+        message.error(errorMessage(err))
     } finally {
         exporting.value = false
     }
 }
 
-const handleRestoreResult = (res) => {
+const handleRestoreResult = (res: RestoreResponse) => {
     if (!res.ok) throw new Error(res.error)
-    if (res.data.canceled) {
+    if ("canceled" in res.data) {
         restoring.value = false
         return
     }
@@ -186,20 +191,21 @@ const handleRestoreResult = (res) => {
         content: res.data.restarting
             ? "Phần mềm sẽ tự khởi động lại."
             : "Phần mềm sẽ đóng. Hãy mở lại để dùng dữ liệu đã khôi phục.",
-        okButtonProps: { style: { display: "none" } },
+        // ButtonProps của antd không khai báo style nhưng Vue vẫn truyền thuộc tính này xuống nút.
+        okButtonProps: { style: { display: "none" } } as ButtonProps & HTMLAttributes,
         closable: false,
         keyboard: false,
     })
 }
 
-const runRestore = async (action) => {
+const runRestore = async (action: () => Promise<RestoreResponse>) => {
     restoring.value = true
 
     try {
         handleRestoreResult(await action())
     } catch (err) {
         restoring.value = false
-        message.error(err.message)
+        message.error(errorMessage(err))
     }
 }
 
@@ -218,7 +224,7 @@ const confirmRestoreFromFile = () => {
     })
 }
 
-const confirmRestoreStored = (record) => {
+const confirmRestoreStored = (record: BackupItem) => {
     Modal.confirm({
         title: `Khôi phục bản sao lưu lúc ${formatDate(record.createdAt)}?`,
         content: restoreWarning,
@@ -229,7 +235,7 @@ const confirmRestoreStored = (record) => {
     })
 }
 
-const deleteBackup = async (name) => {
+const deleteBackup = async (name: string) => {
     try {
         const res = await window.api.backup.delete(name)
 
@@ -238,7 +244,7 @@ const deleteBackup = async (name) => {
         message.success("Đã xóa bản sao lưu")
         fetchData()
     } catch (err) {
-        message.error(err.message)
+        message.error(errorMessage(err))
     }
 }
 

@@ -81,8 +81,8 @@
     </AdminLayout>
 </template>
 
-<script setup>
-import { ref, onMounted } from "vue";
+<script setup lang="ts">
+import { ref, onMounted, type Component } from "vue";
 import { useRouter } from "vue-router";
 import {
     CarOutlined,
@@ -95,17 +95,22 @@ import {
 import AdminLayout from "../layouts/AdminLayout.vue";
 import PageHeader from "../components/PageHeader.vue";
 import StatusTag from "../components/StatusTag.vue";
-import { formatDate } from "../helpers/format";
+import { formatDate } from "../helpers/format.js";
+import type { ChannelResult } from "../shared/ipcContract.ts";
+import type { TableColumnsType } from "ant-design-vue";
+
+type Stats = ChannelResult<"repair:getStats">;
+type RepairRow = ChannelResult<"repair:list">["data"][number];
 
 const router = useRouter();
 
-const stats = ref({ total: 0, repairing: 0, waiting: 0, completed: 0 });
+const stats = ref<Stats>({ total: 0, repairing: 0, waiting: 0, completed: 0 });
 const statsLoading = ref(true);
 const listLoading = ref(true);
-const workshopData = ref([]);
-const recentHistoryData = ref([]);
+const workshopData = ref<RepairRow[]>([]);
+const recentHistoryData = ref<RepairRow[]>([]);
 
-const tiles = [
+const tiles: { key: keyof Stats; label: string; hint: string; icon: Component; color: string; bg: string }[] = [
     {
         key: "total",
         label: "Xe trong xưởng",
@@ -140,7 +145,7 @@ const tiles = [
     },
 ];
 
-const workshopColumns = [
+const workshopColumns: TableColumnsType<RepairRow> = [
     { title: "Biển số", dataIndex: "licensePlate", key: "licensePlate", width: 120 },
     { title: "Loại xe", dataIndex: "vehicleType", key: "vehicleType", ellipsis: true },
     { title: "Thời gian vào", dataIndex: "startTime", key: "startTime", width: 150, customRender: ({ text }) => formatDate(text) },
@@ -148,7 +153,7 @@ const workshopColumns = [
     { title: "Phụ trách", dataIndex: "leaderName", key: "leaderName", width: 150, ellipsis: true },
 ];
 
-const workshopRow = (record) => ({
+const workshopRow = (record: RepairRow) => ({
     onClick: () => router.push(`/repairs/${record.id}`),
 });
 

@@ -1,15 +1,17 @@
 <template>
-    <a-tag :color="reasonMap[reason]?.color || 'default'" class="reason-tag">
-        {{ reasonMap[reason]?.text || reason || "—" }}
+    <a-tag :color="entry?.color || 'default'" class="reason-tag">
+        {{ entry?.text || reason || "—" }}
     </a-tag>
 </template>
 
-<script setup>
-import { reasonMap } from "../constant/enum";
+<script setup lang="ts">
+import { computed } from "vue";
+import { reasonMap } from "../constant/enum.js";
 
-defineProps({
-    reason: { type: String, default: "" },
-});
+const props = withDefaults(defineProps<{ reason?: string | null }>(), { reason: "" });
+
+const reasons: Partial<Record<string, { text: string; color: string }>> = reasonMap;
+const entry = computed(() => (props.reason ? reasons[props.reason] : undefined));
 </script>
 
 <style scoped>

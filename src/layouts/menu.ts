@@ -40,7 +40,9 @@ export const MENU_GROUPS = [
   },
 ];
 
-export function findMenuEntry(path) {
+export type MenuItem = (typeof MENU_GROUPS)[number]["items"][number];
+
+export function findMenuEntry(path: string) {
   for (const group of MENU_GROUPS) {
     const item = group.items.find(
       (entry) => path === entry.key || path.startsWith(`${entry.key}/`),

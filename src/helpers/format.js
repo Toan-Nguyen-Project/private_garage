@@ -8,6 +8,7 @@ const dateTimeFormatter = new Intl.DateTimeFormat("vi-VN", {
   hourCycle: "h23",
 });
 
+/** @param {Date | number | string | null | undefined} date */
 export const formatDate = (date) => {
   if (!date) return "—";
 

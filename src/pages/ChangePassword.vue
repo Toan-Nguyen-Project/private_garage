@@ -32,12 +32,13 @@
     </AdminLayout>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { reactive, ref } from "vue";
 import { message } from "ant-design-vue";
 import { useRouter } from "vue-router";
 import AdminLayout from "../layouts/AdminLayout.vue";
 import PageHeader from "../components/PageHeader.vue";
+import { errorMessage } from "../helpers/error.ts";
 
 const router = useRouter();
 const loading = ref(false);
@@ -48,7 +49,7 @@ const formState = reactive({
     confirmPassword: "",
 });
 
-const matchNewPassword = (_rule, value) => {
+const matchNewPassword = (_rule: unknown, value: string) => {
     if (value && value !== formState.newPassword) {
         return Promise.reject("Mật khẩu nhập lại không khớp");
     }
@@ -70,7 +71,7 @@ const submit = async () => {
         localStorage.removeItem("user");
         router.push("/login");
     } catch (err) {
-        message.error(err.message || "Đổi mật khẩu thất bại");
+        message.error(errorMessage(err, "Đổi mật khẩu thất bại"));
     } finally {
         loading.value = false;
     }

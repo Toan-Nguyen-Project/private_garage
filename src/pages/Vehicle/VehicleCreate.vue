@@ -45,22 +45,24 @@
     </AdminLayout>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { reactive, ref, onMounted } from "vue";
 import { message } from "ant-design-vue";
 import { useRouter } from "vue-router";
 import AdminLayout from "../../layouts/AdminLayout.vue";
 import PageHeader from "../../components/PageHeader.vue";
+import { errorMessage } from "../../helpers/error.ts";
+import type { ChannelResult } from "../../shared/ipcContract.ts";
 
 const router = useRouter();
 
 const loading = ref(false);
-const units = ref([]);
+const units = ref<ChannelResult<"unit:getAll">>([]);
 
-const formState = reactive({
+const formState = reactive<{ licensePlate: string; vehicleType: string; unitId?: number }>({
     licensePlate: "",
     vehicleType: "",
-    unitId: null,
+    unitId: undefined,
 });
 
 const fetchUnits = async () => {
@@ -85,7 +87,7 @@ const submit = async () => {
         message.success("Đã thêm xe");
         router.push("/vehicles");
     } catch (err) {
-        message.error(err.message || "Có lỗi xảy ra");
+        message.error(errorMessage(err, "Có lỗi xảy ra"));
     } finally {
         loading.value = false;
     }

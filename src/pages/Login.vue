@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { message } from "ant-design-vue";
 import { reactive, ref } from "vue";
 import { useRouter } from "vue-router";

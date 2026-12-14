@@ -119,9 +119,14 @@ export async function restoreFrom(sourcePath) {
   return { safetyCopy };
 }
 
+/**
+ * @param {string} dir
+ * @param {string} name
+ */
 function describeBackup(dir, name) {
   const stats = fs.statSync(path.join(dir, name));
 
+  /** @type {"auto" | "pre-restore" | "manual"} */
   let type = "manual";
   if (name.startsWith(AUTO_PREFIX)) type = "auto";
   else if (name.startsWith(PRE_RESTORE_PREFIX)) type = "pre-restore";

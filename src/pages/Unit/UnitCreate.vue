@@ -18,12 +18,13 @@
     </AdminLayout>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { reactive, ref } from "vue";
 import { message } from "ant-design-vue";
 import { useRouter } from "vue-router";
 import AdminLayout from "../../layouts/AdminLayout.vue";
 import PageHeader from "../../components/PageHeader.vue";
+import { errorMessage } from "../../helpers/error.ts";
 
 const router = useRouter();
 const loading = ref(false);
@@ -43,7 +44,7 @@ const submit = async () => {
         message.success("Đã thêm đơn vị");
         router.push("/units");
     } catch (err) {
-        message.error(err.message || "Không thêm được đơn vị");
+        message.error(errorMessage(err, "Không thêm được đơn vị"));
     } finally {
         loading.value = false;
     }

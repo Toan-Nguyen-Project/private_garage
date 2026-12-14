@@ -83,7 +83,7 @@
     </AdminLayout>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, onMounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { Empty } from "ant-design-vue";
@@ -93,21 +93,25 @@ import PageHeader from "../../components/PageHeader.vue";
 import PrintButtons from "../../components/PrintButtons.vue";
 import StatusTag from "../../components/StatusTag.vue";
 import ReasonTag from "../../components/ReasonTag.vue";
-import { formatDate } from "../../helpers/format";
+import { formatDate } from "../../helpers/format.js";
+import type { ChannelResult } from "../../shared/ipcContract.ts";
+import type { TableColumnsType } from "ant-design-vue";
+
+type RepairDetail = ChannelResult<"repair:get">;
 
 const route = useRoute();
 const router = useRouter();
-const repair = ref(null);
+const repair = ref<RepairDetail | null>(null);
 const loading = ref(true);
 
-const teamColumns = [
+const teamColumns: TableColumnsType<RepairDetail["teamMembers"][number]> = [
     { title: "Họ và tên", dataIndex: "name" },
     { title: "Cấp bậc", dataIndex: "rank", customRender: ({ text }) => text || "—" },
     { title: "Vai trò", key: "isLeader", width: 140 },
     { title: "Nội dung công việc", dataIndex: "workDescription", customRender: ({ text }) => text || "—" },
 ];
 
-const materialColumns = [
+const materialColumns: TableColumnsType<RepairDetail["materials"][number]> = [
     { title: "Tên vật tư", dataIndex: "name" },
     { title: "Số lượng", dataIndex: "quantity", width: 110, align: "right" },
     { title: "Ghi chú", dataIndex: "note", customRender: ({ text }) => text || "—" },
@@ -115,7 +119,7 @@ const materialColumns = [
 
 async function fetchDetail() {
     try {
-        const res = await window.api.repair.get(route.params.id);
+        const res = await window.api.repair.get(Number(route.params.id));
         if (res.ok) repair.value = res.data;
     } finally {
         loading.value = false;

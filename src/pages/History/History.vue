@@ -53,29 +53,33 @@
     </AdminLayout>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, onMounted } from "vue";
 import { useRouter } from "vue-router";
 import { message } from "ant-design-vue";
 import { EyeOutlined } from "@ant-design/icons-vue";
 import AdminLayout from "../../layouts/AdminLayout.vue";
 import PageHeader from "../../components/PageHeader.vue";
-import { formatDate } from "../../helpers/format";
-import { paginationConfig } from "../../helpers/table";
+import { formatDate } from "../../helpers/format.js";
+import { applyTableChange, paginationConfig, toSortOrder, type SortState } from "../../helpers/table.ts";
+import { errorMessage } from "../../helpers/error.ts";
+import type { ChannelResult } from "../../shared/ipcContract.ts";
+import type { Dayjs } from "dayjs";
+import type { TableColumnsType, TableProps } from "ant-design-vue";
 
 const router = useRouter();
 const loading = ref(false);
-const tableData = ref([]);
+const tableData = ref<ChannelResult<"repair:list">["data"]>([]);
 const total = ref(0);
 const keyword = ref("");
-const filterUnit = ref(null);
-const units = ref([]);
-const dateRange = ref([]);
+const filterUnit = ref<number>();
+const units = ref<ChannelResult<"unit:getAll">>([]);
+const dateRange = ref<[Dayjs, Dayjs]>();
 
 const pagination = ref({ current: 1, pageSize: 10 });
-const sorter = ref({ field: "exitTime", order: "desc" });
+const sorter = ref<SortState>({ field: "exitTime", order: "descend" });
 
-const columns = [
+const columns: TableColumnsType = [
     { title: "Biển số", dataIndex: "licensePlate", key: "licensePlate", width: 140 },
     { title: "Loại xe", dataIndex: "vehicleType", key: "vehicleType", width: 140 },
     { title: "Đơn vị", dataIndex: "unitName", key: "unitName" },
@@ -97,7 +101,7 @@ const fetchData = async (resetPage = false) => {
             page: pagination.value.current,
             pageSize: pagination.value.pageSize,
             sortField: sorter.value.field,
-            sortOrder: sorter.value.order === "ascend" ? "asc" : "desc",
+            sortOrder: toSortOrder(sorter.value.order),
             keyword: keyword.value,
             status: "returned",
             unitId: filterUnit.value,
@@ -110,20 +114,14 @@ const fetchData = async (resetPage = false) => {
         tableData.value = res.data.data;
         total.value = res.data.total;
     } catch (err) {
-        message.error(err.message || "Không tải được lịch sử");
+        message.error(errorMessage(err, "Không tải được lịch sử"));
     } finally {
         loading.value = false;
     }
 };
 
-const handleChange = (pag, filters, sort) => {
-    pagination.value.current = pag.current;
-    pagination.value.pageSize = pag.pageSize;
-
-    if (sort.field) {
-        sorter.value.field = sort.field;
-        sorter.value.order = sort.order;
-    }
+const handleChange: TableProps["onChange"] = (pag, _filters, sort) => {
+    applyTableChange(pagination.value, sorter.value, pag, sort);
 
     fetchData();
 };

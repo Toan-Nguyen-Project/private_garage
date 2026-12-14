@@ -101,10 +101,10 @@
     </a-layout>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { computed, h, onMounted, onUnmounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { Modal, message } from "ant-design-vue";
+import { Modal, message, type MenuProps } from "ant-design-vue";
 import dayjs from "dayjs";
 import {
     MenuFoldOutlined,
@@ -116,8 +116,9 @@ import {
     InfoCircleOutlined,
 } from "@ant-design/icons-vue";
 import BrandMark from "../components/BrandMark.vue";
-import { siderTheme } from "../theme";
-import { MENU_GROUPS, findMenuEntry } from "./menu";
+import { siderTheme } from "../theme.ts";
+import { MENU_GROUPS, findMenuEntry, type MenuItem } from "./menu.ts";
+import type { UpdateState } from "../shared/ipcContract.ts";
 
 const COLLAPSED_KEY = "sider-collapsed";
 
@@ -132,7 +133,7 @@ const toggleCollapsed = () => {
 };
 
 const menuItems = computed(() => {
-    const toItem = (item) => ({
+    const toItem = (item: MenuItem) => ({
         key: item.key,
         icon: () => h(item.icon),
         label: item.label,
@@ -174,13 +175,13 @@ const breadcrumbs = computed(() => {
     return crumbs;
 });
 
-const onMenuClick = ({ key }) => {
-    if (key !== route.path) router.push(key);
+const onMenuClick: MenuProps["onClick"] = ({ key }) => {
+    if (key !== route.path) router.push(String(key));
 };
 
-const user = computed(() => {
+const user = computed((): { username: string; role?: string | null } => {
     try {
-        return JSON.parse(localStorage.getItem("user")) || { username: "" };
+        return JSON.parse(localStorage.getItem("user") ?? "null") || { username: "" };
     } catch {
         return { username: "" };
     }
@@ -191,7 +192,7 @@ const userInitial = computed(() => (user.value.username || "?").charAt(0).toUppe
 const roleLabel = computed(() => (user.value.role === "admin" ? "Quản trị viên" : "Người dùng"));
 
 const clock = ref({ time: "", date: "" });
-let timer = null;
+let timer: ReturnType<typeof setInterval> | undefined;
 
 const updateClock = () => {
     const now = dayjs();
@@ -202,8 +203,8 @@ const updateClock = () => {
     };
 };
 
-const update = ref({ status: "idle", currentVersion: "", newVersion: null, error: null });
-let stopUpdateListener = null;
+const update = ref<UpdateState>({ supported: false, status: "idle", currentVersion: "", newVersion: null, error: null });
+let stopUpdateListener: (() => void) | undefined;
 // Chỉ báo kết quả khi người dùng tự bấm kiểm tra; kiểm tra ngầm thì im lặng.
 let manualCheck = false;
 
@@ -216,7 +217,7 @@ const updateLabel = computed(() => {
     return "Kiểm tra cập nhật";
 });
 
-function onUpdateState(state) {
+function onUpdateState(state: UpdateState) {
     const previous = update.value.status;
     update.value = state;
 

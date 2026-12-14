@@ -16,7 +16,7 @@
     "drizzle:studio": "drizzle-kit studio",
     "seed": "node seedAdmin.js",
     "seed:demo": "node seedDemo.js --reset",
-    "typecheck": "tsc -p .",
+    "typecheck": "tsc -p . && node scripts/vue-tsc.cjs -p . --noEmit",
     "test:e2e": "electron-forge package && node e2e/run.mjs"
   },
   "keywords": [],
@@ -38,12 +38,15 @@
     "@electron-forge/publisher-github": "^8.0.1",
     "@electron/fuses": "^2.1.3",
     "@electron/rebuild": "^4.2.1",
+    "@types/nprogress": "^0.2.3",
+    "@typescript/typescript6": "^6.0.2",
     "@vitejs/plugin-vue": "^6.1.1",
     "drizzle-kit": "^0.31.11",
     "electron": "^45.7.0",
     "playwright-core": "^1.66.0",
     "typescript": "^7.0.2",
-    "vite": "^8.4.2"
+    "vite": "^8.4.2",
+    "vue-tsc": "^3.4.1"
   },
   "dependencies": {
     "ant-design-vue": "^4.2.6",

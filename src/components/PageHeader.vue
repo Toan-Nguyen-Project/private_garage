@@ -26,14 +26,13 @@
     </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { useRouter } from "vue-router";
 import { ArrowLeftOutlined } from "@ant-design/icons-vue";
 
-const props = defineProps({
-    title: { type: String, required: true },
-    subtitle: { type: String, default: "" },
-    back: { type: String, default: "" },
+const props = withDefaults(defineProps<{ title: string; subtitle?: string; back?: string }>(), {
+    subtitle: "",
+    back: "",
 });
 
 const router = useRouter();

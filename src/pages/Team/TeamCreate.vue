@@ -35,12 +35,13 @@
     </AdminLayout>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { reactive, ref } from "vue";
 import { message } from "ant-design-vue";
 import { useRouter } from "vue-router";
 import AdminLayout from "../../layouts/AdminLayout.vue";
 import PageHeader from "../../components/PageHeader.vue";
+import { errorMessage } from "../../helpers/error.ts";
 
 const router = useRouter();
 const loading = ref(false);
@@ -62,7 +63,7 @@ const submit = async () => {
         message.success("Đã thêm thợ sửa chữa");
         router.push("/teams");
     } catch (err) {
-        message.error(err.message || "Không thêm được thợ");
+        message.error(errorMessage(err, "Không thêm được thợ"));
     } finally {
         loading.value = false;
     }

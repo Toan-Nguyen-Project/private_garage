@@ -34,12 +34,13 @@
     </AdminLayout>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { reactive, ref, onMounted } from "vue";
 import { message } from "ant-design-vue";
 import { useRouter, useRoute } from "vue-router";
 import AdminLayout from "../../layouts/AdminLayout.vue";
 import PageHeader from "../../components/PageHeader.vue";
+import { errorMessage } from "../../helpers/error.ts";
 
 const router = useRouter();
 const route = useRoute();
@@ -64,7 +65,7 @@ const fetchMember = async () => {
         formState.rank = res.data.rank ?? "";
         formState.position = res.data.position ?? "";
     } catch (err) {
-        message.error(err.message || "Không tải được dữ liệu");
+        message.error(errorMessage(err, "Không tải được dữ liệu"));
         router.push("/teams");
     } finally {
         fetching.value = false;
@@ -82,7 +83,7 @@ const submit = async () => {
         message.success("Đã cập nhật thông tin thợ");
         router.push("/teams");
     } catch (err) {
-        message.error(err.message || "Cập nhật thất bại");
+        message.error(errorMessage(err, "Cập nhật thất bại"));
     } finally {
         loading.value = false;
     }

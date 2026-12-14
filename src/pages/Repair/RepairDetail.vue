@@ -21,8 +21,8 @@
                 <template #extra>
                     <PrintButtons :repair-id="repair.id" />
                     <span class="text-secondary">Trạng thái</span>
-                    <a-select :value="repair.status" style="width: 180px" :loading="statusSaving"
-                        :disabled="statusSaving" @change="updateStatus">
+                    <a-select :value="repair.status ?? undefined" style="width: 180px" :loading="statusSaving"
+                        :disabled="statusSaving" @change="(value) => updateStatus(value as RepairStatus)">
                         <a-select-option v-for="status in ACTIVE_REPAIR_STATUSES" :key="status" :value="status">
                             {{ REPAIR_STATUS_LABELS[status] }}
                         </a-select-option>
@@ -99,7 +99,7 @@
                                     <template v-else-if="column.key === 'action'">
                                         <div class="table-actions">
                                             <a-tooltip title="Sửa">
-                                                <a-button type="text" size="small" @click="openMemberModal(record)">
+                                                <a-button type="text" size="small" @click="openMemberModal(record as TeamRow)">
                                                     <template #icon>
                                                         <EditOutlined />
                                                     </template>
@@ -142,7 +142,7 @@
                                     <template v-else-if="column.key === 'action'">
                                         <div class="table-actions">
                                             <a-tooltip title="Sửa">
-                                                <a-button type="text" size="small" @click="openMaterialModal(record)">
+                                                <a-button type="text" size="small" @click="openMaterialModal(record as MaterialRow)">
                                                     <template #icon>
                                                         <EditOutlined />
                                                     </template>
@@ -223,10 +223,10 @@
     </AdminLayout>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { computed, onMounted, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { message } from "ant-design-vue";
+import { message, type FormInstance, type TableColumnsType } from "ant-design-vue";
 import {
     PlusOutlined,
     EditOutlined,
@@ -239,45 +239,58 @@ import PageHeader from "../../components/PageHeader.vue";
 import PrintButtons from "../../components/PrintButtons.vue";
 import StatusTag from "../../components/StatusTag.vue";
 import ReasonTag from "../../components/ReasonTag.vue";
-import { formatDate } from "../../helpers/format";
-import { ACTIVE_REPAIR_STATUSES, REPAIR_STATUS_LABELS } from "../../constant/enum";
+import { formatDate } from "../../helpers/format.js";
+import { ACTIVE_REPAIR_STATUSES, REPAIR_STATUS_LABELS } from "../../constant/enum.js";
+import { errorMessage } from "../../helpers/error.ts";
+import type { ChannelResult, RepairStatus } from "../../shared/ipcContract.ts";
+
+type RepairDetail = ChannelResult<"repair:get">;
+type TeamRow = RepairDetail["teamMembers"][number];
+type MaterialRow = RepairDetail["materials"][number];
 
 const route = useRoute();
 const router = useRouter();
 
-const repair = ref(null);
+const repairId = Number(route.params.id);
+const repair = ref<RepairDetail | null>(null);
 const loading = ref(true);
 const statusSaving = ref(false);
 const submitting = ref(false);
-const availableMembers = ref([]);
+const availableMembers = ref<ChannelResult<"repair:listTeamMembers">>([]);
 
 const memberModal = ref(false);
-const memberFormRef = ref();
-const memberForm = reactive({
+const memberFormRef = ref<FormInstance>();
+const memberForm = reactive<{
+    id: number | null;
+    name: string;
+    memberId?: number;
+    isLeader: boolean;
+    workDescription: string;
+}>({
     id: null,
     name: "",
-    memberId: null,
+    memberId: undefined,
     isLeader: false,
     workDescription: "",
 });
 
 const materialModal = ref(false);
-const materialFormRef = ref();
-const materialForm = reactive({
+const materialFormRef = ref<FormInstance>();
+const materialForm = reactive<{ id: number | null; name: string; quantity: number; note: string }>({
     id: null,
     name: "",
     quantity: 1,
     note: "",
 });
 
-const teamColumns = [
+const teamColumns: TableColumnsType<TeamRow> = [
     { title: "Thợ", key: "name" },
     { title: "Vai trò", key: "isLeader", width: 130 },
     { title: "Nội dung công việc", key: "workDescription" },
     { title: "", key: "action", width: 90, align: "right" },
 ];
 
-const materialColumns = [
+const materialColumns: TableColumnsType<MaterialRow> = [
     { title: "Tên vật tư", dataIndex: "name" },
     { title: "Số lượng", dataIndex: "quantity", width: 100, align: "right" },
     { title: "Ghi chú", key: "note" },
@@ -291,7 +304,7 @@ const selectableMembers = computed(() => {
 
 async function fetchDetail() {
     try {
-        const res = await window.api.repair.get(route.params.id);
+        const res = await window.api.repair.get(repairId);
         if (!res.ok) throw new Error(res.error);
         if (res.data.status === "returned") {
             router.replace(`/repairs/${res.data.id}/view`);
@@ -299,7 +312,7 @@ async function fetchDetail() {
         }
         repair.value = res.data;
     } catch (err) {
-        message.error(err.message);
+        message.error(errorMessage(err));
     } finally {
         loading.value = false;
     }
@@ -310,27 +323,27 @@ async function fetchMembers() {
     if (res.ok) availableMembers.value = res.data;
 }
 
-async function updateStatus(status) {
+async function updateStatus(status: RepairStatus) {
     statusSaving.value = true;
 
     try {
-        const res = await window.api.repair.updateStatus(repair.value.id, status);
+        const res = await window.api.repair.updateStatus(repairId, status);
         if (!res.ok) throw new Error(res.error);
 
         message.success(`Đã chuyển sang "${REPAIR_STATUS_LABELS[status]}"`);
     } catch (err) {
-        message.error(err.message);
+        message.error(errorMessage(err));
     } finally {
         await fetchDetail();
         statusSaving.value = false;
     }
 }
 
-function openMemberModal(record) {
+function openMemberModal(record?: TeamRow) {
     Object.assign(memberForm, {
         id: record?.id ?? null,
         name: record?.name ?? "",
-        memberId: null,
+        memberId: undefined,
         isLeader: !!record?.isLeader,
         workDescription: record?.workDescription ?? "",
     });
@@ -339,7 +352,7 @@ function openMemberModal(record) {
 
 async function submitMember() {
     try {
-        await memberFormRef.value.validate();
+        await memberFormRef.value?.validate();
     } catch {
         return;
     }
@@ -350,30 +363,30 @@ async function submitMember() {
         const res = memberForm.id
             ? await window.api.repair.updateMember({
                 id: memberForm.id,
-                repairOrderId: repair.value.id,
+                repairOrderId: repairId,
                 isLeader: !!memberForm.isLeader,
                 workDescription: memberForm.workDescription,
             })
             : await window.api.repair.assignMember({
-                repairOrderId: Number(repair.value.id),
+                repairOrderId: repairId,
                 memberId: Number(memberForm.memberId),
                 isLeader: !!memberForm.isLeader,
                 workDescription: memberForm.workDescription,
             });
 
-        if (!res?.ok) throw new Error(res?.error || "Không lưu được phân công");
+        if (!res.ok) throw new Error(res.error);
 
         message.success(memberForm.id ? "Đã cập nhật phân công" : "Đã thêm thợ vào phiếu");
         memberModal.value = false;
         await fetchDetail();
     } catch (err) {
-        message.error(err.message);
+        message.error(errorMessage(err));
     } finally {
         submitting.value = false;
     }
 }
 
-async function removeTeamMember(id) {
+async function removeTeamMember(id: number) {
     const res = await window.api.repair.removeMember(id);
 
     if (!res.ok) {
@@ -385,7 +398,7 @@ async function removeTeamMember(id) {
     await fetchDetail();
 }
 
-function openMaterialModal(record) {
+function openMaterialModal(record?: MaterialRow) {
     Object.assign(materialForm, {
         id: record?.id ?? null,
         name: record?.name ?? "",
@@ -397,7 +410,7 @@ function openMaterialModal(record) {
 
 async function submitMaterial() {
     try {
-        await materialFormRef.value.validate();
+        await materialFormRef.value?.validate();
     } catch {
         return;
     }
@@ -413,7 +426,7 @@ async function submitMaterial() {
 
         const res = materialForm.id
             ? await window.api.repair.updateMaterial(materialForm.id, data)
-            : await window.api.repair.addMaterial({ ...data, repairOrderId: repair.value.id });
+            : await window.api.repair.addMaterial({ ...data, repairOrderId: repairId });
 
         if (!res.ok) throw new Error(res.error);
 
@@ -421,13 +434,13 @@ async function submitMaterial() {
         materialModal.value = false;
         await fetchDetail();
     } catch (err) {
-        message.error(err.message);
+        message.error(errorMessage(err));
     } finally {
         submitting.value = false;
     }
 }
 
-async function removeMaterial(id) {
+async function removeMaterial(id: number) {
     const res = await window.api.repair.removeMaterial(id);
 
     if (!res.ok) {

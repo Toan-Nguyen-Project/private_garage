@@ -42,12 +42,14 @@
     </AdminLayout>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { reactive, ref, onMounted } from "vue";
 import { message } from "ant-design-vue";
 import { useRouter, useRoute } from "vue-router";
 import AdminLayout from "../../layouts/AdminLayout.vue";
 import PageHeader from "../../components/PageHeader.vue";
+import { errorMessage } from "../../helpers/error.ts";
+import type { ChannelResult } from "../../shared/ipcContract.ts";
 
 const router = useRouter();
 const route = useRoute();
@@ -55,12 +57,12 @@ const route = useRoute();
 const vehicleId = Number(route.params.id);
 const loading = ref(false);
 const fetching = ref(true);
-const units = ref([]);
+const units = ref<ChannelResult<"unit:getAll">>([]);
 
-const formState = reactive({
+const formState = reactive<{ licensePlate: string; vehicleType: string; unitId?: number }>({
     licensePlate: "",
     vehicleType: "",
-    unitId: null,
+    unitId: undefined,
 });
 
 const fetchUnits = async () => {
@@ -81,8 +83,8 @@ const fetchVehicle = async () => {
         if (!res.ok) throw new Error(res.error);
 
         formState.licensePlate = res.data.licensePlate;
-        formState.vehicleType = res.data.vehicleType;
-        formState.unitId = res.data.unitId;
+        formState.vehicleType = res.data.vehicleType ?? "";
+        formState.unitId = res.data.unitId ?? undefined;
     } catch {
         message.error("Không tìm thấy xe");
         router.push("/vehicles");
@@ -102,7 +104,7 @@ const submit = async () => {
         message.success("Đã cập nhật xe");
         router.push("/vehicles");
     } catch (err) {
-        message.error(err.message || "Có lỗi xảy ra");
+        message.error(errorMessage(err, "Có lỗi xảy ra"));
     } finally {
         loading.value = false;
     }
