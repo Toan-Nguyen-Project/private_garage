@@ -11,9 +11,9 @@ export const UPDATE_STATE_CHANNEL = "update:state";
 
 const supported = app.isPackaged && process.platform === "win32";
 
+/** @type {import("../shared/ipcContract.ts").UpdateState} */
 const state = {
   supported,
-  // idle | checking | downloading | downloaded | up-to-date | error
   status: "idle",
   currentVersion: app.getVersion(),
   newVersion: null,

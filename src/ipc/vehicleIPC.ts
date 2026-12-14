@@ -5,9 +5,9 @@ import {
   updateVehicle,
   deleteVehicle,
 } from "../services/vehicle.js";
-import { handle, required } from "./session.js";
+import { handle, required } from "./session.ts";
 
-export function registerVehicleIpc() {
+export function registerVehicleIpc(): void {
   handle("vehicle:create", (_, data) => createVehicle(data));
   handle("vehicle:list", (_, params) => listVehicles(params));
   handle("vehicle:getById", (_, id) => getVehicleById(id));

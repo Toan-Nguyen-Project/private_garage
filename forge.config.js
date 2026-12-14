@@ -88,7 +88,7 @@ export default {
             target: "main",
           },
           {
-            entry: "src/preload.js",
+            entry: "src/preload.ts",
             config: "vite.preload.config.mjs",
             target: "preload",
           },

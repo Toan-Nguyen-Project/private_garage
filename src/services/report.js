@@ -112,6 +112,7 @@ export async function getRepairReport(params = {}) {
     count: received.filter((o) => o.repairReason === key).length,
   }));
 
+  /** @type {Map<number, { unitName: string, received: number, returned: number, remaining: number }>} */
   const unitMap = new Map();
   for (const order of orders) {
     const key = order.unitId ?? 0;
@@ -269,6 +270,10 @@ function materialSheet(report) {
   };
 }
 
+/**
+ * @param {import("../shared/ipcContract.ts").ReportParams} params
+ * @param {string} filePath
+ */
 export async function exportRepairReport(params, filePath) {
   const report = await getRepairReport(params);
 

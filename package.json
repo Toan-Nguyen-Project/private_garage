@@ -15,7 +15,9 @@
     "drizzle:generate": "drizzle-kit generate",
     "drizzle:studio": "drizzle-kit studio",
     "seed": "node seedAdmin.js",
-    "seed:demo": "node seedDemo.js --reset"
+    "seed:demo": "node seedDemo.js --reset",
+    "typecheck": "tsc -p .",
+    "test:e2e": "electron-forge package && node e2e/run.mjs"
   },
   "keywords": [],
   "author": {
@@ -39,6 +41,8 @@
     "@vitejs/plugin-vue": "^6.1.1",
     "drizzle-kit": "^0.31.11",
     "electron": "^45.7.0",
+    "playwright-core": "^1.66.0",
+    "typescript": "^7.0.2",
     "vite": "^8.4.2"
   },
   "dependencies": {

@@ -1,5 +1,6 @@
-import { app, BrowserWindow, dialog, shell } from "electron";
-import { handle } from "./session.js";
+import { app, shell } from "electron";
+import { handle } from "./session.ts";
+import { askOpenPath, askSavePath, CANCELED } from "./dialogs.ts";
 import {
   backupTo,
   defaultExportName,
@@ -12,40 +13,38 @@ import {
 
 const FILE_FILTERS = [{ name: "File sao lưu", extensions: ["db"] }];
 
-function restartApp() {
+function restartApp(): void {
   setTimeout(() => {
     if (app.isPackaged) app.relaunch();
     app.exit(0);
   }, 1500);
 }
 
-export function registerBackupIPC() {
+export function registerBackupIPC(): void {
   handle("backup:list", () => ({ dir: getBackupDir(), items: listBackups() }));
 
   handle("backup:export", async (event) => {
-    const win = BrowserWindow.fromWebContents(event.sender);
-    const { canceled, filePath } = await dialog.showSaveDialog(win, {
+    const filePath = await askSavePath(event, {
       title: "Sao lưu dữ liệu",
       defaultPath: defaultExportName(),
       filters: FILE_FILTERS,
     });
 
-    if (canceled || !filePath) return { canceled: true };
+    if (!filePath) return CANCELED;
 
     return backupTo(filePath);
   });
 
   handle("backup:restoreFromFile", async (event) => {
-    const win = BrowserWindow.fromWebContents(event.sender);
-    const { canceled, filePaths } = await dialog.showOpenDialog(win, {
+    const filePath = await askOpenPath(event, {
       title: "Chọn file sao lưu để khôi phục",
       filters: FILE_FILTERS,
       properties: ["openFile"],
     });
 
-    if (canceled || filePaths.length === 0) return { canceled: true };
+    if (!filePath) return CANCELED;
 
-    const result = await restoreFrom(filePaths[0]);
+    const result = await restoreFrom(filePath);
     restartApp();
     return { ...result, restarting: app.isPackaged };
   });

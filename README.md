@@ -52,6 +52,16 @@ npm run seed:demo
 ```
 
 
+## Kiểm tra
+
+```bash
+npm run typecheck   # kiểm tra kiểu TypeScript của lớp IPC và preload
+npm run test:e2e    # build rồi chạy thử toàn bộ chức năng trên ứng dụng thật (Playwright)
+```
+
+`test:e2e` mở ứng dụng với một cơ sở dữ liệu trống trong thư mục tạm nên không ảnh hưởng tới `data/app.db`. Hãy đóng ứng dụng đang chạy (`npm start`) trước khi chạy test.
+
+
 ## Đóng gói
 
 ```bash
@@ -107,9 +117,11 @@ Không dùng `drizzle-kit push` và không sửa các file migration đã phát 
 ```
 src/
   main.js        # tiến trình chính của Electron
-  preload.js     # cầu nối window.api giữa giao diện và tiến trình chính
+  preload.ts     # cầu nối window.api giữa giao diện và tiến trình chính
   renderer.js    # khởi tạo ứng dụng Vue
-  ipc/           # xử lý IPC theo từng đối tượng
+  shared/        # ipcContract.ts: kiểu dữ liệu của mọi kênh IPC, dùng chung cho main và preload
+  types/         # khai báo kiểu cho window.api
+  ipc/           # xử lý IPC theo từng đối tượng (TypeScript)
   services/      # truy vấn cơ sở dữ liệu (Drizzle)
   db/            # kết nối, schema, quan hệ
   pages/         # các màn hình
@@ -117,5 +129,6 @@ src/
   router/        # định tuyến, kiểm tra đăng nhập
 drizzle/         # file migration
 data/app.db      # cơ sở dữ liệu khi phát triển (không lưu trong git, tự tạo khi chạy)
+e2e/run.mjs      # test toàn bộ chức năng trên ứng dụng thật (npm run test:e2e)
 seedAdmin.js     # tạo dữ liệu mẫu cho môi trường phát triển
 ```

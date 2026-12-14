@@ -1,4 +1,4 @@
-import { handle, required } from "./session.js";
+import { handle, required } from "./session.ts";
 import {
   listTeamMembers,
   createTeamMember,
@@ -7,7 +7,7 @@ import {
   deleteTeamMember,
 } from "../services/teamMember.js";
 
-export function registerTeamMemberIpc() {
+export function registerTeamMemberIpc(): void {
   handle("teamMember:list", (_, params) => listTeamMembers(params));
   handle("teamMember:create", (_, payload) => createTeamMember(payload));
   handle("teamMember:get", (_, id) => getTeamMemberById(id));

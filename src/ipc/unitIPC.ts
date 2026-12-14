@@ -6,9 +6,9 @@ import {
   deleteUnit,
   getUnits,
 } from "../services/unit.js";
-import { handle, required } from "./session.js";
+import { handle, required } from "./session.ts";
 
-export function registerUnitIpc() {
+export function registerUnitIpc(): void {
   handle("unit:create", (_, data) => createUnit(data));
   handle("unit:list", (_, params) => listUnits(params));
   handle("unit:getById", (_, id) => getUnitById(id));

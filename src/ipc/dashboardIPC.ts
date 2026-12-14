@@ -1,6 +1,6 @@
-import { handle } from "./session.js";
+import { handle } from "./session.ts";
 import { getDashboardStats } from "../services/dashboard.js";
 
-export function registerDashboardIPC() {
+export function registerDashboardIPC(): void {
   handle("repair:getStats", () => getDashboardStats());
 }

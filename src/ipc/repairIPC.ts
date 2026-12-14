@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
-import { BrowserWindow, dialog } from "electron";
-import { handle, required } from "./session.js";
+import { askSavePath, CANCELED } from "./dialogs.ts";
+import { handle, required } from "./session.ts";
 import { getRepairPrintout } from "../services/repairPrintout.js";
 import { printHtml, renderPdf } from "../services/printer.js";
 import {
@@ -20,7 +20,7 @@ import {
 
 const ORDER_ID = "mã phiếu sửa chữa";
 
-export function registerRepairIpc() {
+export function registerRepairIpc(): void {
   handle("repair:create", (_, data) => createVehicleIntake(required(data)));
   handle("repair:list", (_, params) => listRepairOrders(params || {}));
   handle("repair:get", (_, id) => getRepairDetail(required(id, ORDER_ID)));
@@ -52,14 +52,13 @@ export function registerRepairIpc() {
   handle("repair:exportPdf", async (event, id) => {
     const { html, fileName } = await getRepairPrintout(required(id, ORDER_ID));
 
-    const win = BrowserWindow.fromWebContents(event.sender);
-    const { canceled, filePath } = await dialog.showSaveDialog(win, {
+    const filePath = await askSavePath(event, {
       title: "Lưu phiếu thành file PDF",
       defaultPath: fileName,
       filters: [{ name: "PDF", extensions: ["pdf"] }],
     });
 
-    if (canceled || !filePath) return { canceled: true };
+    if (!filePath) return CANCELED;
 
     await fs.writeFile(filePath, await renderPdf(html));
     return { path: filePath };

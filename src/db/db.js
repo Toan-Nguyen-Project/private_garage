@@ -16,6 +16,7 @@ const MIGRATIONS_TABLE = "__drizzle_migrations";
 
 const LEGACY_MIGRATION_COUNT = 2;
 
+/** @type {ReturnType<typeof drizzle<typeof schema>> | null} */
 let db = null;
 
 function resolvePaths() {

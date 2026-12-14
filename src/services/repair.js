@@ -31,6 +31,7 @@ export async function createVehicleIntake(data) {
   return { id: result.id };
 }
 
+/** @param {import("../shared/ipcContract.ts").RepairListParams} [params] */
 export async function listRepairOrders({
   page = 1,
   pageSize = 10,
@@ -77,14 +78,14 @@ export async function listRepairOrders({
       handoverPerson: repairOrders.handoverPerson,
       receiverPerson: repairOrders.receiverPerson,
       repairReason: repairOrders.repairReason,
-      leaderName: sql`(
+      leaderName: /** @type {import("drizzle-orm").SQL<string | null>} */ (sql`(
         SELECT ${repairTeamMembers.name}
         FROM ${repairTeamAssignments}
         JOIN ${repairTeamMembers} ON ${repairTeamAssignments.memberId} = ${repairTeamMembers.id}
-        WHERE ${repairTeamAssignments.repairOrderId} = ${repairOrders.id} 
+        WHERE ${repairTeamAssignments.repairOrderId} = ${repairOrders.id}
         AND ${repairTeamAssignments.isLeader} = 1
         LIMIT 1
-      )`,
+      )`),
     })
     .from(repairOrders)
     .leftJoin(vehicles, eq(repairOrders.vehicleId, vehicles.id))

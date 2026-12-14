@@ -1,11 +1,11 @@
-import { handle } from "./session.js";
+import { handle } from "./session.ts";
 import {
   checkForUpdates,
   getUpdateState,
   installUpdate,
 } from "../services/updater.js";
 
-export function registerUpdateIPC() {
+export function registerUpdateIPC(): void {
   handle("update:getState", () => getUpdateState());
   handle("update:check", () => checkForUpdates());
   handle("update:install", () => installUpdate());

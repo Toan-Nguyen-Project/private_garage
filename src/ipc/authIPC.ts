@@ -4,10 +4,11 @@ import {
   getSessionUser,
   handle,
   handlePublic,
+  required,
   startSession,
-} from "./session.js";
+} from "./session.ts";
 
-export function registerAuthIPC() {
+export function registerAuthIPC(): void {
   handlePublic("auth:login", async (event, data) => {
     const user = await login(data?.username, data?.password);
     startSession(event, user);
@@ -23,7 +24,7 @@ export function registerAuthIPC() {
 
   handle("auth:change-password", async (event, payload) => {
     const { currentPassword, newPassword } = payload || {};
-    const { id } = getSessionUser(event);
+    const { id } = required(getSessionUser(event), "phiên đăng nhập");
 
     await changePassword(id, currentPassword, newPassword);
     endSession(event);
